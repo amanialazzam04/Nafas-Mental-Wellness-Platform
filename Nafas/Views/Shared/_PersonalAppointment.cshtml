@@ -31,6 +31,23 @@
         <h1 data-session-ar="تفاصيل الموعد">Appointment details</h1>
         @if (ViewData["AppointmentFeedback"] is string feedback) { <p role="status">@feedback</p> }
         <p><span data-session-ar="رقم الطلب">Request</span> · @Model.RequestId</p>
+        @if (Model.RequestStatus is not null) {
+          <p><span data-session-ar="حالة الطلب">Request status</span> · <span data-session-status="@Model.RequestStatus">@Model.RequestStatus</span></p>
+        }
+        @if (Model.PriceAmount.HasValue && Model.DurationMinutes.HasValue) {
+          <p><span data-session-ar="السعر والمدة">Price and duration</span> ·
+            <bdi dir="ltr">@Nafas.Presentation.UiDisplay.Amount(Model.PriceAmount.Value) @Model.PriceCurrency</bdi> ·
+            <bdi>@Model.DurationMinutes</bdi> <span data-session-ar="دقيقة">min</span>
+          </p>
+        }
+        @if (!Model.ProposalId.HasValue && Model.Preferred.HasValue) {
+          <p><span data-session-ar="الوقت المفضل للطلب">Requested preferred time</span> ·
+            @await Html.PartialAsync("_UiDate", Model.Preferred.Value)
+          </p>
+        }
+        @if (Model.Accepted && !Model.ProposalId.HasValue && Model.SessionStatus is null) {
+          <p role="status" data-session-ar="قُبل الطلب، وبانتظار اقتراح المعالج موعدًا متاحًا. بعد مراجعة الاقتراح والموافقة عليه، يمكن تجهيز الدفع. قبول الطلب وحده لا يؤكد الموعد.">Request accepted. The therapist must propose an available time. After you approve the proposal, payment can be prepared. Request acceptance alone does not confirm the appointment.</p>
+        }
         @if (Model.Start.HasValue && Model.End.HasValue) {
           <p>@Nafas.Data.ConsultationOperations.JordanTime(Model.Start.Value) – @Nafas.Data.ConsultationOperations.JordanTime(Model.End.Value)</p>
           <p><span data-session-ar="القرار">Decision</span> · <span data-session-status="@(Model.Decision ?? "Pending")">@(Model.Decision ?? "Pending")</span></p>

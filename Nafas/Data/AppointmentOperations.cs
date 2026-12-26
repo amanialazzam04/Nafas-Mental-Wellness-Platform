@@ -225,6 +225,9 @@ public static class AppointmentOperations
                 p.ProviderReference != null && p.ProviderReference.StartsWith("DEMO-"))
                 .Select(p => (long?)p.PaymentId).FirstOrDefaultAsync();
         return new AppointmentPage { RequestId = requestId, Therapist = actor == r.TherapistUserId,
+            RequestStatus = r.RequestStatus, Preferred = r.PreferredDateTime,
+            PriceAmount = r.PriceAmountSnapshot, PriceCurrency = r.PriceCurrencySnapshot,
+            DurationMinutes = r.DurationMinutesSnapshot,
             MediaSessionId = r.PreferredFormat=="Online" && session?.SessionStatus=="Scheduled" ? session.TherapistSessionId : null,
             Beneficiary = actor == Beneficiary(r), Requester = actor == r.RequesterUserId, Accepted = r.RequestStatus == "Accepted",
             CanPreparePayment = readyForPayment && !paymentVerified && actor == r.RequesterUserId,
@@ -242,6 +245,11 @@ public static class AppointmentOperations
 
 public class AppointmentPage
 {
+    public string? RequestStatus { get; set; }
+    public DateTimeOffset? Preferred { get; set; }
+    public decimal? PriceAmount { get; set; }
+    public string? PriceCurrency { get; set; }
+    public int? DurationMinutes { get; set; }
     public int? MediaSessionId { get; set; }
     public List<RescheduleDisplay> History { get; set; } = [];
     public int RequestId { get; set; }
