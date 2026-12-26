@@ -1,0 +1,56 @@
+@model CareRecordsPage
+<div class="ui-appointments-workspace">
+<div class="page-heading"><p class="eyebrow">Professional workspace</p><h1>Appointments &amp; Consultations</h1></div>
+<nav class="th-tabs" aria-label="Appointment sections">
+  <a href="#agenda">Calendar</a><a href="#requests">New requests</a><a href="#confirmed">Confirmed appointments</a><a href="#history">Session history</a>
+</nav>
+@if(!string.IsNullOrWhiteSpace(Model.Feedback)) { <p role="status">@Model.Feedback</p> }
+<section class="panel" id="agenda"><h2>Calendar</h2><p class="th-muted">Appointments are shown in Jordan time.</p>
+  @if(Model.Sessions.Count == 0) { <p class="th-empty">No scheduled sessions available.</p> }
+  @foreach(var day in Model.Sessions.Where(s=>s.Status=="Scheduled").OrderBy(s=>s.Start).GroupBy(s=>Nafas.Data.ConsultationOperations.JordanTime(s.Start)[..10])) {
+    <article class="th-agenda-row"><h3 data-i18n-ignore><span class="ui-en">@Nafas.Presentation.UiDisplay.Day(day.First().Start, false)</span><span class="ui-ar" lang="ar">@Nafas.Presentation.UiDisplay.Day(day.First().Start, true)</span></h3>
+      @foreach(var session in day) { <p><time datetime="@session.Start.ToString("O")" data-i18n-ignore><span class="ui-en">@Nafas.Presentation.UiDisplay.Time(session.Start, false)</span><span class="ui-ar" lang="ar">@Nafas.Presentation.UiDisplay.Time(session.Start, true)</span></time> · <bdi data-i18n-ignore>@session.Beneficiary</bdi></p> }
+    </article>
+  }
+</section>
+<section class="panel" id="requests"><h2>New requests</h2>
+  @if(Model.Requests.Count==0) { <p class="th-empty">No consultation requests available.</p> }
+  @foreach(var request in Model.Requests) {
+    <article class="th-agenda-row">
+      <h3 data-i18n-ignore><bdi>@(string.IsNullOrWhiteSpace(request.Topic) ? request.Beneficiary : request.Topic)</bdi></h3>
+      <p data-i18n-ignore><bdi>@request.Requester</bdi> · <bdi>@request.Beneficiary</bdi></p>
+      @if(!string.IsNullOrWhiteSpace(request.Message)) { <p data-i18n-ignore>@request.Message</p> }
+      <div class="ui-state-pair"><p>@await Html.PartialAsync("_UiStatus", request.Status) <bdi>@request.Format</bdi></p></div>
+      <p>@await Html.PartialAsync("_UiDate", new DateTimeOffset(DateTime.SpecifyKind(request.CreatedAt, DateTimeKind.Utc)))</p>
+      @if(request.Preferred.HasValue) { <p>@await Html.PartialAsync("_UiDate", request.Preferred.Value)</p> }
+      @if(request.Amount.HasValue) { <p><bdi dir="ltr">@Nafas.Presentation.UiDisplay.Amount(request.Amount.Value) @request.Currency</bdi> · <bdi>@request.Duration</bdi> <span class="ui-en">min</span><span class="ui-ar" lang="ar">دقيقة</span></p> }
+      @if(request.Consent is not null) { <p>Consent · @request.Consent</p> }
+      @if(request.Status=="Accepted") { <a asp-controller="Appointments" asp-action="Index" asp-route-requestId="@request.Id">Manage appointment</a> }
+      @if(request.CanReview) {
+        <p class="th-decision-hint" data-en="Accept or decline this request. Your decision is saved when submitted." data-ar="اقبل الطلب أو ارفضه. يُحفظ قرارك عند الإرسال.">Accept or decline this request. Your decision is saved when submitted.</p>
+        <form method="post" action="/Therapist/ReviewConsultation" class="ui-decision-form" aria-label="Consultation decision">
+          @Html.AntiForgeryToken()
+          <input type="hidden" name="requestId" value="@request.Id">
+          <button type="submit" class="ui-action" name="decision" value="Accepted">Accept request</button>
+          <button type="submit" class="ui-action-danger" name="decision" value="Declined" data-th-confirm="decline">Decline request</button>
+        </form>
+      }
+    </article>
+  }
+</section>
+@foreach(var category in new[]{ (Id:"confirmed",Title:"Confirmed appointments",Current:true), (Id:"history",Title:"Session history",Current:false) }) {
+  <section class="panel" id="@category.Id"><h2>@category.Title</h2>
+    @{ var rows=Model.Sessions.Where(s=>(s.Status=="Scheduled")==category.Current).OrderByDescending(s=>s.Start).ToList(); }
+    @if(rows.Count==0) { <p class="th-empty">No scheduled sessions available.</p> }
+    @foreach(var session in rows) {
+      <article class="th-agenda-row">
+        <p data-i18n-ignore>@session.Beneficiary</p><p>@await Html.PartialAsync("_UiDate", session.Start) · @await Html.PartialAsync("_UiStatus", session.Status)</p>
+        <a asp-controller="Attendance" asp-action="Index" asp-route-sessionId="@session.Id">Connection history</a>
+        <a asp-controller="Appointments" asp-action="Index" asp-route-requestId="@session.RequestId">Manage appointment</a>
+        @if(session.CanOpenMedia) { <a asp-controller="Media" asp-action="Waiting" asp-route-sessionId="@session.Id">Consultation waiting room</a> }
+      </article>
+    }
+  </section>
+}
+
+</div>

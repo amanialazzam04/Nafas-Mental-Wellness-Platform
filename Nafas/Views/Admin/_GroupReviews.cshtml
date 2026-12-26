@@ -1,0 +1,17 @@
+@model GroupPage
+<section class="panel"><h2>Group session reviews</h2><p role="status">@TempData["ClinicalNotice"]</p>
+@if (Model.Sessions.Count == 0) { <p>No group submissions available.</p> }
+@foreach (var g in Model.Sessions) {
+<article class="admin-record"><div class="admin-record-heading"><h3 data-i18n-ignore>@g.Title</h3><span class="admin-status" data-i18n="@g.PublicationStatus">@g.PublicationStatus</span></div><p data-i18n-ignore>@g.Description</p>
+<p>@await Html.PartialAsync("_UiDate", g.StartsAt) – @await Html.PartialAsync("_UiDate", g.EndsAt)</p>
+<p>@g.Capacity <span>seats</span> · <bdi dir="ltr">@Nafas.Presentation.UiDisplay.Amount(g.Price) JOD</bdi></p>
+@foreach (var r in Model.Reviews.Where(r => r.GroupSessionId == g.GroupSessionId)) { <p>@r.Decision · @await Html.PartialAsync("_UiDate", new DateTimeOffset(DateTime.SpecifyKind(r.ReviewedAt, DateTimeKind.Utc))) <span data-i18n-ignore>@r.ReviewReason</span></p> }
+@if (g.PublicationStatus == "Pending") {
+<form asp-action="ReviewGroupSession" method="post"><input type="hidden" name="groupId" value="@g.GroupSessionId">
+<label>Reason<textarea name="reason" maxlength="1000"></textarea></label>
+<button name="decision" value="SessionApproved">Approve session</button><button name="decision" value="Rejected">Reject</button>
+<button name="decision" value="NeedsChanges">Request changes</button></form>
+<p>Price approval is available in Therapist Pricing to administrators with pricing.manage.</p>
+}
+</article> }
+</section>

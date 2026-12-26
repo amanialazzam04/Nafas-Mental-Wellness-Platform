@@ -1,0 +1,6 @@
+@model ErrorViewModel
+@{ Layout = "~/Views/Shared/_PublicSharedLayout.cshtml"; ViewData["Title"] = "Error"; ViewData["HidePublicGuide"] = true; }
+<section class="public-surface"><h1><span data-i18n-ignore data-public-en="Something went wrong" data-public-ar="حدث خطأ">Something went wrong</span></h1>
+<p><span data-i18n-ignore data-public-en="The request could not be completed." data-public-ar="تعذر إكمال الطلب.">The request could not be completed.</span></p>
+@if (Model.ShowRequestId) { <p><span data-i18n-ignore data-public-en="Request ID" data-public-ar="معرّف الطلب">Request ID</span> <code data-i18n-ignore>@Model.RequestId</code></p> }
+<a class="public-button" href="/"><span data-i18n-ignore data-public-en="Return to Nafas" data-public-ar="العودة إلى نفَس">Return to Nafas</span></a></section>

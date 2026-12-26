@@ -1,0 +1,137 @@
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Wellness | Nafas</title>
+    <link rel="stylesheet" href="/personal/personal-ui.css">
+    <link rel="stylesheet" href="/personal/personal-i18n.css">
+    <link rel="stylesheet" href="/personal/personal-shell.css">
+    <link rel="stylesheet" href="/personal/wellness-premium.css" asp-append-version="true">
+    <link rel="stylesheet" href="/nafas-guide/guide.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@@400;500;600;700&family=Manrope:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="/personal/personal-translations.js" defer></script>
+    <script src="/personal/personal-phase1-translations.js" defer></script>
+    <script src="/personal/wellness-premium-translations.js" defer asp-append-version="true"></script>
+    <script src="/personal/personal-state.js" defer></script>
+    <script src="/personal/personal-i18n.js" defer></script>
+  <link rel="stylesheet" href="/personal/personal-ui2.css" asp-append-version="true">
+</head>
+<body class="personal-portal personal-shell personal-ui2 personal-wellness">
+<div class="app-layout">
+    @await Html.PartialAsync("_PersonalSidebar")
+    <main class="main-content">
+        <header class="topbar">
+            @await Html.PartialAsync("_PersonalNavToggle")
+            <div class="breadcrumb"><a href="/Personal/Dashboard">Dashboard</a><span>/</span><strong>Daily Wellness</strong></div>
+            <div class="well-header-actions">
+                <span data-language-switch-host></span>
+                <a class="well-notifications" href="/Personal/Dashboard#recent-notifications" aria-label="Recent notifications">@await Html.PartialAsync("_PersonalIcon", "bell")</a>
+                @await Html.PartialAsync("_PersonalAccountLink")
+            </div>
+        </header>
+        <div class="wellness-container">
+            <section class="wellness-welcome">
+                <div class="wellness-welcome-copy">
+                    <p class="well-kicker">YOUR SELF-CARE SPACE</p>
+                    <h1>Make some space for yourself</h1>
+                    <p>You deserve kindness, rest, and support. Start with one small thing that feels manageable today.</p>
+                </div>
+            </section>
+            <div class="well-grid">
+                <section class="well-card well-mood" id="wellness-mood" aria-labelledby="mood-title">
+                    <div class="well-heading"><span class="well-icon">@await Html.PartialAsync("_PersonalIcon", "mood")</span><div><h2 id="mood-title">How are you feeling today?</h2><p>Choose the mood that best describes how you feel.</p></div></div>
+                    <div class="mood-options" role="group" aria-label="Mood options">
+                        <button type="button" class="mood-option" data-mood="great" aria-pressed="false">
+                            <span class="mood-emoji"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span><span>Great</span>
+                        </button>
+<button type="button" class="mood-option" data-mood="good" aria-pressed="false">
+                            <span class="mood-emoji"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg></span><span>Good</span>
+                        </button>
+<button type="button" class="mood-option" data-mood="okay" aria-pressed="false">
+                            <span class="mood-emoji"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 15h8"/><path d="M9 9h.01M15 9h.01"/></svg></span><span>Okay</span>
+                        </button>
+<button type="button" class="mood-option" data-mood="low" aria-pressed="false">
+                            <span class="mood-emoji"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 16.2A4.5 4.5 0 0 0 18 7.5h-1.2A6 6 0 1 0 5 16.5"/><path d="m8 19-1 2m6-2-1 2m6-2-1 2"/></svg></span><span>Low</span>
+                        </button>
+<button type="button" class="mood-option" data-mood="anxious" aria-pressed="false">
+                            <span class="mood-emoji"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2M2 12c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2M2 18c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2"/></svg></span><span>Anxious</span>
+                        </button>
+                    </div>
+                    <label class="well-label" for="mood-note">Would you like to share more? (Optional)</label>
+                    <textarea id="mood-note" maxlength="1000" rows="3" placeholder="Write a few words about how you feel..."></textarea>
+                    <button type="button" id="save-mood" class="well-primary">Save mood check-in</button>
+                    <p id="well-latest" class="well-latest" hidden><span>Latest saved check-in</span> <strong id="well-latest-value" data-i18n-ignore></strong></p>
+                    <p id="mood-feedback" class="well-feedback" role="status" aria-live="polite"></p>
+                    <p id="low-mood-alert" class="well-alert" role="alert" hidden>We’re here for you. Consider talking with someone you trust or a qualified mental health professional. <a href="/Personal/Session">Explore support options</a></p>
+                </section>
+                <section class="well-card well-breath" id="wellness-breathing" aria-labelledby="breathing-title">
+                    <div class="well-heading"><span class="well-icon">@await Html.PartialAsync("_PersonalIcon", "wellness")</span><div><h2 id="breathing-title">Take a Breathing Break</h2><p>A gentle moment to slow down.</p></div></div>
+                    <div class="breathing-art" aria-hidden="true"><div id="breathing-circle" data-phase="idle"><span>♡</span></div></div>
+                    <p id="breathing-text" role="status" aria-live="polite">Breathe gently at your own pace. Stop whenever you need to.</p>
+                    <button type="button" id="breathing-button" class="well-secondary" aria-pressed="false">Start breathing</button>
+                </section>
+                <section class="well-card well-tasks" id="wellness-tasks" aria-labelledby="tasks-title">
+                    <div class="well-heading"><span class="well-icon">@await Html.PartialAsync("_PersonalIcon", "wellness")</span><div><h2 id="tasks-title">Your Daily Self-Care</h2><p>Choose small actions that feel possible today.</p></div></div>
+                    <div class="well-task-list">
+                        @foreach (var item in new[] { ("water", "Drink a glass of water", "M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z"), ("movement", "Take a short walk or stretch", "M3 12h4l3-8 4 16 3-8h4"), ("rest", "Take a few minutes to rest", "M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"), ("connection", "Connect with someone you trust", "M4 5h16v12H9l-5 4Z"), ("enjoyment", "Do one thing you enjoy", "M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z") })
+                        {
+                            <label class="daily-task">
+                                <span class="task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="@item.Item3"/></svg></span>
+                                <span class="task-text">@item.Item2</span>
+                                <input type="checkbox" data-activity-id="@item.Item1">
+                            </label>
+                        }
+                    </div>
+                    <div class="well-progress-label"><strong>Today's progress</strong><span id="task-progress-text" dir="ltr">—</span></div>
+                    <div id="task-progress-bar" class="well-progress" role="progressbar" aria-label="Daily self-care progress" aria-valuemin="0" aria-valuemax="100"><span id="task-progress-fill"></span></div>
+                    <p id="daily-progress-saved" class="well-feedback" role="status"></p>
+                </section>
+                <section class="well-card well-history" id="wellness-history" aria-labelledby="history-title">
+                    <div class="well-heading"><span class="well-icon">@await Html.PartialAsync("_PersonalIcon", "journal")</span><div><h2 id="history-title">Personal history</h2><p>Review your saved check-ins and activities.</p></div></div>
+                    <div class="well-history-actions">
+                        <div><button type="button" class="well-secondary" id="load-mood-history">View mood history</button><ul id="private-mood-history" data-i18n-ignore></ul></div>
+                        <div><button type="button" class="well-secondary" id="load-activity-history">View activity history</button><ul id="private-activity-history" data-i18n-ignore></ul></div>
+                    </div>
+                    <div class="well-summary" id="wellness-dates">
+                        <h3>Mood summary</h3><p>Counts for your selected dates.</p>
+                        <form id="mood-summary-form">
+                            <label>From <input type="date" name="from" required></label>
+                            <label>Through <input type="date" name="through" required></label>
+                            <button type="submit" class="well-secondary">View summary</button>
+                        </form>
+                        <p id="mood-summary-results" role="status"></p>
+                        <div id="mood-summary-chart" aria-label="Mood counts"></div>
+                    </div>
+                </section>
+                <section class="well-card well-reminders">
+                    <div class="well-heading"><span class="well-icon">@await Html.PartialAsync("_PersonalIcon", "sun")</span><div><h2>Gentle Reminders</h2><p>Little things that can help.</p></div></div>
+                    @foreach (var item in new[] { ("Care for your body", "Water, food, rest, and movement can support your wellbeing.", "wellness"), ("Take one small step", "You don't need to do everything at once.", "sun"), ("Reach out for support", "Talking to a trusted person can be a helpful first step.", "heart") })
+                    {
+                        <article class="well-tip"><span class="well-icon">@await Html.PartialAsync("_PersonalIcon", item.Item3)</span><div><h3>@item.Item1</h3><p>@item.Item2</p></div></article>
+                    }
+                    <a class="well-support" href="/Personal/Session">Explore support options</a>
+                </section>
+                <section class="well-card well-published" aria-labelledby="published-content-title">
+                    <div class="well-heading"><span class="well-icon">@await Html.PartialAsync("_PersonalIcon", "book")</span><div><h2 id="published-content-title">Published wellness resources</h2></div></div>
+                    <div id="admin-published-content" aria-live="polite" data-i18n-ignore></div>
+                </section>
+            </div>
+            <div class="personal-guide-dock" hidden></div>
+        </div>
+    </main>
+</div>
+@await Html.PartialAsync("_NafasGuide")
+<form id="personal-server-token" data-user-id="@(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)" data-language="@ViewData["PersonalLanguage"]" hidden>@Html.AntiForgeryToken()</form>
+<script src="/shared/published-content-server.js" defer></script>
+<script src="/shared/admin-notices.js" defer></script>
+<script src="/personal/personal-wellness-server.js" defer></script>
+<script src="/personal/personal-language-server.js" defer></script>
+<script src="/personal/wellness-premium.js" defer asp-append-version="true"></script>
+<script src="/personal/personal-dashboard-dock.js" defer></script>
+</body>
+</html>
+

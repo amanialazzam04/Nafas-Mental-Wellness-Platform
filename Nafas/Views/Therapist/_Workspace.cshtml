@@ -1,0 +1,26 @@
+@model TherapistWorkspace
+<section class="panel"><h2>Professional profile</h2><p>@Model.Name · Directory: @(Model.Listed ? "Listed" : "Hidden") · @Model.Availability</p>
+<a href="/Therapist/ProfileSettings">Profile and prices</a></section>
+<div class="th-stat-grid">
+@foreach (var item in new[] {
+    ("Pending requests", Model.Pending), ("Accepted requests", Model.Accepted),
+    ("Upcoming confirmed sessions", Model.Upcoming), ("Completed sessions", Model.Completed),
+    ("Active clients", Model.Clients), ("Assigned follow-ups", Model.FollowUps),
+    ("Group sessions", Model.Groups), ("Groups pending review", Model.PendingGroups),
+    ("Participation requests", Model.ParticipationRequests) }) {
+<article class="th-stat-card"><p>@item.Item1</p><strong>@item.Item2</strong></article>
+}
+</div>
+<section class="panel"><h2>Approved consultation prices</h2>
+@if (Model.Prices.Count == 0) { <p>No approved prices.</p> }
+@foreach (var p in Model.Prices) { <p>@p.ServiceType · @p.Amount JOD · @p.Duration minutes</p> }
+</section>
+<partial name="_CareAgreements" model="Model.Agreements" />
+<section class="th-shortcut-section"><h2>Quick access</h2><div class="th-shortcut-grid">
+<a class="th-shortcut" href="/Therapist/MyClients">My Clients</a>
+<a class="th-shortcut" href="/Therapist/Sessions">Sessions</a>
+<a class="th-shortcut" href="/Therapist/ConsultationsRequests">Consultations &amp; Requests</a>
+<a class="th-shortcut" href="/Therapist/GroupSessions">Group Sessions</a>
+<a class="th-shortcut" href="/Therapist/ClinicalNotes">Clinical Notes</a>
+<a class="th-shortcut" href="/Therapist/AlertsFollowUp">Alerts &amp; Follow-up</a>
+</div></section>

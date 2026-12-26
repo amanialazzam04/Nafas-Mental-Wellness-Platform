@@ -1,0 +1,41 @@
+@model Nafas.Data.MediaWaitingPage
+@{ Layout = null; }
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Nafas | Group Audio</title>
+<link rel="stylesheet" href="/shared/group-audio.css" />
+</head>
+<body>
+<main class="audio-room" data-group="@Model.GroupId" data-return="/Media/Waiting?groupId=@Model.GroupId" data-host="@Model.CanEnd.ToString().ToLowerInvariant()">
+<header class="room-header"><strong>Nafas</strong><button type="button" id="language">English</button></header>
+<section class="room-intro"><h1>@Model.Title</h1>
+<p><span data-ar="الصوت فقط" data-en="Audio only">الصوت فقط</span> · <span id="connection" role="status"></span></p>
+<p><span data-ar="الوقت المتبقي" data-en="Time remaining">الوقت المتبقي</span> <time id="remaining">—</time></p>
+<p><span data-ar="وقت الجلسة بتوقيت الأردن" data-en="Session time in Jordan">وقت الجلسة بتوقيت الأردن</span> ·
+@Nafas.Data.ConsultationOperations.JordanTime(Model.Start) – @Nafas.Data.ConsultationOperations.JordanTime(Model.End)</p></section>
+<section class="host-panel"><h2 data-ar="الأخصائي" data-en="Therapist">الأخصائي</h2><div id="host-card"></div></section>
+<section><h2 data-ar="المشاركون" data-en="Participants">المشاركون</h2><div id="members" class="member-grid"></div></section>
+<p id="notice" role="status" aria-live="polite"></p>
+<a id="return-room" hidden href="/Media/Waiting?groupId=@Model.GroupId" data-ar="العودة لغرفة الانتظار" data-en="Return to waiting room">العودة لغرفة الانتظار</a>
+<div class="controls">
+<button id="mic" type="button" disabled></button>
+<button id="hand" type="button" disabled></button>
+<button id="settings" type="button" data-ar="إعدادات الصوت" data-en="Audio settings">إعدادات الصوت</button>
+<button id="play" type="button" hidden data-ar="تشغيل الصوت" data-en="Enable audio playback">تشغيل الصوت</button>
+<button id="mute-all" type="button" hidden data-ar="كتم الجميع" data-en="Mute all">كتم الجميع</button>
+<button id="end" type="button" hidden data-ar="إنهاء غرفة الصوت" data-en="End audio room">إنهاء غرفة الصوت</button>
+<button id="leave" type="button" data-ar="مغادرة" data-en="Leave session">مغادرة</button>
+</div>
+<section id="device-settings" hidden>
+<label><span data-ar="الميكروفون" data-en="Microphone">الميكروفون</span><select id="input-device"></select></label>
+<label id="output-label"><span data-ar="مخرج الصوت" data-en="Audio output">مخرج الصوت</span><select id="output-device"></select></label>
+<p id="output-note"></p></section>
+<form id="security-token" hidden>@Html.AntiForgeryToken()</form>
+<div id="audio-tracks" hidden></div>
+</main>
+<script src="/shared/livekit-client-2.26.3.min.js"></script>
+<script src="/shared/group-audio.js"></script>
+</body></html>

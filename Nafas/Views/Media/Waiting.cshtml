@@ -1,0 +1,64 @@
+@model Nafas.Data.MediaWaitingPage
+@{ Layout = null; }
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Nafas | غرفة الانتظار</title>
+<link rel="stylesheet" href="/family/family.css" />
+<link rel="stylesheet" href="/shared/media-waiting.css" />
+@if (User.IsInRole("Personal User")) { <link rel="stylesheet" href="/personal/sessions-premium.css" asp-append-version="true" /> }
+</head>
+<body class="@(User.IsInRole("Personal User") ? "personal-waiting-surface" : "")">
+<main class="media-waiting">
+<section class="media-panel">
+<div class="media-top"><strong>Nafas</strong><button type="button" id="language">English</button></div>
+<h1 data-ar="غرفة الانتظار" data-en="Waiting room">غرفة الانتظار</h1>
+<h2>@Model.Title</h2>
+<p data-ar="استشارة فردية أو جلسة دعم" data-en="Individual consultation or support session">استشارة فردية أو جلسة دعم</p>
+<p><strong data-ar="وقت الجلسة بتوقيت الأردن" data-en="Session time in Jordan">وقت الجلسة بتوقيت الأردن</strong></p>
+<p><time datetime="@Model.Start.ToString("O")">@Nafas.Data.ConsultationOperations.JordanTime(Model.Start)</time> – @Nafas.Data.ConsultationOperations.JordanTime(Model.End)</p>
+@if(Model.GroupId is not null && Context.Request.Query["review"] == "removal" && (Model.CanStart || Model.CanEnd)) {
+<p role="status" data-ar="تم إغلاق غرفة الاتصال السابقة بعد الإزالة. تحقق من الحالة أدناه لمتابعة الجلسة مع المشاركين المصرح لهم."
+   data-en="The previous media room was closed after removal. Check the status below to continue with authorized participants.">تم إغلاق غرفة الاتصال السابقة بعد الإزالة. تحقق من الحالة أدناه لمتابعة الجلسة مع المشاركين المصرح لهم.</p>
+}
+@if(Model.GroupId is not null && Model.CanStart && Context.Request.Query["review"] == "removal") {
+<p data-ar="ابدأ غرفة اتصال جديدة ليتمكن المشاركون المصرح لهم من الدخول. لن يعمل الميكروفون تلقائياً."
+   data-en="Start a new media room so authorized participants can join. The microphone will remain off until enabled.">ابدأ غرفة اتصال جديدة ليتمكن المشاركون المصرح لهم من الدخول. لن يعمل الميكروفون تلقائياً.</p>
+}
+<p data-ar="تُفتح الجلسة عندما يبدأها الأخصائي. لا يتم تشغيل الميكروفون أو الكاميرا تلقائيًا." data-en="The therapist starts the session. Microphone and camera do not turn on automatically.">تُفتح الجلسة عندما يبدأها الأخصائي. لا يتم تشغيل الميكروفون أو الكاميرا تلقائيًا.</p>
+<p role="status"><span data-ar="حالة الاتصال" data-en="Connection status">حالة الاتصال</span> ·
+<span data-ar="@(Model.State=="Live" ? "الجلسة بدأت" : "بانتظار البدء")" data-en="@(Model.State=="Live" ? "Session started" : "Waiting to start")">@(Model.State=="Live" ? "الجلسة بدأت" : "بانتظار البدء")</span></p>
+@if(Model.CanStart) {
+<form action="/Media/Start" method="post">
+@Html.AntiForgeryToken()
+<input type="hidden" name="sessionId" value="@Model.SessionId" />
+<input type="hidden" name="groupId" value="@Model.GroupId" />
+<button data-ar="بدء الجلسة" data-en="Start session">بدء الجلسة</button>
+</form>
+}
+@if(Model.CanJoin && Model.GroupId is int groupId) {
+<a class="media-enter" href="/Media/Group?groupId=@groupId" data-ar="دخول غرفة الصوت" data-en="Enter audio room">دخول غرفة الصوت</a>
+}
+@if(Model.CanJoin && Model.GroupId is null) {
+<a class="media-enter" href="/Media/Individual?sessionId=@Model.SessionId" data-ar="دخول غرفة الاستشارة" data-en="Enter consultation room">دخول غرفة الاستشارة</a>
+}
+@if(Model.CanEnd && Model.GroupId is not null) {
+<form action="/Media/End" method="post">
+@Html.AntiForgeryToken()
+<input type="hidden" name="sessionId" value="@Model.SessionId" />
+<input type="hidden" name="groupId" value="@Model.GroupId" />
+<button data-ar="إغلاق غرفة الاتصال" data-en="Close media room">إغلاق غرفة الاتصال</button>
+</form>
+}
+@if(Model.CanEnd && Model.SessionId is int individualId) {
+<a class="media-enter" href="/Media/Individual?sessionId=@individualId" data-ar="إدارة غرفة الاستشارة" data-en="Manage consultation room">إدارة غرفة الاستشارة</a>
+}
+<a href="@Model.ReturnUrl" data-ar="العودة إلى البوابة" data-en="Return to portal">العودة إلى البوابة</a>
+<a href="@Context.Request.Path@Context.Request.QueryString" data-ar="تحديث الحالة" data-en="Refresh status">تحديث الحالة</a>
+</section>
+</main>
+<script src="/shared/media-waiting.js" defer></script>
+</body>
+</html>

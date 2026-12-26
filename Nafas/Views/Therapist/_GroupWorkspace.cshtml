@@ -1,0 +1,42 @@
+@model GroupPage
+<p role="status">@TempData["ClinicalNotice"]</p><p>Audio only. Publication and price require separate Admin approvals.</p>
+<details id="create-group" class="panel" open="@(Model.Revision is not null)">
+<summary>Create group</summary>
+<form asp-action="SubmitGroupSession" method="post" class="form-grid">
+<label>Title<input name="Title" value="@Model.Revision?.Title" required maxlength="100"></label><label>Topic<input name="Topic" value="@Model.Revision?.Topic" required maxlength="100"></label>
+<label class="full-field">Description<textarea name="Description" required maxlength="500">@Model.Revision?.Description</textarea></label>
+<label>Start (include UTC offset)<input name="StartsAt" value="@Model.Revision?.StartsAt.ToString("yyyy-MM-ddTHH:mm:sszzz")" placeholder="2026-12-20T12:00:00+03:00" required></label>
+<label>Duration (minutes)<input type="number" name="DurationMinutes" min="15" max="180" value="@(Model.Revision is null ? 60 : (int)(Model.Revision.EndsAt - Model.Revision.StartsAt).TotalMinutes)" required></label>
+<label>Capacity<input type="number" name="Capacity" min="2" max="30" value="@(Model.Revision?.Capacity ?? 8)" required></label>
+<label>Price (JOD)<input type="number" name="Price" min="0.001" step="0.001" value="@Model.Revision?.Price" required></label><button name="SaveDraft" value="true">Save new draft</button><button name="SaveDraft" value="false" class="primary-button">Submit for review</button></form>
+</details>
+<h2 id="group-list">My groups</h2>
+<p id="participation">Participation requests are shown with each group.</p>
+@if (Model.Sessions.Count == 0) { <p>No submitted sessions.</p> }
+@foreach (var g in Model.Sessions) {
+<section class="panel"><h2 data-i18n-ignore>@g.Title</h2>
+<p data-i18n-ignore>@g.Topic</p>
+<p><span>@g.PublicationStatus</span> · @g.Price @g.Currency · @await Html.PartialAsync("_UiDate", g.StartsAt)</p>
+<p><span>Capacity</span> · @g.Capacity · <span>Reserved places</span> · @Model.Participants.Count(p=>p.GroupSessionId==g.GroupSessionId && p.Status=="Reserved")</p>
+@if (g.PublicationStatus is "Draft" or "Rejected" or "NeedsChanges") { <a asp-action="GroupSessions" asp-route-revise="@g.GroupSessionId">Revise as new submission</a> }
+<p>@g.LifecycleStatus</p>
+@if (g.PublicationStatus == "Approved" && g.LifecycleStatus == "Open") {
+<a asp-controller="Media" asp-action="Waiting" asp-route-groupId="@g.GroupSessionId" data-en="Waiting room" data-ar="غرفة الانتظار">Waiting room</a>
+<form asp-action="GroupDecision" method="post" class="th-decision-actions">
+<input type="hidden" name="groupId" value="@g.GroupSessionId">
+<label>Cancellation reason <input name="reason" maxlength="1000"></label>
+<button name="decision" value="Cancelled" data-th-confirm="cancel">Cancel</button>
+<button class="ui-action" name="decision" value="Completed" data-th-confirm="complete">Complete after end</button>
+</form>
+}
+@foreach (var r in Model.Reviews.Where(r => r.GroupSessionId == g.GroupSessionId)) { <p>@r.Decision · <span data-i18n-ignore>@r.ReviewReason</span></p> }
+<div>
+@foreach (var p in Model.Participants.Where(p => p.GroupSessionId == g.GroupSessionId)) {
+<p><span data-i18n-ignore>@p.Nickname</span> · <span>@p.Status</span></p>
+@if (p.Status == "Requested") {
+<form asp-action="ReviewGroupParticipation" method="post" class="th-decision-actions"><input type="hidden" name="groupId" value="@g.GroupSessionId"><input type="hidden" name="participationId" value="@p.ParticipationId">
+<button class="ui-action" name="decision" value="Approve" data-th-confirm="agree">Approve</button><button name="decision" value="Reject" data-th-confirm="decline">Reject</button></form>
+} }</div></section> }
+<p>Revisions require a new submission. Paid participation is unavailable until trusted subscription activation exists.</p>
+
+

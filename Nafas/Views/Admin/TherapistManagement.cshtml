@@ -1,0 +1,45 @@
+@model TherapistManagementViewModel
+@{ Layout = "~/Views/Shared/_AdminLayout.cshtml"; }
+<section class="portal-view" aria-labelledby="therapists-title">
+          <div class="page-heading"><div><p class="eyebrow">PROVIDER DIRECTORY</p><h1 id="therapists-title" tabindex="-1">Therapist Management</h1><p class="page-description">Review professional applications and their recorded decision history.</p></div></div>
+          @if (TempData["AdminNotice"] is string notice) { <p class="safety-panel" role="status">@notice</p> }
+          @if (TempData["AdminError"] is string error) { <p class="safety-panel" role="alert">@error</p> }
+          @if (ViewData["CanReviewPrices"] is true) { <p><a class="secondary-button" href="/Admin/TherapistPricing">Therapist pricing</a></p> }
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">APPLICATIONS</p><h2>Therapist application review</h2></div><span class="panel-icon">✚</span></div>
+            <form asp-action="TherapistManagement" method="get" class="admin-toolbar th-admin-filter">
+              <label class="form-field"><span class="field-label">Search by therapist name or email</span><input type="search" name="search" value="@Model.SearchTerm" maxlength="100" placeholder="Search by name or email"></label>
+              <label class="form-field"><span class="field-label">Application status</span><select name="status">
+                <option value="All" selected="@(Model.StatusFilter == "All")">All statuses</option>
+                <option value="Pending" selected="@(Model.StatusFilter == "Pending")">Pending</option>
+                <option value="Approved" selected="@(Model.StatusFilter == "Approved")">Approved</option>
+                <option value="Rejected" selected="@(Model.StatusFilter == "Rejected")">Rejected</option>
+                <option value="NeedsChanges" selected="@(Model.StatusFilter == "NeedsChanges")">Needs changes</option>
+                <option value="Unknown" selected="@(Model.StatusFilter == "Unknown")">Unknown</option>
+              </select></label>
+              <button class="primary-button" type="submit">Apply filters</button>
+            </form>
+            <p class="section-description">Applications found: @Model.Applications.Count</p>
+            <div class="table-scroll">
+              <table class="admin-table th-admin-table">
+                <thead><tr><th>Therapist</th><th>Professional title</th><th>Specialization</th><th>Application</th><th>Submitted (UTC)</th><th>Status</th><th>Latest application</th><th>Details</th></tr></thead>
+                <tbody>
+                @foreach (var application in Model.Applications)
+                {
+                  <tr>
+                    <th scope="row"><span class="th-admin-name" data-i18n-ignore>@application.TherapistName</span><span class="th-admin-email" data-i18n-ignore>@application.TherapistEmail</span><span class="status-pill">@application.AccountStatus</span></th>
+                    <td data-i18n-ignore>@application.ProfessionalTitle</td>
+                    <td><span data-i18n-ignore>@application.Specialization</span>@if (application.YearsExperience.HasValue) { <span class="th-admin-subtext">@application.YearsExperience <span>years</span></span> }</td>
+                    <td>#@application.ApplicationNumber</td>
+                    <td><time datetime="@application.SubmittedAt.ToString("O")">@application.SubmittedAt.ToString("yyyy-MM-dd HH:mm 'UTC'")</time></td>
+                    <td><span class="status-pill th-status-@application.CurrentStatus.ToLowerInvariant()">@(application.CurrentStatus == "NeedsChanges" ? "Needs changes" : application.CurrentStatus)</span>@if (application.StatusChangedAt.HasValue) { <span class="th-admin-subtext">@application.StatusChangedAt.Value.ToString("yyyy-MM-dd HH:mm 'UTC'")</span> }</td>
+                    <td>@(application.IsLatestApplication ? "Yes" : "Historical")</td>
+                    <td><a class="secondary-button th-admin-open" asp-action="TherapistApplicationDetails" asp-route-applicationId="@application.ApplicationId">View details</a></td>
+                  </tr>
+                }
+                @if (Model.Applications.Count == 0) { <tr><td colspan="8" class="th-admin-empty">No therapist applications match these filters.</td></tr> }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </section>

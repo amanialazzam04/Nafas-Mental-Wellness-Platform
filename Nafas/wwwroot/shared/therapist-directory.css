@@ -1,0 +1,3 @@
+.naf-directory .directory-ar { display: none; }
+[dir="rtl"] .naf-directory .directory-ar { display: inline; }
+[dir="rtl"] .naf-directory .directory-en { display: none; }

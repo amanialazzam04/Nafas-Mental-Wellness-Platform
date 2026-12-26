@@ -1,0 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+body.personal-portal[lang="ar"],body.personal-portal[lang="ar"] *{font-family:"IBM Plex Sans Arabic", "DM Sans", sans-serif}
+body.personal-portal[lang="ar"] h1,body.personal-portal[lang="ar"] h2,body.personal-portal[lang="ar"] h3{font-family:"IBM Plex Sans Arabic",sans-serif}
+.personal-language-switch{display:inline-flex;align-items:center;gap:.45rem;margin-inline-start:auto;padding:.3rem .55rem;border:1px solid var(--border,#dcecf3);border-radius:999px;background:#fff;color:var(--navy,#0b456d);font:600 .8rem "DM Sans",sans-serif;white-space:nowrap}
+.personal-language-switch button{border:0;background:transparent;color:inherit;padding:.25rem .35rem;border-radius:999px;cursor:pointer;font:inherit}.personal-language-switch button.active{background:var(--primary-soft,#e4f4f8);color:var(--primary-dark,#0b456d)}
+body.personal-portal[lang="ar"]{text-align:start}body.personal-portal[lang="ar"] input,body.personal-portal[lang="ar"] textarea,body.personal-portal[lang="ar"] select{direction:rtl;text-align:right}
+body.personal-portal.personal-portal--rtl .sidebar{right:0;left:auto}body.personal-portal.personal-portal--rtl .main-content,body.personal-portal.personal-portal--rtl .dashboard-main{margin-left:0;margin-right:var(--sidebar-width,260px)}body.personal-portal.personal-portal--rtl.personal-portal--horizontal .main-content{margin-left:0;margin-right:var(--sidebar-width,260px)}body.personal-portal.personal-portal--rtl.personal-portal--horizontal .sidebar{left:auto;right:0}
+body.personal-portal.personal-portal--rtl .sidebar-nav a,body.personal-portal.personal-portal--rtl .sidebar-nav button{ text-align:right }
+body.personal-portal.personal-portal--rtl .sidebar-nav a::before{left:auto;right:0}
+@media(max-width:720px){
+  body.personal-portal.personal-portal--rtl.personal-portal--drawer .sidebar{left:auto;right:0;transform:translateX(105%)}
+  body.personal-portal.personal-portal--rtl.personal-portal--drawer .sidebar.open{transform:translateX(0)}
+  body.personal-portal.personal-portal--rtl.personal-portal--horizontal .sidebar{left:auto;right:auto;transform:none}
+  body.personal-portal.personal-portal--rtl .main-content,body.personal-portal.personal-portal--rtl .dashboard-main,body.personal-portal.personal-portal--rtl .wellness-main{margin:0}
+}

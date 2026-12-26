@@ -1,0 +1,25 @@
+@model Nafas.Models.CareRecordsPage
+<section class="panel">
+    <h2>Consultation requests</h2>
+    @if (Model.Requests.Count == 0) { <p>No consultation requests available.</p> }
+    @foreach (var request in Model.Requests) {
+        <article class="admin-record">
+            <div class="admin-record-heading"><strong>Request #@request.Id</strong><span class="admin-status" data-i18n="@request.Status">@request.Status</span></div>
+            <p><span>Created</span> · @await Html.PartialAsync("_UiDate", new DateTimeOffset(DateTime.SpecifyKind(request.CreatedAt, DateTimeKind.Utc)))</p>
+            @if (request.Consent is not null) { <p>Consent · <span data-i18n="@request.Consent">@request.Consent</span></p> }
+            @if (request.Preferred.HasValue) { <p>Preferred time · @await Html.PartialAsync("_UiDate", request.Preferred.Value)</p> }
+            @if (request.Amount.HasValue) { <p><bdi dir="ltr">@Nafas.Presentation.UiDisplay.Amount(request.Amount.Value) @request.Currency</bdi> · @request.Duration <span>minutes</span></p> }
+        </article>
+    }
+</section>
+<section class="panel">
+    <h2>Sessions</h2>
+    @if (Model.Sessions.Count == 0) { <p>No scheduled sessions available.</p> }
+    @foreach (var session in Model.Sessions) {
+        <article class="admin-record">
+            <div class="admin-record-heading"><strong>Session #@session.Id</strong><span class="admin-status" data-i18n="@session.Status">@session.Status</span></div>
+            <p>@await Html.PartialAsync("_UiDate", session.Start) – @await Html.PartialAsync("_UiDate", session.End)</p>
+            <a class="secondary-button" asp-controller="Attendance" asp-action="Index" asp-route-sessionId="@session.Id">Connection history</a>
+        </article>
+    }
+</section>

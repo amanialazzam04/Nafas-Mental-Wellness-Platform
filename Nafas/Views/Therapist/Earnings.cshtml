@@ -1,0 +1,19 @@
+@{ Layout = "_TherapistLayout"; }
+<div class="page-heading"><p class="eyebrow">Practice management</p><h1>Earnings &amp; Payments</h1></div>
+@if(ViewBag.DemoFinance == true) { <p class="th-empty">Demo amounts — no real money.</p> }
+<section class="panel"><h2>Verified revenue</h2>
+  <p class="th-muted">Only verified payments are shown. Commission and net amounts appear after settlement calculation.</p>
+  @foreach(Nafas.Models.TherapistRevenueRow row in ViewBag.Revenue) {
+    <article class="th-agenda-row">
+      <strong>@row.Source · @row.Amount @row.Currency</strong>
+      <p><span>Refunds</span> · @row.Refunds</p><p><span>Commission</span> · <span>@(row.Commission?.ToString() ?? "Unavailable")</span></p>
+      <p><span>Net</span> · <span>@(row.Net?.ToString() ?? "Unavailable")</span></p><p><span>Settlement</span> · <span>@(row.SettlementStatus ?? "Pending calculation")</span></p>
+    </article>
+  }
+</section>
+<section class="panel"><h2>Outstanding adjustments</h2><p>@ViewBag.Outstanding JOD</p></section>
+<section class="panel"><h2>Settlement history</h2><p class="th-muted">Approved prices and pending requests are not earnings.</p>
+  @foreach(Nafas.Models.TherapistSettlement item in ViewBag.Settlements) {
+    <article class="th-agenda-row"><p>@item.PeriodStart · @item.Status · @item.NetAmount JOD</p></article>
+  }
+</section>

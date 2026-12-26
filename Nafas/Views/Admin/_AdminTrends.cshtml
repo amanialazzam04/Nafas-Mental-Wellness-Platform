@@ -1,0 +1,21 @@
+@model List<AdminTrend>
+@if (Model.Count > 0) {
+    <section class="panel admin-trend-panel">
+        <div class="panel-heading"><div><p class="eyebrow">Activity</p><h2>Last six months · UTC</h2></div></div>
+        <div class="admin-trends">
+        @foreach (var trend in Model) {
+            var max = Math.Max(1m, trend.Points.Max(p => p.Value));
+            <article class="admin-trend"><h3>@trend.Label</h3>
+                <div class="admin-bars" role="list">
+                @foreach (var point in trend.Points) {
+                    <div class="admin-bar-row" role="listitem"><span>@point.Month</span>
+                        <div class="admin-bar-track" aria-hidden="true"><i style="width:@((point.Value / max * 100m).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%"></i></div>
+                        <strong>@point.Value.ToString("0.###")</strong>
+                    </div>
+                }
+                </div>
+            </article>
+        }
+        </div>
+    </section>
+}

@@ -1,0 +1,63 @@
+@model Nafas.Models.CareClient
+@{ Layout = "_TherapistLayout"; }
+<div class="page-heading"><p class="eyebrow">Care workspace</p>
+  @if (Model.Id == 0) { <h1>Client Details</h1> }
+  else { <h1 data-i18n-ignore>@Model.Name</h1> }
+</div>
+<a class="secondary-button" href="/Therapist/MyClients">Back to My Clients</a>
+@if(Model.Id == 0) { <p class="th-empty">Select a client to view their details.</p> }
+else {
+  <nav class="th-tabs" aria-label="Client workspace">
+    <a href="#overview">Overview</a><a href="#appointments">Appointments</a><a href="#clinical-notes">Clinical notes</a>
+    <a href="#timeline">Timeline</a><a href="#progress">Progress &amp; Reports</a>
+  </nav>
+  <section class="panel" id="overview"><h2>Overview</h2><p>Active care relationship</p><p class="th-muted">Only authorized care information is available.</p></section>
+  <section class="panel" id="appointments"><h2>Appointments</h2>
+    @if(ViewBag.ClientSessions is List<SessionRow> sessions && sessions.Count > 0) {
+      foreach(var session in sessions) {
+        <p>@Nafas.Data.ConsultationOperations.JordanTime(session.Start) · @session.Status</p>
+        <a asp-controller="Appointments" asp-action="Index" asp-route-requestId="@session.RequestId">Manage appointment</a>
+      }
+    } else { <p class="th-empty">No scheduled sessions available.</p> }
+  </section>
+  <section id="clinical-notes">
+    <h2>Clinical notes</h2>
+    @if(ViewBag.ClientClinical is ClinicalPage clinical) {
+      ViewData["ClinicalClientId"] = Model.Id;
+      <partial name="_ClinicalWorkspace" model="clinical" />
+    }
+  </section>
+  <section class="panel" id="timeline"><h2>Timeline</h2>
+    @if(ViewBag.ClientSessions is List<SessionRow> events && events.Count > 0) {
+      foreach(var session in events.OrderByDescending(s=>s.Start)) { <p>@Nafas.Data.ConsultationOperations.JordanTime(session.Start) · @session.Status</p> }
+    } else { <p class="th-empty">No scheduled sessions available.</p> }
+    @if(ViewBag.ClientClinical is ClinicalPage timelineClinical) {
+      foreach(var note in timelineClinical.Notes.OrderByDescending(n=>n.UpdatedAt)) {
+        <p><span>Clinical note</span> · @note.Status · @await Html.PartialAsync("_UiDate", new DateTimeOffset(DateTime.SpecifyKind(note.UpdatedAt, DateTimeKind.Utc)))</p>
+      }
+    }
+    @if(ViewBag.ClientFollowUps is List<FollowUpItem> timelineFollowUps) {
+      foreach(var followUp in timelineFollowUps.OrderByDescending(f=>f.FollowUp.CreatedAt)) {
+        <p><span>Follow-up</span> · @followUp.FollowUp.Status · @await Html.PartialAsync("_UiDate", new DateTimeOffset(DateTime.SpecifyKind(followUp.FollowUp.CreatedAt, DateTimeKind.Utc)))</p>
+      }
+    }
+  </section>
+  <section class="panel" id="progress"><h2>Progress &amp; Reports</h2><p>Clinical progress measures are unavailable.</p></section>
+  <section class="panel"><h2>Follow-up</h2>
+    @if(ViewBag.ClientFollowUps is List<FollowUpItem> followUps && followUps.Count > 0) {
+      foreach(var item in followUps) {
+        <article class="th-agenda-row"><p data-i18n-ignore>@item.Summary</p><p>@item.FollowUp.Status · @item.FollowUp.DueAt.ToString("u")</p>
+          @if(item.FollowUp.Status == "Assigned") {
+            <form asp-action="CompleteFollowUp" method="post">
+              <input type="hidden" name="followUpId" value="@item.FollowUp.TherapistFollowUpId">
+              <input type="hidden" name="returnClientId" value="@Model.Id">
+              <label>Follow-up notes<textarea name="notes" maxlength="1000" required></textarea></label>
+              <button class="primary-button">Mark completed</button>
+            </form>
+          }
+        </article>
+      }
+    } else { <p class="th-empty">No assigned follow-ups.</p> }
+    <a href="/Therapist/AlertsFollowUp">View assigned follow-ups</a>
+  </section>
+}

@@ -1,0 +1,82 @@
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice Conversations | Nafas</title>
+  <link rel="stylesheet" href="/family/practice-conversations.css" asp-append-version="true">
+  <link rel="stylesheet" href="/family/family-shell.css" asp-append-version="true">
+  <link rel="stylesheet" href="/nafas-guide/guide.css" asp-append-version="true">
+  <link rel="stylesheet" href="/family/family-portal.css" asp-append-version="true">
+<link rel="stylesheet" href="/family/family-ui3.css" asp-append-version="true">
+</head>
+<body>
+<div id="family-persistence-token" hidden>@Html.AntiForgeryToken()</div>
+
+  <div class="family-layout family-shell">
+    @await Html.PartialAsync("_FamilySidebar")
+    <main class="main-content" id="practice-main">
+      @await Html.PartialAsync("_FamilyHeader")
+      @await Html.PartialAsync("_FamilyLearningNav")
+      <div class="portal-container">
+        <section class="pc-page" data-i18n-ignore data-account="@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value" data-mode="library" aria-label="Practice Conversations">
+          <svg class="pc-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <symbol id="pc-chat" viewBox="0 0 24 24"><path d="M21 11a8 8 0 0 1-8 8H8l-5 3 1.5-5A8 8 0 1 1 21 11Z"/><path d="M8 10h8m-8 4h5"/></symbol>
+            <symbol id="pc-book" viewBox="0 0 24 24"><path d="M12 6c-3-3-7-3-10-2v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 2Zm0 0v15"/></symbol>
+            <symbol id="pc-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+            <symbol id="pc-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+            <symbol id="pc-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m8 12 3 3 5-6"/></symbol>
+          </svg>
+          <div class="pc-library-view">
+            <header class="pc-hero">
+              <div class="pc-hero-copy">
+                <p class="pc-kicker" data-pc="eyebrow"></p>
+                <h1 data-pc="hero"></h1>
+                <p data-pc="description"></p>
+                <a href="#pc-library" class="pc-link"><span data-pc="browse"></span><svg class="pc-icon pc-direction"><use href="#pc-arrow"/></svg></a>
+              </div>
+              <div class="pc-hero-image" role="img" data-pc-aria="heroAlt"></div>
+            </header>
+            <section class="pc-journey" aria-labelledby="pc-journey-title">
+              <div class="pc-journey-icon"><svg class="pc-icon"><use href="#pc-book"/></svg></div>
+              <div class="pc-journey-main">
+                <p class="pc-kicker" data-pc="journeyKicker"></p>
+                <h2 id="pc-journey-title" data-pc="journey"></h2>
+                <p id="pc-progress-text"></p>
+                <div class="pc-progress" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" data-pc-aria="progressLabel"><span></span></div>
+              </div>
+              <button id="pc-continue" type="button" class="pc-primary"></button>
+            </section>
+            <section id="pc-library" class="pc-section" aria-labelledby="pc-library-title">
+              <p class="pc-kicker" data-pc="libraryKicker"></p>
+              <h2 id="pc-library-title" data-pc="library"></h2>
+              <p class="pc-muted" data-pc="libraryDesc"></p>
+              <div id="pc-cards" class="pc-cards"></div>
+            </section>
+            <section class="pc-section" aria-labelledby="pc-history-title">
+              <p class="pc-kicker" data-pc="historyKicker"></p>
+              <h2 id="pc-history-title" data-pc="history"></h2>
+              <p class="pc-muted" data-pc="storageNote"></p>
+              <div id="pc-history" class="pc-history"></div>
+            </section>
+          </div>
+          <section id="pc-room" class="pc-room" aria-labelledby="pc-room-title" hidden></section>
+          <p class="pc-safety"><svg class="pc-icon"><use href="#pc-shield"/></svg><span data-pc="safety"></span><a href="/Family/HelpSafety" data-pc="safetyLink"></a></p>
+        </section>
+      </div>
+    </main>
+  </div>
+  @await Html.PartialAsync("_NafasGuide")
+  <script src="/family/family-persistence.js" asp-append-version="true" defer></script>
+  <script src="/family/family-state.js" defer></script>
+  <script src="/family/family.js" defer></script>
+  <script src="/family/family-i18n.js" defer></script>
+  <script src="/family/practice-domain.js" defer></script>
+  <script src="/family/practice-scenarios.js" asp-append-version="true" defer></script>
+  <script src="/family/practice-conversations.js" asp-append-version="true" defer></script>
+  <script src="/family/family-shell.js" asp-append-version="true" defer></script>
+<script src="/family/family-portal.js" asp-append-version="true" defer></script>
+</body>
+</html>
+

@@ -1,0 +1,10 @@
+@model List<Nafas.Models.ModerationReport>
+@{ Layout = "~/Views/Shared/_AdminLayout.cshtml"; }
+<section class="portal-view"><div class="page-heading"><div><p class="eyebrow">Safety &amp; Moderation</p><h1>Reports &amp; Moderation</h1></div></div>
+<section class="panel"><form method="get"><label>Status <select name="status"><option value="">All</option>@foreach(var s in new[]{"Pending","InReview","Resolved","Dismissed"}){<option>@s</option>}</select></label><button>Filter</button></form></section>
+@if (Model.Count == 0) { <section class="panel"><p>No reports available.</p></section> }
+@foreach(var r in Model){<section class="panel"><h2>@r.ReportedEntityType · @r.ReportedEntityId</h2><p>@r.Status · @r.Reason</p>
+@if(r.ReportedTherapistMessageId.HasValue && r.DisclosureConfirmedAt.HasValue){<a href="/Admin/ReportedMessage?reportId=@r.ModerationReportId">Review reported message / مراجعة الرسالة المبلغ عنها</a>}
+<details><summary>Review history</summary>@foreach(var h in ViewBag.ReviewHistory){if(h.EntityId==r.ModerationReportId.ToString()){<p>@h.OccurredAt · @h.ActionCode · @h.Reason</p>}}</details>
+@if(r.Status is "Pending" or "InReview"){<form action="/Admin/ReviewReport" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.ModerationReportId"><input type="hidden" name="expectedStatus" value="@r.Status"><label>Status<select name="status">@if(r.Status=="Pending"){<option>InReview</option>}<option>Resolved</option><option>Dismissed</option></select></label><label>Administrative reason (omit private content)<textarea name="reason" required maxlength="1000"></textarea></label><button>Record decision</button></form>}</section>}
+</section>

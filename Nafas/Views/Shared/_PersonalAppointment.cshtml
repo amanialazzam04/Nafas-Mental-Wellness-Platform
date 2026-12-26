@@ -1,0 +1,115 @@
+@model Nafas.Data.AppointmentPage
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Appointment details | Nafas</title>
+  <link rel="stylesheet" href="/personal/personal-ui.css">
+  <link rel="stylesheet" href="/personal/personal-i18n.css">
+  <link rel="stylesheet" href="/personal/personal-shell.css">
+  <link rel="stylesheet" href="/nafas-guide/guide.css">
+  <link rel="stylesheet" href="/personal/sessions-premium.css" asp-append-version="true">
+  <link rel="stylesheet" href="/personal/personal-ui2.css" asp-append-version="true">
+  <script src="/personal/personal-translations.js" defer></script>
+  <script src="/personal/personal-phase1-translations.js" defer></script>
+  <script src="/personal/personal-i18n.js" defer></script>
+</head>
+<body class="personal-portal personal-shell personal-ui2 personal-sessions">
+<div class="app-layout">
+  @await Html.PartialAsync("_PersonalSidebar")
+  <main class="main-content">
+    <header class="topbar">
+      @await Html.PartialAsync("_PersonalNavToggle")
+      <div class="breadcrumb"><a href="/Personal/Session?section=bookings">My Sessions</a><span>/</span><strong>Appointment</strong></div>
+      <div class="sessions-header-actions"><span data-language-switch-host></span>@await Html.PartialAsync("_PersonalAccountLink")</div>
+    </header>
+    <div class="sessions-container sessions-appointment" data-session-app data-current-section="landing" data-i18n-ignore>
+      <a class="sessions-secondary" href="/Personal/Session?section=bookings" data-session-ar="العودة إلى جلساتي">Back to My Sessions</a>
+      <section class="sessions-surface sessions-appointment-card">
+        <p class="sessions-kicker" data-session-ar="تفاصيل الرعاية">CARE DETAILS</p>
+        <h1 data-session-ar="تفاصيل الموعد">Appointment details</h1>
+        @if (ViewData["AppointmentFeedback"] is string feedback) { <p role="status">@feedback</p> }
+        <p><span data-session-ar="رقم الطلب">Request</span> · @Model.RequestId</p>
+        @if (Model.Start.HasValue && Model.End.HasValue) {
+          <p>@Nafas.Data.ConsultationOperations.JordanTime(Model.Start.Value) – @Nafas.Data.ConsultationOperations.JordanTime(Model.End.Value)</p>
+          <p><span data-session-ar="القرار">Decision</span> · <span data-session-status="@(Model.Decision ?? "Pending")">@(Model.Decision ?? "Pending")</span></p>
+        }
+        @if (Model.SessionStatus is not null) { <p><span data-session-ar="حالة الجلسة">Session status</span> · <span data-session-status="@Model.SessionStatus">@Model.SessionStatus</span></p> }
+        @if (Model.MediaSessionId.HasValue && (Model.Therapist || Model.Beneficiary)) {
+          <a class="sessions-primary" asp-controller="Media" asp-action="Waiting" asp-route-sessionId="@Model.MediaSessionId" data-session-ar="غرفة الانتظار">Waiting room</a>
+        }
+        @if (Model.History.Count > 0) {
+          <h2 data-session-ar="سجل إعادة الجدولة">Rescheduling history</h2>
+          @foreach (var item in Model.History) {
+            <p>@Nafas.Data.ConsultationOperations.JordanTime(item.PreviousStart) → @Nafas.Data.ConsultationOperations.JordanTime(item.ReplacementStart) · UTC @item.ChangedAt</p>
+          }
+        }
+        @if (Model.Therapist && Model.SessionStatus is null) {
+          <form asp-action="Propose" method="post">
+            <input type="hidden" name="requestId" value="@Model.RequestId">
+            <label><span data-session-ar="وقت البدء بتوقيت الأردن">Available start (Jordan time)</span><input type="datetime-local" name="localStart" required></label>
+            <button class="sessions-primary" data-session-ar="اقتراح موعد">Propose appointment</button>
+          </form>
+        }
+        @if (Model.ProposalId.HasValue && Model.SessionStatus is null) {
+          @if (Model.Beneficiary) {
+            <form asp-action="Decide" method="post">
+              <input type="hidden" name="requestId" value="@Model.RequestId"><input type="hidden" name="proposalId" value="@Model.ProposalId">
+              <button class="sessions-primary" name="decision" value="Approved" data-session-ar="موافقة">Approve</button>
+              <button class="sessions-secondary" name="decision" value="Rejected" data-session-ar="رفض">Reject</button>
+              @if (Model.Decision == "Approved") { <button class="sessions-secondary" name="decision" value="Withdrawn" data-session-ar="سحب">Withdraw</button> }
+            </form>
+          }
+          @if (Model.Decision == "Approved") {
+            <p data-session-ar="أكّد الموعد بعد التحقق من الدفع المؤهل.">Confirm after eligible payment has been verified.</p>
+            @if (Model.CanPreparePayment) {
+              <form asp-controller="Payments" asp-action="Prepare" method="post" data-once-submit>
+                <input type="hidden" name="target" value="Consultation"><input type="hidden" name="id" value="@Model.RequestId">
+                <button class="sessions-primary" data-session-ar="تجهيز الدفع">Prepare payment</button>
+              </form>
+            }
+            @if (Model.CanConfirm) {
+              <form asp-action="Confirm" method="post" data-once-submit><input type="hidden" name="requestId" value="@Model.RequestId"><input type="hidden" name="proposalId" value="@Model.ProposalId">
+                <button class="sessions-primary" data-session-ar="تأكيد الموعد">Confirm appointment</button></form>
+            }
+          }
+        }
+        @if (Model.SessionStatus == "Scheduled" && Model.Therapist) {
+          <form asp-action="ProposeReplacement" method="post"><input type="hidden" name="requestId" value="@Model.RequestId">
+            <label><span data-session-ar="وقت الموعد البديل">Replacement start</span><input type="datetime-local" name="localStart" required></label>
+            <button class="sessions-primary" data-session-ar="اقتراح موعد بديل">Propose replacement</button></form>
+        }
+        @if (Model.SessionStatus == "Scheduled" && Model.ProposalId.HasValue && Model.ProposalId != Model.CurrentProposalId) {
+          @if (Model.Beneficiary) {
+            <form asp-action="DecideReplacement" method="post"><input type="hidden" name="requestId" value="@Model.RequestId"><input type="hidden" name="proposalId" value="@Model.ProposalId">
+              <button class="sessions-primary" name="decision" value="Approved" data-session-ar="الموافقة على البديل">Approve replacement</button>
+              <button class="sessions-secondary" name="decision" value="Rejected" data-session-ar="رفض">Reject</button></form>
+          }
+          @if (Model.Decision == "Approved") {
+            <form asp-action="ApplyReplacement" method="post"><input type="hidden" name="requestId" value="@Model.RequestId"><input type="hidden" name="proposalId" value="@Model.ProposalId">
+              <button class="sessions-primary" data-session-ar="تأكيد الموعد البديل">Confirm replacement</button></form>
+          }
+        }
+        @if (Model.SessionStatus == "Scheduled" && (Model.Therapist || Model.Beneficiary)) {
+          <form asp-action="ActivateCare" method="post"><input type="hidden" name="requestId" value="@Model.RequestId">
+            <button class="sessions-secondary" data-session-ar="تفعيل الرعاية المتفق عليها">Activate mutually agreed care</button></form>
+          @if (Model.Therapist) {
+            <form asp-action="Complete" method="post"><input type="hidden" name="requestId" value="@Model.RequestId"><button class="sessions-secondary" data-session-ar="تحديد كمكتمل بعد انتهاء الموعد">Mark completed after appointment end</button></form>
+            @if (Model.CancelPaymentId.HasValue) {
+              <form action="/DemoFinance/TherapistCancel" method="post">@Html.AntiForgeryToken()<input type="hidden" name="paymentId" value="@Model.CancelPaymentId">
+                <label><span data-session-ar="سبب الإلغاء">Cancellation reason</span><input name="reason" maxlength="1000" required></label>
+                <button class="sessions-secondary" data-session-ar="إلغاء وطلب استرداد تجريبي كامل">Cancel and request full demo refund</button></form>
+            }
+          }
+        }
+      </section>
+    </div>
+  </main>
+</div>
+@await Html.PartialAsync("_NafasGuide")
+<form id="personal-server-token" data-user-id="@(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)" data-language="@ViewData["PersonalLanguage"]" hidden>@Html.AntiForgeryToken()</form>
+<script src="/personal/personal-language-server.js" defer></script>
+<script src="/personal/sessions-premium.js" asp-append-version="true" defer></script>
+</body>
+</html>

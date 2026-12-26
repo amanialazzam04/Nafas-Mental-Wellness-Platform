@@ -1,0 +1,97 @@
+@model Nafas.Data.AppointmentPage
+<section class="panel th-appointment-detail">
+    <h1><span class="ui-en">Appointment</span><span class="ui-ar" lang="ar">الموعد</span> · @Model.RequestId</h1>
+    @if (ViewData["AppointmentFeedback"] is string feedback) { <p role="status">@feedback</p> }
+    @if (Model.Start.HasValue && Model.End.HasValue) {
+        <p>@Nafas.Data.ConsultationOperations.JordanTime(Model.Start.Value) – @Nafas.Data.ConsultationOperations.JordanTime(Model.End.Value)</p>
+        <p>Decision / القرار: @(Model.Decision ?? "Pending")</p>
+    }
+    @if (Model.SessionStatus is not null) { <p>Session: @Model.SessionStatus</p> }
+    @if (Model.MediaSessionId.HasValue && (Model.Therapist || Model.Beneficiary)) {
+        <a asp-controller="Media" asp-action="Waiting" asp-route-sessionId="@Model.MediaSessionId">Waiting room / غرفة الانتظار</a>
+    }
+    @if (Model.History.Count > 0) {
+        <h2>Rescheduling history / سجل إعادة الجدولة</h2>
+        @foreach (var item in Model.History) {
+            <p>@Nafas.Data.ConsultationOperations.JordanTime(item.PreviousStart) → @Nafas.Data.ConsultationOperations.JordanTime(item.ReplacementStart) · UTC @item.ChangedAt</p>
+        }
+    }
+    @if (Model.Therapist && Model.SessionStatus is null) {
+        <form asp-action="Propose" method="post">
+            <input type="hidden" name="requestId" value="@Model.RequestId">
+            <label>Available start (Jordan time) / وقت البدء بتوقيت الأردن <input type="datetime-local" name="localStart" required></label>
+            <button type="submit">Propose appointment / اقتراح موعد</button>
+        </form>
+    }
+    @if (Model.ProposalId.HasValue && Model.SessionStatus is null) {
+        @if (Model.Beneficiary) {
+            <form asp-action="Decide" method="post" class="th-decision-actions">
+                <input type="hidden" name="requestId" value="@Model.RequestId">
+                <input type="hidden" name="proposalId" value="@Model.ProposalId">
+                <button name="decision" value="Approved">Approve / موافقة</button>
+                <button name="decision" value="Rejected" data-th-confirm="decline">Reject / رفض</button>
+                @if (Model.Decision == "Approved") { <button name="decision" value="Withdrawn" data-th-confirm="withdraw">Withdraw / سحب</button> }
+            </form>
+        }
+        @if (Model.Decision == "Approved") {
+            <p>Confirm after eligible payment has been verified. / أكّد الموعد بعد التحقق من الدفع المؤهل.</p>
+            @if (Model.CanPreparePayment) {
+                <form asp-controller="Payments" asp-action="Prepare" method="post">
+                    <input type="hidden" name="target" value="Consultation"><input type="hidden" name="id" value="@Model.RequestId">
+                    <button type="submit">Prepare payment / تجهيز الدفع</button>
+                </form>
+            }
+            @if (Model.CanConfirm) {
+                <form asp-action="Confirm" method="post">
+                    <input type="hidden" name="requestId" value="@Model.RequestId">
+                    <input type="hidden" name="proposalId" value="@Model.ProposalId">
+                    <button type="submit">Confirm appointment / تأكيد الموعد</button>
+                </form>
+            }
+        }
+    }
+        @if (Model.SessionStatus == "Scheduled" && Model.Therapist) {
+        <form asp-action="ProposeReplacement" method="post">
+            <input type="hidden" name="requestId" value="@Model.RequestId">
+            <label>Replacement start / وقت الموعد البديل <input type="datetime-local" name="localStart" required></label>
+            <button>Propose replacement / اقتراح موعد بديل</button>
+        </form>
+    }
+    @if (Model.SessionStatus == "Scheduled" && Model.ProposalId.HasValue && Model.ProposalId != Model.CurrentProposalId) {
+        @if (Model.Beneficiary) {
+            <form asp-action="DecideReplacement" method="post" class="th-decision-actions">
+                <input type="hidden" name="requestId" value="@Model.RequestId">
+                <input type="hidden" name="proposalId" value="@Model.ProposalId">
+                <button name="decision" value="Approved">Approve replacement / الموافقة</button>
+                <button name="decision" value="Rejected" data-th-confirm="decline">Reject / رفض</button>
+            </form>
+        }
+        @if (Model.Decision == "Approved") {
+            <form asp-action="ApplyReplacement" method="post">
+                <input type="hidden" name="requestId" value="@Model.RequestId">
+                <input type="hidden" name="proposalId" value="@Model.ProposalId">
+                <button>Confirm replacement / تأكيد الموعد البديل</button>
+            </form>
+        }
+    }
+    @if (Model.SessionStatus == "Scheduled" && (Model.Therapist || Model.Beneficiary)) {
+        <form asp-action="ActivateCare" method="post">
+            <input type="hidden" name="requestId" value="@Model.RequestId">
+            <button type="submit">Activate mutually agreed care</button>
+        </form>
+        @if (Model.Therapist) {
+            <form asp-action="Complete" method="post">
+                <input type="hidden" name="requestId" value="@Model.RequestId">
+                <button type="submit">Mark completed after appointment end</button>
+            </form>
+            @if (Model.CancelPaymentId.HasValue) {
+                <form action="/DemoFinance/TherapistCancel" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="paymentId" value="@Model.CancelPaymentId">
+                    <label>Cancellation reason <input name="reason" maxlength="1000" required></label>
+                    <button type="submit" data-th-confirm="cancel">Cancel and request full demo refund</button>
+                </form>
+            }
+        }
+    }
+</section>

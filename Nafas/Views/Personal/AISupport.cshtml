@@ -1,0 +1,153 @@
+@{ Layout = null; var personalAiDevelopment = ViewData["PersonalAiDevelopment"] is true; }
+
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f6fcff">
+    <title>AI Support | Nafas</title>
+    <link rel="stylesheet" href="/personal/personal-ui.css">
+    <link rel="stylesheet" href="/personal/personal-i18n.css">
+    <link rel="stylesheet" href="/personal/personal-shell.css">
+    <link rel="stylesheet" href="/personal/ai-support-premium.css">
+    <link rel="stylesheet" href="/nafas-guide/guide.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@@400;500;600;700&family=Manrope:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="/personal/personal-translations.js" defer></script>
+    <script src="/personal/personal-phase1-translations.js" defer></script>
+    <script src="/personal/ai-support-translations.js" defer></script>
+    <script src="/personal/personal-state.js" defer></script>
+    <script src="/personal/personal-i18n.js" defer></script>
+  <link rel="stylesheet" href="/personal/personal-ui2.css" asp-append-version="true">
+</head>
+<body class="personal-portal personal-shell personal-ui2 personal-ai-support">
+<div class="app-layout">
+    @await Html.PartialAsync("_PersonalSidebar")
+    <main class="main-content">
+        <header class="topbar">
+            @await Html.PartialAsync("_PersonalNavToggle")
+            <div class="breadcrumb"><a href="/Personal/Dashboard">Dashboard</a><span>/</span><strong>AI Support</strong></div>
+            <div class="ai-header-actions">
+                <span data-language-switch-host></span>
+                <a class="ai-notifications" href="/Personal/Dashboard#recent-notifications" aria-label="Recent notifications">@await Html.PartialAsync("_PersonalIcon", "bell")</a>
+                @await Html.PartialAsync("_PersonalAccountLink")
+            </div>
+        </header>
+        <div class="ai-support-container">
+            <section class="ai-page-intro">
+                <div><p class="ai-eyebrow">YOUR PERSONAL SPACE</p><h1>AI Support</h1><p>Choose a support mode and take the conversation at your own pace.</p></div>
+                <a class="ai-plan-link" href="/Personal/Profile#subscription"><span>AI Plus</span><small>View subscription</small></a>
+            </section>
+            @await Html.PartialAsync("_SafetyTransparency", "personal")
+            <section class="ai-safety-strip" aria-label="Safety information">
+                <span class="ai-icon">@await Html.PartialAsync("_PersonalIcon", "heart")</span>
+                <p>Not an emergency or monitoring service. Conversations are not monitored and no one is automatically contacted. <a href="#safety-guidance">Safety &amp; Crisis Guidance</a></p>
+            </section>
+            <section class="ai-workspace" aria-label="AI Support workspace">
+                <aside class="ai-conversations">
+                    <button type="button" class="ai-panel-toggle" aria-controls="ai-sidebar-content" aria-expanded="true">Conversation panel</button>
+                    <div id="ai-sidebar-content">
+                        <button type="button" id="new-chat-button" class="ai-new-chat">@await Html.PartialAsync("_PersonalIcon", "journal") <span>New Chat</span></button>
+                        <h2>Support modes</h2>
+                        <div class="ai-mode-list" role="group" aria-label="Support modes">
+                            @foreach (var item in new[] { ("emotional", "heart", "Emotional Support"), ("educational", "book", "Psychoeducation"), ("routine", "sun", "Routine Coach") })
+                            {
+                                <button type="button" class="ai-mode" data-start-mode="@item.Item1" aria-pressed="false">
+                                    <span class="ai-icon">@await Html.PartialAsync("_PersonalIcon", item.Item2)</span><span>@item.Item3</span>
+                                </button>
+                            }
+                        </div>
+                        <div class="ai-history"><h2 id="ai-history-title">Conversation history</h2><div id="conversation-list" class="ai-history-list" aria-label="Conversation history"></div><p id="ai-history-empty">No conversations yet.</p></div>
+                    </div>
+                </aside>
+                <div class="ai-conversation">
+                    <header class="ai-conversation-header">
+                        <span class="ai-identity-icon" id="assistant-avatar">@await Html.PartialAsync("_PersonalIcon", "ai")</span>
+                        <div class="ai-header-copy"><h2 id="assistant-name">Nafas AI Support</h2><p id="assistant-description">Private text history</p></div>
+                        <span class="ai-availability" id="ai-availability">@(personalAiDevelopment ? "Local development mode" : "AI replies unavailable")</span>
+                    </header>
+                    <div class="active-mode-indicator" id="active-mode-indicator" hidden><span>Selected support mode</span><strong id="active-mode-name"></strong></div>
+                    <div class="ai-messages" id="chat-messages" aria-live="polite" aria-label="Conversation">
+                        <div class="ai-welcome" id="welcome-message">
+                            <span class="ai-welcome-icon">@await Html.PartialAsync("_PersonalIcon", "ai")</span>
+                            <h3 id="welcome-title">Start a conversation</h3>
+                            <p id="welcome-description">Choose a support mode to see relevant starting points.</p>
+                            <span class="ai-starter-label">Example prompts</span>
+                            <div class="ai-starters" id="suggestion-list"></div>
+                        </div>
+                    </div>
+                    <div id="ai-privacy"></div>
+                    @if (personalAiDevelopment)
+                    {
+                        <section class="ai-consent" id="personal-ai-consent" data-i18n-ignore>
+                            <h3 id="ai-consent-title"></h3><p id="ai-consent-description"></p>
+                            <label><input type="checkbox" id="ai-consent-agree"> <span id="ai-consent-label"></span></label>
+                            <div class="ai-consent-actions"><button type="button" id="ai-consent-grant"></button><button type="button" id="ai-consent-withdraw"></button></div>
+                            <p id="ai-consent-status" role="status" aria-live="polite"></p>
+                        </section>
+                    }
+                    <div class="ai-composer-area">
+                        <p class="ai-composer-notice" id="local-ai-notice">@(personalAiDevelopment ? "" : "Text is saved to your account. AI replies and media attachments are unavailable.")</p>
+                        <button type="button" class="ai-end-button" id="end-chat-button" hidden>End conversation</button>
+                        <form id="chat-form" class="ai-composer">
+                            <label for="message-input" class="sr-only">Your message</label>
+                            <textarea id="message-input" name="message" rows="2" maxlength="2000" placeholder="Write your message..."></textarea>
+                            <div class="ai-composer-actions"><span id="input-status" role="status" aria-live="polite">Choose a support mode first.</span>
+                                <button type="submit" id="send-button" class="ai-submit" disabled>@(personalAiDevelopment ? "Request response" : "Save message") <span aria-hidden="true">↑</span></button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+            <section class="ai-safety-details" id="safety-guidance" aria-labelledby="safety-title">
+                <span class="ai-icon">@await Html.PartialAsync("_PersonalIcon", "heart")</span>
+                <div><h2 id="safety-title">Safety &amp; Crisis Guidance</h2>
+                    <p id="personal-safety-description">Simple example guidance is not a risk assessment. Conversations are not monitored and no one is automatically contacted or notified. If you may be in immediate danger, contact local emergency services or someone you trust.</p>
+                    <p>Nafas AI does not replace professional care or emergency services.</p>
+                    <a id="personal-safety-link" href="/Personal/Session#safety-support">Safety &amp; Crisis Guidance</a>
+                </div>
+            </section>
+            <details class="ai-how">
+                <summary>How Nafas AI Works</summary>
+                <div>
+                    <p>Emotional Support offers a supportive space, Psychoeducation covers general information, and Routine Coach focuses on small daily goals.</p>
+                    <p>Choose a mode for a new conversation. Existing conversations remain in your private account history. Changing the selected mode starts a separate conversation after confirmation.</p>
+                    @if (personalAiDevelopment)
+                    {
+                        <p id="local-ai-description" data-i18n-ignore></p>
+                    }
+                    else
+                    {
+                        <p>AI replies are currently unavailable. Text can be saved privately when your plan permits it.</p>
+                    }
+                    <p>Voice, camera, image and PDF features are unavailable. No media permissions are requested.</p>
+                    <p>Review your subscription and available options in <a href="/Personal/Profile#subscription">My Profile</a>.</p>
+                </div>
+            </details>
+            <footer class="ai-footer"><span>© @DateTime.UtcNow.Year Nafas</span><span>Your wellbeing matters.</span></footer>
+            <div class="personal-guide-dock" hidden></div>
+        </div>
+    </main>
+</div>
+<dialog class="ai-mode-confirm" id="ai-mode-confirm" aria-labelledby="ai-confirm-title">
+    <h2 id="ai-confirm-title">Start a separate conversation?</h2>
+    <p>Your current conversation will remain in your history.</p>
+    <div><button type="button" data-ai-cancel>Cancel</button><button type="button" data-ai-confirm>Start conversation</button></div>
+</dialog>
+@await Html.PartialAsync("_NafasGuide")
+<form id="personal-server-token" data-user-id="@(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)" data-language="@ViewData["PersonalLanguage"]" data-ai-eligible="@(ViewData["AiEligible"] is true ? "true" : "false")" hidden>@Html.AntiForgeryToken()</form>
+<script src="/personal/ai-support-ui.js" defer></script>
+<script src="/personal/personal-dashboard-dock.js" defer></script>
+@if (personalAiDevelopment)
+{
+    <script src="/personal/personal-ai-development.js" defer></script>
+}
+else
+{
+    <script src="/personal/personal-chat-server.js" defer></script>
+}
+<script src="/personal/personal-language-server.js" defer></script>
+</body>
+</html>

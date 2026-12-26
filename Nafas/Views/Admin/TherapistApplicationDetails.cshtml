@@ -1,0 +1,93 @@
+@model TherapistApplicationDetailsViewModel
+@{ Layout = "~/Views/Shared/_AdminLayout.cshtml"; }
+<section class="portal-view" aria-labelledby="application-title">
+          <div class="page-heading"><div><p class="eyebrow">PROFESSIONAL REVIEW</p><h1 id="application-title"><span>Application #</span>@Model.ApplicationNumber</h1><p class="page-description">Review the submitted application as read-only information. Decisions are appended to its status history.</p></div><a class="secondary-button" href="/Admin/TherapistManagement">Back to applications</a></div>
+          @if (TempData["AdminNotice"] is string notice) { <p class="safety-panel" role="status">@notice</p> }
+          @if (TempData["AdminError"] is string error) { <p class="safety-panel" role="alert">@error</p> }
+
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">APPLICATION STATUS</p><h2 data-i18n-ignore>@Model.TherapistName</h2><p class="section-description" data-i18n-ignore>@Model.TherapistEmail</p></div><span class="status-pill th-status-@Model.CurrentStatus.ToLowerInvariant()">@(Model.CurrentStatus == "NeedsChanges" ? "Needs changes" : Model.CurrentStatus)</span></div>
+            <div class="th-admin-summary">
+              <div><span>Application</span><strong>#@Model.ApplicationNumber</strong></div>
+              <div><span>Submitted (UTC)</span><strong>@Model.SubmittedAt.ToString("yyyy-MM-dd HH:mm 'UTC'")</strong></div>
+              <div><span>Last status update (UTC)</span><strong>@(Model.StatusChangedAt?.ToString("yyyy-MM-dd HH:mm 'UTC'") ?? "Not available")</strong></div>
+              <div><span>Account status</span><strong>@Model.AccountStatus</strong></div>
+              <div><span>Application record</span><strong>@(Model.IsLatestApplication ? "Latest application" : "Historical application")</strong></div>
+            </div>
+            @if (Model.AccountStatus != "Active") { <p class="field-hint">The account is not Active. Application review does not change account status or bypass account restrictions.</p> }
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">SUBMITTED DETAILS</p><h2>Professional information</h2></div></div>
+            <dl class="th-admin-detail-grid">
+              <div><dt>Professional title</dt><dd data-i18n-ignore>@Model.ProfessionalTitle</dd></div>
+              <div><dt>Specialization</dt><dd data-i18n-ignore>@Model.Specialization</dd></div>
+              <div><dt>Years of experience</dt><dd>@(Model.YearsExperience?.ToString() ?? "Not provided")</dd></div>
+              <div><dt>Consultation formats</dt><dd data-i18n-ignore>@(Model.ConsultationFormats ?? "Not provided")</dd></div>
+              <div><dt>Languages</dt><dd data-i18n-ignore>@(Model.Languages ?? "Not provided")</dd></div>
+              <div><dt>Clinic location</dt><dd data-i18n-ignore>@(Model.ClinicLocation ?? "Not provided")</dd></div>
+              <div class="th-admin-detail-wide"><dt>Experience summary</dt><dd data-i18n-ignore>@(Model.ExperienceSummary ?? "Not provided")</dd></div>
+              <div class="th-admin-detail-wide"><dt>Biography</dt><dd data-i18n-ignore>@(Model.Biography ?? "Not provided")</dd></div>
+            </dl>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">PROFESSIONAL DOCUMENTS</p><h2>Submitted credentials</h2></div></div>
+            @if (!Model.CanReviewDocuments)
+            {
+              <p class="field-hint">Your account does not have the separate permission required to view professional documents.</p>
+            }
+            else if (Model.Documents.Count == 0)
+            {
+              <p class="section-description">No credential records were submitted for this application.</p>
+            }
+            else
+            {
+              <div class="table-scroll"><table class="admin-table th-admin-table"><thead><tr><th>Document</th><th>Type</th><th>Issuer</th><th>Reference</th><th>Uploaded (UTC)</th><th>File</th></tr></thead><tbody>
+                @foreach (var document in Model.Documents)
+                {
+                  <tr><th scope="row"><span data-i18n-ignore>@document.CredentialName</span><span class="th-admin-subtext"><span data-i18n-ignore>@document.FileName · @document.FileSizeBytes</span> <span>bytes</span></span></th><td>@document.CredentialType</td><td data-i18n-ignore>@(document.IssuingOrganization ?? "—")</td><td data-i18n-ignore>@(document.CredentialReference ?? "—")</td><td><time datetime="@document.UploadedAt.ToString("O")">@document.UploadedAt.ToString("yyyy-MM-dd HH:mm 'UTC'")</time></td><td><a class="secondary-button th-admin-open" asp-action="TherapistApplicationDocument" asp-route-credentialId="@document.CredentialId">Download securely</a></td></tr>
+                }
+              </tbody></table></div>
+            }
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">REVIEW HISTORY</p><h2>Application history and decisions</h2></div></div>
+            @if (Model.History.Count == 0)
+            {
+              <p class="section-description">No status history is available.</p>
+            }
+            else
+            {
+              <div class="table-scroll"><table class="admin-table th-admin-table"><thead><tr><th>Application</th><th>Status</th><th>Changed (UTC)</th><th>Reviewed by</th><th>Review reason or note</th></tr></thead><tbody>
+                @foreach (var item in Model.History)
+                {
+                  <tr><td><a asp-action="TherapistApplicationDetails" asp-route-applicationId="@item.ApplicationId">#@item.ApplicationNumber</a>@if (item.ApplicationId == Model.ApplicationId) { <span class="th-admin-subtext">This application</span> }</td><td><span class="status-pill th-status-@item.Status.ToLowerInvariant()">@(item.Status == "NeedsChanges" ? "Needs changes" : item.Status)</span></td><td><time datetime="@item.ChangedAt.ToString("O")">@item.ChangedAt.ToString("yyyy-MM-dd HH:mm 'UTC'")</time></td><td data-i18n-ignore>@item.ReviewerName</td><td data-i18n-ignore>@(item.ReviewNotes ?? "—")</td></tr>
+                }
+              </tbody></table></div>
+            }
+          </section>
+
+          @if (Model.IsLatestApplication && Model.CurrentStatus == "Pending")
+          {
+            <section class="panel" aria-labelledby="decision-title">
+              <div class="panel-heading"><div><p class="eyebrow">ADMIN DECISION</p><h2 id="decision-title">Review this pending application</h2></div></div>
+              <p class="section-description">A reason is required for Rejected and Needs Changes. Approval requires the separate professional document review permission.</p>
+              @if (!Model.CanReviewDocuments) { <p class="field-hint">Approval is unavailable until document review permission is assigned. Rejection and change requests remain available.</p> }
+              <form asp-action="ReviewTherapistApplication" method="post" class="th-admin-decision-form" onsubmit="return confirm(window.NafasAdminI18n.t('Submit this application review decision?'))">
+                <input type="hidden" name="applicationId" value="@Model.ApplicationId">
+                <label class="form-field"><span class="field-label">Review reason or optional approval note</span><textarea name="reviewReason" maxlength="1000" rows="4" placeholder="Required for rejection or requested changes"></textarea></label>
+                <div class="th-admin-decision-actions">
+                  @if (Model.CanReviewDocuments) { <button class="primary-button" type="submit" name="decision" value="Approved">Approve</button> }
+                  <button class="secondary-button" type="submit" name="decision" value="NeedsChanges">Request changes</button>
+                  <button class="secondary-button th-admin-reject" type="submit" name="decision" value="Rejected">Reject</button>
+                </div>
+              </form>
+            </section>
+          }
+          else
+          {
+            <section class="panel"><p class="section-description">This record is not the latest Pending application, so no decision can be made here.</p></section>
+          }
+        </section>

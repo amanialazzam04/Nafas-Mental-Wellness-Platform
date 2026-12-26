@@ -1,0 +1,7 @@
+@import url("family.css");
+
+.service-placeholder-panel { max-width: 820px; margin: 22px auto; padding: clamp(22px, 4vw, 38px); }
+.service-placeholder-panel h2 { margin: 8px 0 10px; font: 800 clamp(22px, 3vw, 30px)/1.2 "Manrope", sans-serif; }
+.service-placeholder-panel p:not(.eyebrow) { max-width: 650px; margin-bottom: 18px; color: var(--muted); }
+.service-placeholder-panel .demo-note { margin: 18px 0; }
+.service-placeholder-panel .primary-button { display: inline-flex; width: fit-content; }

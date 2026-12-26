@@ -1,0 +1,5 @@
+@model DateTimeOffset
+<time datetime="@Model.ToString("O")" data-i18n-ignore>
+  <span class="ui-en">@Nafas.Presentation.UiDisplay.Date(Model, false)</span>
+  <span class="ui-ar" lang="ar">@Nafas.Presentation.UiDisplay.Date(Model, true)</span>
+</time>

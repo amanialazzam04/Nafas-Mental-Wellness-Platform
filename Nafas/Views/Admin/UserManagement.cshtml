@@ -1,0 +1,18 @@
+@model AdminUserManagementViewModel
+@{ Layout = "~/Views/Shared/_AdminLayout.cshtml"; }
+<section class="portal-view" id="users" data-title="User Management" aria-labelledby="users-title">
+          <div class="page-heading"><div><p class="eyebrow">ACCOUNT DIRECTORY</p><h1 id="users-title" tabindex="-1">User Management</h1><p class="page-description">Review basic account records and record justified suspensions or restorations.</p></div></div>
+          <section class="panel"><form method="get" class="admin-toolbar">
+            <label>Search <input name="search" value="@ViewBag.Search" maxlength="100"></label>
+            <label>Role <select name="role"><option value="">All</option>@foreach (var r in new[] {"Personal User","Family Member","Therapist","Admin"}) { <option value="@r" selected="@(ViewBag.Role == r)">@r</option> }</select></label>
+            <label>Status <select name="status"><option value="">All</option>@foreach (var s in new[] {"Active","Suspended","Closed"}) { <option value="@s" selected="@(ViewBag.Status == s)">@s</option> }</select></label>
+            <button type="submit" class="secondary-button">Filter</button>
+          </form></section>
+          @if (TempData["AdminNotice"] is string notice) { <p class="safety-panel" role="status">@notice</p> }
+          @if (TempData["AdminError"] is string error) { <p class="safety-panel" role="alert">@error</p> }
+          <section class="panel"><div class="panel-heading"><div><p class="eyebrow">USER ACCOUNTS</p><h2>Account directory</h2></div><span class="panel-icon">♙</span></div><p class="section-description">Basic account information only. Passwords, journals, conversations, clinical notes, and private wellbeing data are not shown.</p><div class="table-scroll"><table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th>Change status</th></tr></thead><tbody>
+          @foreach (var user in Model.Users) { <tr><th data-i18n-ignore>@user.DisplayName</th><td data-i18n-ignore>@user.Email</td><td>@user.RoleName</td><td>@user.AccountStatus</td><td><time datetime="@user.CreatedAt.ToString("O")">@user.CreatedAt.ToString("u")</time></td><td>@if (user.AccountStatus is "Active" or "Suspended") { <form asp-action="ChangeAccountStatus" method="post"><input type="hidden" name="userId" value="@user.UserId"><input type="hidden" name="newStatus" value="@(user.AccountStatus == "Active" ? "Suspended" : "Active")"><label class="form-field"><span class="field-label">Reason (required)</span><input name="reason" maxlength="1000" required></label><button class="@(user.AccountStatus == "Active" ? "secondary-button" : "primary-button")" type="submit">@(user.AccountStatus == "Active" ? "Suspend" : "Restore")</button></form> } else { <span>Closed accounts cannot be changed here.</span> }</td></tr> }
+          @if (Model.Users.Count == 0) { <tr><td colspan="6">No accounts found.</td></tr> }
+          </tbody></table></div></section>
+          <section class="panel"><div class="panel-heading"><div><p class="eyebrow">ACCOUNT APPEALS</p><h2>Appeal requests</h2></div></div><p class="section-description">Appeal handling is not connected in this phase.</p></section>
+        </section>

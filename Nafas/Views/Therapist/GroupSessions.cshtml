@@ -1,0 +1,11 @@
+@model GroupPage
+@{ Layout = "_TherapistLayout"; }
+<div class="page-heading"><p class="eyebrow">Professional workspace</p><h1>Group Sessions</h1></div>
+<nav class="th-tabs" aria-label="Group sections"><a href="#group-list">My groups</a><a href="#create-group">Create group</a><a href="#participation">Participation requests</a></nav>
+<div id="groups"><partial name="_GroupWorkspace" model="Model" /></div>
+<section class="panel"><h2>Connection history</h2>
+  @if(Model.Sessions.Count==0) { <p class="th-empty">No submitted sessions.</p> }
+  @foreach(var group in Model.Sessions) {
+    <p><a asp-controller="Attendance" asp-action="Index" asp-route-groupId="@group.GroupSessionId" data-i18n-ignore>@group.Title</a></p>
+  }
+</section>

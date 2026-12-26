@@ -1,0 +1,45 @@
+@model string
+@inject Nafas.Services.SafetyWorkflow.SafetyWorkflowGate SafetyGate
+@if (SafetyGate.Enabled)
+{
+    <link rel="stylesheet" href="/css/safety-workflow.css" asp-append-version="true">
+    <section data-i18n-ignore class="safety-transparency" data-safety-context="@Model" aria-label="Safety information">
+        <details>
+            <summary>Safety and privacy information · معلومات السلامة والخصوصية</summary>
+            @if (Model == "family")
+            {
+              <p lang="en">Only the question you explicitly submit is checked for immediate guidance. It does not create a safety alert for a connected person. Nafas is not an emergency service.</p>
+              <p lang="ar" dir="rtl">يُفحص السؤال الذي ترسله صراحةً لتقديم إرشاد فوري. لا ينشئ ذلك تنبيهًا لشخص مرتبط بك. نفَس ليس خدمة طوارئ.</p>
+            }
+            else
+            {
+            <div lang="en">
+                <p>Only text you explicitly submit to Personal AI Support or select for Journal Reflection is checked for safety signals. A clear crisis signal may create a limited internal alert after you acknowledge this notice. It contains your account ID, source, time and a general signal, never your text.</p>
+                <p>Only authorized Safety Team reviewers may review it. An assigned therapist or a specifically authorized family recipient may receive a limited update after human review and current permission checks. Family disclosure requires your separate Safety Alerts permission. Nafas is not an emergency service. Human monitoring and immediate response are not guaranteed.</p>
+            </div>
+            <div lang="ar" dir="rtl">
+                <p>يُفحص فقط النص الذي ترسله صراحةً لدعم Personal أو تختاره لتأمل اليومية بحثًا عن إشارات السلامة. قد ينشأ تنبيه داخلي محدود عند وجود إشارة أزمة واضحة بعد إقرارك بهذا الإشعار. يتضمن معرف الحساب والمصدر والوقت وإشارة عامة دون نصك.</p>
+                <p>يراجعه فريق السلامة المخول فقط. قد يتلقى المعالج المعيّن أو فرد عائلة محدد تحديثًا محدودًا بعد مراجعة بشرية والتحقق من الأذونات الحالية. يتطلب الإفصاح للعائلة إذن Safety Alerts المنفصل. نفَس ليس خدمة طوارئ، ولا يضمن المراقبة البشرية أو الاستجابة الفورية.</p>
+            </div>
+            }
+            <a href="/Shared/UrgentSupport">Urgent support guidance · إرشادات الدعم العاجل</a>
+        </details>
+        <label><input type="checkbox" data-safety-ack> I acknowledge this safety processing notice · أقر بالاطلاع على إشعار معالجة السلامة</label>
+        <span hidden data-safety-token>@Html.AntiForgeryToken()</span>
+        @if (Model is "personal" or "family")
+        {
+            <form data-safety-form>
+                <label>Safety guidance · إرشادات السلامة
+                    <textarea name="safetyText" maxlength="2000" required></textarea>
+                </label>
+                <button type="submit">Get safety guidance · الحصول على إرشاد السلامة</button>
+            </form>
+        }
+        @if (Model == "journal")
+        {
+            <button type="button" data-safety-journal>Check selected entry · فحص التدوينة المختارة</button>
+        }
+        <p data-safety-result role="status" aria-live="polite"></p>
+    </section>
+    <script src="/js/safety-workflow.js" asp-append-version="true" defer></script>
+}

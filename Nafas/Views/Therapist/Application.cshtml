@@ -1,0 +1,217 @@
+@model TherapistApplicationViewModel
+@{ Layout = "_TherapistLayout"; }
+<div class="portal-container therapist-container">
+        <section class="portal-view" aria-labelledby="application-title">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">PROFESSIONAL APPLICATION</p>
+              <h1 id="application-title">Therapist registration</h1>
+              <p class="page-description">Submit your professional details and required documents for Admin review. Therapist Portal access opens only after approval.</p>
+            </div>
+          </div>
+
+          <section class="panel" aria-labelledby="application-status-title">
+            <div class="panel-heading">
+              <div><p class="eyebrow">APPLICATION STATUS</p><h2 id="application-status-title">Current application status: <span>@Model.CurrentStatus</span></h2></div>
+            </div>
+            <ol class="th-status-track" aria-label="Application status timeline">
+              <li>Account created</li>
+              @if (Model.CurrentStatus != "Not submitted") {
+                <li>Application submitted</li>
+                <li aria-current="step">@Model.CurrentStatus</li>
+              } else { <li aria-current="step">Complete application</li> }
+            </ol>
+            @if (Model.CurrentStatus == "Approved") {
+              <p>Approval is complete. Configure your professional settings when ready.</p>
+              <a class="primary-button" href="/Therapist/Dashboard">Enter Therapist Portal</a>
+            } else if (Model.CurrentStatus == "Pending") {
+              <p>Your application is awaiting Admin review.</p>
+            } else if (Model.CanSubmit && Model.CurrentStatus != "Not submitted") {
+              <p>You may submit a new application. Previous decisions remain in the history.</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.PageNotice))
+            {
+              <p class="field-hint" role="status" aria-live="polite">@Model.PageNotice</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.ReviewNotes))
+            {
+              <p class="field-hint"><strong><span>Admin review note</span>:</strong> <span data-i18n-ignore>@Model.ReviewNotes</span></p>
+            }
+            @if (Model.ReviewDate.HasValue)
+            {
+              <p class="field-hint"><strong>Review date (UTC):</strong> <time datetime="@Model.ReviewDate.Value.ToString("O")">@Model.ReviewDate.Value.ToString("yyyy-MM-dd HH:mm 'UTC'")</time></p>
+            }
+            @if (Model.Documents.Count > 0)
+            {
+              <div class="th-application-documents">
+                <p class="field-label">Uploaded documents for the latest application</p>
+                <ul>
+                  @foreach (var document in Model.Documents)
+                  {
+                    <li><span data-i18n-ignore>@document.CredentialName — @document.FileName</span> <a asp-action="ApplicationDocument" asp-route-id="@document.CredentialId">Download document</a></li>
+                  }
+                </ul>
+              </div>
+            }
+          </section>
+
+          @if (Model.ApplicationHistory.Count > 0)
+          {
+            <section class="panel" aria-labelledby="application-history-title">
+              <div class="panel-heading"><div><p class="eyebrow">APPLICATION HISTORY</p><h2 id="application-history-title">Previous application decisions</h2></div></div>
+              <ul class="th-application-history">
+                @foreach (var history in Model.ApplicationHistory)
+                {
+                  <li>
+                    <div><strong><span>Application #</span>@history.ApplicationNumber</strong><span class="status-pill">@(history.Status == "NeedsChanges" ? "Needs Changes" : history.Status)</span></div>
+                    <time datetime="@history.ChangedAt.ToString("O")">@history.ChangedAt.ToString("yyyy-MM-dd HH:mm 'UTC'")</time>
+                    @if (!string.IsNullOrWhiteSpace(history.ReviewNotes)) { <p><strong><span>Admin review note</span>:</strong> <span data-i18n-ignore>@history.ReviewNotes</span></p> }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          @if (Model.CanSubmit)
+          {
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">PROFESSIONAL INFORMATION</p>
+                  <h2>Application details</h2>
+                  <p class="field-hint">Your name and email come from your account. Required documents are stored privately outside the public website.</p>
+                </div>
+              </div>
+
+              <dl class="th-application-account">
+                <div><dt>Account name</dt><dd>@Model.AccountName</dd></div>
+                <div><dt>Account email</dt><dd>@Model.AccountEmail</dd></div>
+              </dl>
+
+              <form asp-controller="Therapist" asp-action="Application" method="post" enctype="multipart/form-data" id="therapist-application-form" class="form-grid">
+                <div asp-validation-summary="ModelOnly" class="field-hint" role="alert"></div>
+
+                <div class="form-field">
+                  <label asp-for="Phone">Phone (optional)</label>
+                  <input asp-for="Phone" type="tel" maxlength="30" autocomplete="tel">
+                  <span asp-validation-for="Phone" class="field-hint"></span>
+                </div>
+                <div class="form-field">
+                  <label asp-for="ProfessionalTitle">Professional title</label>
+                  <input asp-for="ProfessionalTitle" maxlength="100" required>
+                  <span asp-validation-for="ProfessionalTitle" class="field-hint"></span>
+                </div>
+                <div class="form-field">
+                  <label asp-for="Specialization">Specialization</label>
+                  <input asp-for="Specialization" maxlength="120" required>
+                  <span asp-validation-for="Specialization" class="field-hint"></span>
+                </div>
+                <div class="form-field">
+                  <label asp-for="YearsExperience">Years of professional experience</label>
+                  <input asp-for="YearsExperience" type="number" min="0" max="80" required>
+                  <span asp-validation-for="YearsExperience" class="field-hint"></span>
+                </div>
+                <div class="form-field">
+                  <label asp-for="Languages">Languages used in consultations</label>
+                  <input asp-for="Languages" maxlength="300" placeholder="e.g. Arabic, English" required>
+                  <span asp-validation-for="Languages" class="field-hint"></span>
+                </div>
+                <div class="form-field">
+                  <label asp-for="ConsultationFormats">Consultation formats</label>
+                  <select asp-for="ConsultationFormats" required>
+                    <option value="">Select a format</option>
+                    <option value="Online">Online</option>
+                    <option value="In person">In person</option>
+                    <option value="Online and in person">Online and in person</option>
+                  </select>
+                  <span asp-validation-for="ConsultationFormats" class="field-hint"></span>
+                </div>
+                <div class="form-field full-field">
+                  <label asp-for="ClinicLocation">Clinic location (required when offering in-person consultations)</label>
+                  <input asp-for="ClinicLocation" maxlength="300" autocomplete="street-address">
+                  <span asp-validation-for="ClinicLocation" class="field-hint"></span>
+                </div>
+                <div class="form-field full-field">
+                  <label asp-for="ExperienceSummary">Professional experience summary</label>
+                  <textarea asp-for="ExperienceSummary" rows="4" maxlength="1500" required></textarea>
+                  <span asp-validation-for="ExperienceSummary" class="field-hint"></span>
+                </div>
+                <div class="form-field full-field">
+                  <label asp-for="Biography">Professional biography</label>
+                  <textarea asp-for="Biography" rows="4" maxlength="3000" required></textarea>
+                  <span asp-validation-for="Biography" class="field-hint"></span>
+                </div>
+
+                <div class="form-field">
+                  <label asp-for="QualificationName">Academic qualification</label>
+                  <input asp-for="QualificationName" maxlength="200" required>
+                  <span asp-validation-for="QualificationName" class="field-hint"></span>
+                </div>
+                <div class="form-field">
+                  <label asp-for="QualificationInstitution">University or awarding institution</label>
+                  <input asp-for="QualificationInstitution" maxlength="200" required>
+                  <span asp-validation-for="QualificationInstitution" class="field-hint"></span>
+                </div>
+                <div class="form-field">
+                  <label asp-for="LicenseIssuingOrganization">License issuing organization</label>
+                  <input asp-for="LicenseIssuingOrganization" maxlength="200" required>
+                  <span asp-validation-for="LicenseIssuingOrganization" class="field-hint"></span>
+                </div>
+                <div class="form-field">
+                  <label asp-for="LicenseReference">License or registration number</label>
+                  <input asp-for="LicenseReference" maxlength="100" required>
+                  <span asp-validation-for="LicenseReference" class="field-hint"></span>
+                </div>
+
+                <div class="form-field full-field">
+                  <label asp-for="ProfilePhoto">Profile photo (JPG or PNG, maximum 5 MB)</label>
+                  <input asp-for="ProfilePhoto" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required data-file-input>
+                  <small class="field-hint" data-file-name>No file selected.</small>
+                  <span asp-validation-for="ProfilePhoto" class="field-hint"></span>
+                </div>
+                <div class="form-field full-field">
+                  <label asp-for="QualificationFile">University qualification document (PDF, JPG, or PNG; maximum 10 MB)</label>
+                  <input asp-for="QualificationFile" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required data-file-input>
+                  <small class="field-hint" data-file-name>No file selected.</small>
+                  <span asp-validation-for="QualificationFile" class="field-hint"></span>
+                </div>
+                <div class="form-field full-field">
+                  <label asp-for="LicenseFile">Professional license document (PDF, JPG, or PNG; maximum 10 MB)</label>
+                  <input asp-for="LicenseFile" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required data-file-input>
+                  <small class="field-hint" data-file-name>No file selected.</small>
+                  <span asp-validation-for="LicenseFile" class="field-hint"></span>
+                </div>
+                <div class="form-field full-field">
+                  <label asp-for="CvFile">CV or résumé (PDF, JPG, or PNG; maximum 10 MB)</label>
+                  <input asp-for="CvFile" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required data-file-input>
+                  <small class="field-hint" data-file-name>No file selected.</small>
+                  <span asp-validation-for="CvFile" class="field-hint"></span>
+                </div>
+                <div class="form-field full-field">
+                  <label for="SpecializationCertificates">Specialization certificates (optional; up to five files)</label>
+                  <input id="SpecializationCertificates" name="SpecializationCertificates" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" data-file-input>
+                  <small class="field-hint" data-file-name>No file selected.</small>
+                  <span asp-validation-for="SpecializationCertificates" class="field-hint"></span>
+                </div>
+                <div class="form-field full-field">
+                  <label for="ExperienceCertificates">Experience certificates (optional; up to five files)</label>
+                  <input id="ExperienceCertificates" name="ExperienceCertificates" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" data-file-input>
+                  <small class="field-hint" data-file-name>No file selected.</small>
+                  <span asp-validation-for="ExperienceCertificates" class="field-hint"></span>
+                </div>
+                <div class="form-field full-field">
+                  <label for="SupportingDocuments">Additional supporting documents (optional; up to five files)</label>
+                  <input id="SupportingDocuments" name="SupportingDocuments" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" data-file-input>
+                  <small class="field-hint" data-file-name>No file selected.</small>
+                  <span asp-validation-for="SupportingDocuments" class="field-hint"></span>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="primary-button" data-submit-application>Submit application for review</button>
+                  <p class="form-feedback" role="status" aria-live="polite" data-upload-feedback></p>
+                </div>
+              </form>
+            </section>
+          }
+        </section>
+      </div>

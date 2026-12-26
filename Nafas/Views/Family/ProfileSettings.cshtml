@@ -1,0 +1,74 @@
+@model Nafas.Models.FamilyProfileViewModel
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="en" data-preferred-language="@Model.PreferredLanguage">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6fcff">
+  <title>My Profile & Settings | Nafas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@@400;500;600;700&family=Manrope:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/family/family-profile-settings.css">
+  <link rel="stylesheet" href="/family/family-i18n.css">
+  <link rel="stylesheet" href="/family/family-shell.css" asp-append-version="true">
+  <link rel="stylesheet" href="/family/family-portal.css" asp-append-version="true">
+  <link rel="stylesheet" href="/nafas-guide/guide.css" asp-append-version="true">
+<link rel="stylesheet" href="/family/family-ui3.css" asp-append-version="true">
+</head>
+<body>
+  <div class="family-layout family-shell">
+    @await Html.PartialAsync("_FamilySidebar")
+
+    <main class="main-content">
+      @await Html.PartialAsync("_FamilyHeader")
+
+      <div class="portal-container"><section class="portal-view" id="profile" data-title="My Profile & Settings" aria-labelledby="profile-title">
+          <div class="page-heading"><div><p class="eyebrow">YOUR FAMILY ACCOUNT</p><h1 id="profile-title">My Profile &amp; Settings</h1><p class="page-description">Manage your Family account preferences and subscription. Free learning and support services remain available to everyone.</p></div></div>
+          <nav class="fp-tabs" aria-label="Profile sections" data-i18n-ignore>
+            <a href="#my-profile" data-fp-ar="ملفي الشخصي">My Profile</a>
+            <a href="#account-settings" data-fp-ar="إعدادات الحساب">Account Settings</a>
+            <a href="#my-subscription" data-fp-ar="اشتراكي">My Subscription</a>
+            <a href="#privacy-permissions" data-fp-ar="الخصوصية والأذونات">Privacy &amp; Permissions</a>
+            <a href="#notification-settings" data-fp-ar="إعدادات الإشعارات">Notification Settings</a>
+          </nav>
+          <section class="panel profile-panel" id="my-profile"><div class="panel-heading"><div><p class="eyebrow">PROFILE</p><h2>Family account details</h2></div></div>
+            <form id="profile-form" class="form-grid" asp-controller="Family" asp-action="UpdateProfile" method="post">
+              <div class="form-field"><label for="family-name">Display name</label><input id="family-name" name="DisplayName" type="text" autocomplete="name" minlength="2" maxlength="80" placeholder="Enter a display name" value="@Model.DisplayName" required><span class="field-hint" asp-validation-for="DisplayName"></span></div>
+              <div class="form-field"><label for="family-email">Email address</label><input id="family-email" type="email" autocomplete="email" maxlength="254" value="@Model.Email" readonly></div>
+              <div class="form-actions"><button class="primary-button" type="submit">Save profile <span>→</span></button><p class="form-feedback" id="profile-feedback" role="status" aria-live="polite">@TempData["FamilyProfileFeedback"]</p></div>
+            </form>
+            <p class="demo-note">Your display name and language preference are saved to your Nafas account. Email address changes are not available here.</p>
+          </section>
+          <section class="panel profile-panel" id="notification-settings"><div class="panel-heading"><div><p class="eyebrow">NOTIFICATIONS</p><h2>Notification preferences</h2></div></div>
+            <p class="section-description">Operational, account, connection, permission, support and required safety notifications stay enabled. You can choose whether to receive optional educational tips.</p>
+            <form method="post" action="/Family/UpdateNotificationPreferences" class="form-grid">@Html.AntiForgeryToken()
+              <label class="check-row"><input type="checkbox" name="EducationalTipsEnabled" value="true" checked="@(Model.ReceiveEducationalTips ? "checked" : null)"><input type="hidden" name="EducationalTipsEnabled" value="false"><span>Receive optional educational tips</span></label>
+              <div class="form-actions"><button class="primary-button" type="submit">Save notification preferences</button></div>
+            </form>
+          </section>
+          <section class="panel profile-panel" id="my-subscription"><div class="panel-heading"><div><p class="eyebrow">FAMILY SUBSCRIPTION</p><h2 id="subscription">My Subscription</h2></div><span class="status-pill" id="family-subscription-status">Free</span></div>
+            <p id="family-subscription-description" class="section-description">Learning, guidance, practice, safety information, therapist browsing and consultation requests are free.</p>
+            <div id="family-subscription-plans"></div><form id="family-plan-request" method="post">@Html.AntiForgeryToken()</form><p class="demo-note" data-fp-ar="يتطلب تفعيل الاشتراك التحقق من الدفع. لا يمنح الاشتراك إذن المشاركة بمفرده.">Subscription activation requires verified payment. A subscription never grants sharing permission by itself.</p>
+          </section>
+          <section class="panel profile-panel"><div class="panel-heading"><div><p class="eyebrow">CONNECTED ACCOUNTS</p><h2>My Connections</h2></div></div><a class="secondary-button" href="/Family/MyLovedOnes">Manage invitations and permissions</a></section>
+          <section class="panel profile-panel" id="account-settings"><div class="panel-heading"><div><p class="eyebrow">LANGUAGE</p><h2>Language and display</h2></div></div><p class="section-description">Use the AR / EN control in the page header to change language. Your choice is saved for this Family account.</p><p id="family-profile-language" class="status-pill">Arabic</p><p class="demo-note">Arabic pages use right-to-left direction; English pages use left-to-right direction.</p></section>
+          <section class="panel profile-panel" id="privacy-permissions"><div class="panel-heading"><div><p class="eyebrow">PRIVACY &amp; SECURITY</p><h2>Privacy and security controls</h2></div></div><p class="section-description">Private Personal User content is not available here. Review sharing permissions in My Loved Ones. Only the connected Personal User can change their sharing permissions.</p><a class="secondary-button" href="/Family/MyLovedOnes">Review connection permissions</a></section>
+          <section class="panel profile-panel"><div class="panel-heading"><div><p class="eyebrow">PRIVACY &amp; ACCOUNT</p><h2>Data and account requests</h2></div></div><p class="section-description">Demo requests do not export, erase, or secure production account data.</p><div class="demo-action-row"><a class="secondary-button" href="/Family/HelpSupport">Contact Nafas support</a><a class="secondary-button" href="/Account/Logout">Log out</a></div><p id="family-settings-feedback" class="form-feedback" role="status" aria-live="polite"></p></section>
+          <a href="/Account/Login" class="secondary-button role-link">Return to Role Selection</a>
+        </section></div>
+    </main>
+  </div>
+
+<script src="/family/family-state.js" defer></script>
+<script src="/family/lifecycle-domain.js" defer></script>
+<script src="/family/family-profile-settings.js" defer></script>
+
+<script src="/family/family.js" defer></script>
+<script src="/family/family-i18n.js" defer></script>
+<script src="/family/family-shell.js" asp-append-version="true" defer></script>
+@await Html.PartialAsync("_NafasGuide")
+<script src="/family/family-portal.js" asp-append-version="true" defer></script>
+</body>
+</html>

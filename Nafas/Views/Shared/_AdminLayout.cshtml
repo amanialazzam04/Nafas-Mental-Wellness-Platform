@@ -1,0 +1,118 @@
+@inject Nafas.Data.NafasDbContext AdminNavigationDb
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Dashboard";
+    var actorText = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var safetyRoute = "SafetyAlerts";
+    var safetyRelated = new[] { "ReportsModeration" };
+    if (int.TryParse(actorText, out var actorId) &&
+        !await Nafas.Data.AdminOperations.CanAsync(AdminNavigationDb, actorId, "safety.alerts.review") &&
+        await Nafas.Data.AdminOperations.CanAsync(AdminNavigationDb, actorId, "moderation.manage"))
+    {
+        safetyRoute = "ReportsModeration";
+        safetyRelated = Array.Empty<string>();
+    }
+    var groups = new (string Title, string Route, string Icon, string[] Related)[] {
+        ("Dashboard", "Dashboard", "grid", new[]{"Notifications"}),
+        ("Users Management", "UserManagement", "users", new[]{"FamilyConnections","SupportCenter"}),
+        ("Therapists Management", "TherapistManagement", "people", new[]{"TherapistPricing"}),
+        ("Sessions & Consultations", "SessionsConsultations", "calendar", Array.Empty<string>()),
+        ("Finance & Subscriptions", "FinanceRevenue", "wallet", Array.Empty<string>()),
+        ("Safety & Moderation", safetyRoute, "shield", safetyRelated),
+        ("Content & AI Management", "ContentManagement", "book", Array.Empty<string>()),
+        ("Reports & Analytics", "ReportsAnalytics", "chart", Array.Empty<string>()),
+        ("Settings & Permissions", "RolesPermissions", "settings", new[]{"SecurityAuditLogs","ProfileSettings"})
+    };
+    var paths = new Dictionary<string,string> {
+        ["grid"]="<rect x='3' y='3' width='7' height='7' rx='1.5'/><rect x='14' y='3' width='7' height='7' rx='1.5'/><rect x='3' y='14' width='7' height='7' rx='1.5'/><rect x='14' y='14' width='7' height='7' rx='1.5'/>",
+        ["users"]="<circle cx='9' cy='8' r='3'/><path d='M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1'/>",
+        ["people"]="<circle cx='12' cy='7' r='3.5'/><path d='M4 21v-2a8 8 0 0 1 16 0v2'/>",
+        ["calendar"]="<rect x='3' y='5' width='18' height='16' rx='2'/><path d='M7 3v4m10-4v4M3 10h18'/>",
+        ["wallet"]="<rect x='3' y='5' width='18' height='15' rx='2'/><path d='M3 9h18m-5 5h3'/>",
+        ["shield"]="<path d='M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6zM9 12l2 2 4-5'/>",
+        ["book"]="<path d='M12 6c-3-3-7-3-10-2v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-7-1-10 2zm0 0v15'/>",
+        ["chart"]="<path d='M4 3v18h17M8 16v-4m5 4V8m5 8V5'/>",
+        ["settings"]="<circle cx='12' cy='12' r='3'/><path d='m9 3 6 0 1 3 3 2 3 1v6l-3 1-3 2-1 3H9l-1-3-3-2-3-1V9l3-1 3-2z'/>"
+    };
+    var labels = new Dictionary<string,string> {
+        ["Notifications"]="Notifications", ["FamilyConnections"]="Family & Connections",
+        ["SupportCenter"]="Support Center", ["TherapistApplicationDetails"]="Application details",
+        ["TherapistPricing"]="Therapist pricing", ["ReportsModeration"]="Reports & Moderation",
+        ["ReportedMessage"]="Reported message", ["SecurityAuditLogs"]="Security & Audit Logs",
+        ["ProfileSettings"]="Admin Profile & Settings"
+    };
+    var selectedAction = action == "TherapistApplicationDetails" ? "TherapistManagement" : action == "ReportedMessage" ? "ReportsModeration" : action;
+    var current = groups.FirstOrDefault(g => g.Route == selectedAction || g.Related.Contains(selectedAction));
+    var title = current.Route is null ? "Dashboard" : current.Title;
+    var styles = new Dictionary<string,string> {
+        ["UserManagement"]="user-management", ["TherapistManagement"]="therapist-management",
+        ["TherapistApplicationDetails"]="therapist-management", ["TherapistPricing"]="therapist-management",
+        ["FamilyConnections"]="family-connections", ["SessionsConsultations"]="sessions-consultations",
+        ["SafetyAlerts"]="safety-alerts", ["ReportsAnalytics"]="reports-analytics",
+        ["RolesPermissions"]="roles-permissions", ["SecurityAuditLogs"]="security-audit-logs",
+        ["ProfileSettings"]="admin-profile-settings"
+    };
+    styles.TryGetValue(action, out var pageStyle);
+}
+<!doctype html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+    <meta charset="utf-8" />
+    <meta name="google" content="notranslate" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f3f8fb" />
+    <title>@title | Nafas Admin</title>
+    <link rel="stylesheet" href="/family/family.css" />
+    <link rel="stylesheet" href="/admin/admin.css" />
+    @if (pageStyle != null) { <link rel="stylesheet" href="@($"/admin/{pageStyle}.css")" /> }
+    <link rel="stylesheet" href="/admin/admin-i18n.css" />
+    <link rel="stylesheet" href="/admin/admin-portal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/admin/admin-ui5.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/nafas-guide/guide.css" asp-append-version="true" />
+</head>
+<body class="admin-portal">
+<a class="admin-skip" href="#admin-content">Skip to content</a>
+<div class="family-layout admin-layout">
+    <aside class="sidebar" id="admin-sidebar">
+        <a class="logo" href="/Admin/Dashboard"><img src="/homepage/assets/nafas-logo-transparent.png" alt="Nafas" class="logo-image" /></a>
+        <div class="sidebar-label">Admin workspace</div>
+        <nav class="sidebar-nav" aria-label="Admin Portal navigation">
+        @foreach (var group in groups) {
+            var selected = group.Route == selectedAction || group.Related.Contains(selectedAction);
+            <div class="admin-nav-group">
+                <a href="/Admin/@group.Route" class="nav-link @(selected ? "active" : "")" aria-current="@(group.Route == action ? "page" : null)">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">@Html.Raw(paths[group.Icon])</svg>
+                    <span>@group.Title</span>
+                </a>
+                @if (group.Related.Length > 0) {
+                    <details class="admin-nav-more" open="@(group.Related.Contains(action) ? "open" : null)">
+                        <summary>Related pages</summary>
+                        @foreach (var route in group.Related) {
+                            <a href="/Admin/@route" class="@(route == action ? "selected" : "")" aria-current="@(route == action ? "page" : null)">@labels[route]</a>
+                        }
+                    </details>
+                }
+            </div>
+        }
+        </nav>
+        <div class="sidebar-bottom"><a class="logout-link" href="/Account/Logout">Sign out</a></div>
+    </aside>
+    <div class="sidebar-overlay" id="admin-sidebar-overlay"></div>
+    <main class="main-content" id="admin-content">
+        <header class="topbar">
+            <button type="button" class="menu-button" id="admin-menu-button" aria-label="Toggle Admin Portal navigation" aria-controls="admin-sidebar" aria-expanded="false">☰</button>
+            <div class="breadcrumb"><span>Admin workspace</span><span aria-hidden="true"> / </span><strong>@title</strong></div>
+            <div class="topbar-actions"><span class="portal-badge">Admin Portal · Demo</span></div>
+        </header>
+        <div class="portal-container">@RenderBody()</div>
+    </main>
+</div>
+<form id="admin-antiforgery" data-language="@Context.Items["AdminLanguage"]" hidden>@Html.AntiForgeryToken()</form>
+<script src="/admin/admin-server.js" asp-append-version="true" defer></script>
+<script src="/admin/admin-translations.js" asp-append-version="true" defer></script>
+<script src="/admin/admin-portal-language.js" asp-append-version="true" defer></script>
+<script src="/admin/admin-ui5-translations.js" asp-append-version="true" defer></script>
+<script src="/admin/admin-i18n.js" asp-append-version="true" defer></script>
+<script src="/admin/admin-portal.js" asp-append-version="true" defer></script>
+@await Html.PartialAsync("_NafasGuide")
+</body>
+</html>

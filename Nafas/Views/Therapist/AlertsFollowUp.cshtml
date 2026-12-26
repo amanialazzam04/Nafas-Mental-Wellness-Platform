@@ -1,0 +1,18 @@
+@model List<FollowUpItem>
+@{ Layout = "_TherapistLayout"; }
+<div class="page-heading"><p class="eyebrow">Care workspace</p><h1>Alerts &amp; Follow-up</h1></div>
+<p class="th-empty">This service does not provide continuous monitoring or emergency response. For immediate danger, contact local emergency services.</p>
+@{ var assigned = Model.Where(x=>x.FollowUp.Status == "Assigned").ToList(); var completed = Model.Where(x=>x.FollowUp.Status == "Completed").ToList(); }
+<section class="panel"><h2>Assigned follow-ups</h2>
+  @if (assigned.Count == 0) { <p class="th-empty">No assigned follow-ups.</p> }
+  else { @await Html.PartialAsync("_FollowUpWorkspace", assigned) }
+</section>
+<section class="panel"><h2>Completed follow-ups</h2>
+  @if (completed.Count == 0) { <p class="th-empty">No completed follow-ups.</p> }
+  else { @await Html.PartialAsync("_FollowUpWorkspace", completed) }
+</section>
+@foreach (var status in Model.Where(x=>x.FollowUp.Status != "Assigned" && x.FollowUp.Status != "Completed").GroupBy(x=>x.FollowUp.Status)) {
+  <section class="panel"><h2>@status.Key</h2>
+    @foreach (var item in status) { <p data-i18n-ignore>@item.Summary · @await Html.PartialAsync("_UiDate", new DateTimeOffset(DateTime.SpecifyKind(item.FollowUp.DueAt, DateTimeKind.Utc)))</p> }
+  </section>
+}

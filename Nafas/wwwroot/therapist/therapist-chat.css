@@ -1,0 +1,22 @@
+@import url("../family/family.css");
+@import url("therapist.css");
+.th-chat-layout { display:grid; grid-template-columns:minmax(240px, .75fr) minmax(0, 1.5fr); gap:15px; align-items:stretch; }
+.th-conversation-panel,.th-thread-panel { min-width:0; margin:0; }
+.th-chat-list { display:grid; gap:7px; margin-top:13px; }
+.th-chat-person { width:100%; display:flex; align-items:flex-start; gap:10px; padding:12px; border:1px solid var(--border); border-radius:12px; background:#fff; color:var(--text); text-align:start; cursor:pointer; }
+.th-chat-person[aria-current="true"] { border-color:#8bcbd9; background:#f0fbfd; }
+.th-chat-person-copy { min-width:0; flex:1; }
+.th-chat-person-copy strong,.th-chat-person-copy small { display:block; }
+.th-chat-person-copy small { margin-top:4px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.th-unread-dot { width:8px; height:8px; margin-top:5px; border-radius:50%; background:var(--teal); }
+.th-thread-panel { display:flex; min-height:560px; flex-direction:column; }
+.th-thread-header { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding-bottom:13px; border-bottom:1px solid var(--border); }
+.th-thread-header h2 { font:700 17px "Manrope",sans-serif; color:var(--navy); }
+.th-chat-messages { display:flex; flex:1; flex-direction:column; gap:10px; padding:17px 0; overflow:auto; }
+.th-chat-bubble { max-width:min(80%,560px); padding:11px 13px; border:1px solid var(--border); border-radius:13px 13px 13px 3px; background:#f6fafc; color:var(--text); overflow-wrap:anywhere; }
+.th-chat-bubble.therapist { align-self:flex-end; border-color:#c5e9ef; border-radius:13px 13px 3px 13px; background:#eaf8fa; }
+.th-chat-bubble p { white-space:pre-wrap; }
+.th-chat-bubble time { display:block; margin-top:6px; color:var(--muted); font-size:10px; }
+.th-chat-composer { display:flex; align-items:flex-end; gap:9px; padding-top:12px; border-top:1px solid var(--border); }
+.th-chat-composer textarea { width:100%; min-height:50px; padding:10px 12px; border:1px solid var(--border); border-radius:11px; resize:vertical; }
+@media(max-width:760px){.th-chat-layout{grid-template-columns:1fr}.th-thread-panel{min-height:450px}.th-chat-composer{flex-direction:column;align-items:stretch}}

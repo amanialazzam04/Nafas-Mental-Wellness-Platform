@@ -1,0 +1,89 @@
+@model ConsultationPage
+@{
+    var family = (bool?)ViewData["FamilyWorkflow"] == true;
+    var historyOnly = (bool?)ViewData["HistoryOnly"] == true;
+}
+@if (!string.IsNullOrWhiteSpace(Model.Feedback)) { <p role="status" data-i18n="@Model.Feedback">@Model.Feedback</p> }
+@if (!historyOnly) {
+<section class="panel">
+  <h2 data-i18n="Therapist directory">Therapist directory</h2>
+  @if (Model.Directory.Count == 0) { <p data-i18n="No eligible therapists are currently listed.">No eligible therapists are currently listed.</p> }
+  @foreach (var therapist in Model.Directory) {
+    <article class="panel">
+      <div data-i18n-ignore><h3>@therapist.Name</h3>
+      <p>@therapist.Title · @therapist.Specialization</p>
+      <p>@therapist.Biography</p><p>@therapist.Languages · @therapist.Formats</p></div>
+  @if (therapist.BookingEligible) {
+        @foreach (var price in therapist.Prices) {
+          <p>@price.ServiceType · @price.Amount @price.Currency · @price.Duration min</p>
+        }
+        <form method="post" action="@(family ? "/Family/RequestConsultation" : "/Personal/RequestConsultation")" class="form-grid">
+          @Html.AntiForgeryToken()
+          <input type="hidden" name="TherapistUserId" value="@therapist.TherapistId">
+          @if (family) {
+            <label><span data-i18n="Beneficiary">Beneficiary</span> <select name="ConnectionId" required="@(!therapist.Prices.Any(p => p.ServiceType == "Family"))">
+              @if (therapist.Prices.Any(p => p.ServiceType == "Family")) { <option value="" data-i18n="For myself">For myself</option> }
+              else { <option value="" disabled selected data-i18n="Select a beneficiary">Select a beneficiary</option> }
+              @if (therapist.Prices.Any(p => p.ServiceType == "Individual")) {
+                @foreach (var connection in Model.Connections) { <option value="@connection.ConnectionId" data-i18n-ignore>@connection.PersonalDisplayName</option> }
+              }
+            </select></label>
+            @if (!therapist.Prices.Any(p => p.ServiceType == "Family")) {
+              <p data-i18n="A Family price is not available for self-consultation.">A Family price is not available for self-consultation.</p>
+            }
+          }
+          <label><span data-i18n="Consultation topic">Consultation topic</span> <input name="Topic" maxlength="120" required></label>
+          <label><span data-i18n="Additional details">Additional details</span> <textarea name="Message" maxlength="1000"></textarea></label>
+          <label><span data-i18n="Format">Format</span> <select name="Format">
+            @if (therapist.Formats is "Online" or "Online and in person") { <option value="Online">Online</option> }
+            @if (therapist.OffersInPerson) { <option value="In person">In person</option> }
+          </select></label>
+          <label><span data-i18n="Preferred date and time (Jordan)">Preferred date and time (Jordan)</span> <input type="datetime-local" name="PreferredLocalDateTime" required></label>
+          <button class="primary-button" type="submit" data-i18n="Submit consultation request">Submit consultation request</button>
+        </form>
+      } else { <p data-i18n="Not currently available for requests.">Not currently available for requests.</p> }
+    </article>
+  }
+  @if (family && Model.Directory.Any(t => t.BookingEligible)) {
+    <p data-i18n="Requests for a connected Personal User use the Individual price and require their consent.">Requests for a connected Personal User use the Individual price and require their consent.</p>
+  }
+</section>
+}
+<section class="panel">
+  <h2 data-i18n="Scheduled sessions">Scheduled sessions</h2>
+  @if (Model.Sessions.Count == 0) { <p data-i18n="No scheduled sessions available.">No scheduled sessions available.</p> }
+  @foreach (var session in Model.Sessions) {
+    <article class="panel"><p data-i18n-ignore>@session.Therapist</p><p>@Nafas.Data.ConsultationOperations.JordanTime(session.Start) – @Nafas.Data.ConsultationOperations.JordanTime(session.End)</p><p data-i18n="@session.Status">@session.Status</p><a asp-controller="Attendance" asp-action="Index" asp-route-sessionId="@session.Id" data-ar="سجل الاتصال" data-en="Connection history">سجل الاتصال</a></article>
+    @if (session.CanOpenMedia) { <a asp-controller="Media" asp-action="Waiting" asp-route-sessionId="@session.Id">Waiting room / غرفة الانتظار</a> }
+  }
+</section>
+<section class="panel">
+  <h2 data-i18n="Consultation history">Consultation history</h2>
+  @if (Model.Requests.Count == 0) { <p data-i18n="No consultation requests have been submitted.">No consultation requests have been submitted.</p> }
+  @foreach (var request in Model.Requests) {
+    <article class="panel">
+      <h3 data-i18n-ignore>@request.Topic</h3>
+      @if (family && !string.IsNullOrWhiteSpace(request.Beneficiary)) { <p><span data-i18n="Beneficiary">Beneficiary</span>: <span data-i18n-ignore>@request.Beneficiary</span></p> }
+      <p>@request.Therapist · <span data-i18n="@request.Status">@request.Status</span></p>
+      @if (request.Status == "Accepted") {
+        <p>Payment does not confirm an appointment. / الدفع لا يؤكد الموعد.</p>
+        <a asp-controller="Appointments" asp-action="Index" asp-route-requestId="@request.Id">Appointment / الموعد</a>
+        @if (request.CanPay) {
+          <form method="post" action="/Payments/Prepare">@Html.AntiForgeryToken()<input type="hidden" name="target" value="Consultation"><input type="hidden" name="id" value="@request.Id"><button class="primary-button">Prepare payment / تجهيز الدفع</button></form>
+        }
+      }
+      <p>@request.Amount @request.Currency · @request.Duration min</p>
+      @if (request.Preferred.HasValue) { <p><span data-i18n="Preferred time">Preferred time</span>: @Nafas.Data.ConsultationOperations.JordanTime(request.Preferred.Value)</p> }
+      @if (request.Consent is not null) { <p><span data-i18n="Consent">Consent</span>: <span data-i18n="@request.Consent">@request.Consent</span></p> }
+      @if (!family && (request.CanConsent || request.CanRevoke)) {
+        <form method="post" action="/Personal/RespondToConsultationConsent">
+          @Html.AntiForgeryToken()
+          <input type="hidden" name="RequestId" value="@request.Id">
+          @if (request.CanConsent && request.Consent != "Approved") { <button name="Decision" value="Approved" data-i18n="Approve">Approve</button> }
+          @if (request.CanConsent && request.Consent != "Rejected") { <button name="Decision" value="Rejected" data-i18n="Reject">Reject</button> }
+          @if (request.CanRevoke) { <button name="Decision" value="Revoked" data-i18n="Revoke consent">Revoke consent</button> }
+        </form>
+      }
+    </article>
+  }
+</section>

@@ -1,0 +1,18 @@
+@model Nafas.Models.CareRecordsPage
+@{ Layout = "_TherapistLayout"; }
+<div class="page-heading"><p class="eyebrow">Care workspace</p><h1>My Clients</h1></div>
+<section class="panel">
+  @if(Model.Clients.Count == 0) { <p class="th-empty">No authorized active clients are available.</p> }
+  else {
+    <label class="th-search">Search authorized clients<input type="search" data-client-search autocomplete="off" placeholder="Search authorized clients"></label>
+    <div class="th-client-grid">
+      @foreach(var client in Model.Clients) {
+        <a class="th-surface" data-client-card href="/Therapist/ClientDetails/@client.Id">
+          <span class="th-client-mark">@await Html.PartialAsync("_TherapistIcon","user")</span>
+          <h2 data-i18n-ignore>@client.Name</h2><p>Active care relationship</p><span>Open workspace →</span>
+        </a>
+      }
+    </div>
+    <p class="th-empty" data-search-empty hidden>No matching clients.</p>
+  }
+</section>

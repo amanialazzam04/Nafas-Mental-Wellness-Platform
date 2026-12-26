@@ -1,0 +1,38 @@
+@{
+  var labels = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase) {
+    ["/Family/Dashboard"]="Dashboard", ["/Family/Learning"]="Learning & Practice",
+    ["/Family/Academy"]="Mental Health Academy", ["/Family/PracticeConversations"]="Practice Conversations",
+    ["/Family/SupportGuidance"]="AI Family Guidance", ["/Family/MyLovedOnes"]="My Loved Ones",
+    ["/Family/Consultations"]="Family Consultations", ["/Family/CaregiverWellbeing"]="Caregiver Wellbeing",
+    ["/Family/HelpSafety"]="Safety & Crisis Guidance", ["/Family/ProfileSettings"]="My Profile & Settings",
+    ["/Family/SharedWellness"]="Shared Wellness", ["/Family/HelpSupport"]="Help & Support"
+  };
+  var title = labels.GetValueOrDefault(Context.Request.Path.Value ?? "", "Family Space");
+  var name = User.Identity?.Name ?? "";
+  var initials = string.Concat(name.Split(' ',StringSplitOptions.RemoveEmptyEntries).Take(2).Select(x=>char.ToUpperInvariant(x[0])));
+}
+<header class="topbar fs-topbar">
+  <button type="button" class="menu-button fs-menu" id="family-menu-button" aria-label="Toggle Family Portal navigation" aria-controls="family-sidebar" aria-expanded="true">@await Html.PartialAsync("_FamilyIcon","menu")</button>
+  <nav class="breadcrumb fs-breadcrumb" aria-label="Breadcrumb"><a href="/Family/Dashboard">Family Space</a><span aria-hidden="true">/</span><strong>@title</strong></nav>
+  <div class="topbar-actions fs-header-actions">
+    <div class="family-language-switch" role="group" aria-label="Language">
+      <button type="button" data-family-language="ar" aria-label="العربية">AR</button><span aria-hidden="true">/</span><button type="button" data-family-language="en" aria-label="English">EN</button>
+    </div>
+    <a class="fs-bell" href="/Family/Dashboard#family-notifications" aria-label="Recent notifications">
+      @await Html.PartialAsync("_FamilyIcon","bell")
+      @if (ViewData["FamilyUnreadCount"] is int count && count > 0) { <span class="fs-unread">@count</span> }
+    </a>
+    <details class="fs-account-menu">
+      <summary class="fs-account"><span class="fs-account-avatar" data-i18n-ignore>@(string.IsNullOrEmpty(initials) ? "N" : initials)</span><span class="fs-account-name" data-i18n-ignore>@name</span><span aria-hidden="true">⌄</span><span class="fs-sr">Account menu</span></summary>
+      <nav class="fs-account-links" aria-label="Account menu">
+        <a href="/Family/ProfileSettings#my-profile">My Profile</a>
+        <a href="/Family/ProfileSettings#account-settings">Account Settings</a>
+        <a href="/Family/ProfileSettings#my-subscription">My Subscription</a>
+        <a href="/Family/ProfileSettings#privacy-permissions">Privacy &amp; Permissions</a>
+        <a href="/Family/ProfileSettings#notification-settings">Notification Settings</a>
+        <a href="/Account/Logout">Sign Out</a>
+      </nav>
+    </details>
+  </div>
+</header>
+<form id="family-shell-language-form" hidden>@Html.AntiForgeryToken()</form>

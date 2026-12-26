@@ -1,0 +1,209 @@
+/* UI-4: Therapist workspace. All rules are confined to the Therapist layout. */
+.th-app {
+  --tw-ink:#123b4a; --tw-text:#294752; --tw-muted:#506974;
+  --tw-teal:#126f76; --tw-deep:#0c5960; --tw-sage:#e4f1ee;
+  --tw-line:#d3e3e5; --tw-paper:#fffefa; --tw-bg:#f1f6f4;
+  --tw-warn:#72500a; --tw-danger:#963c38;
+  --tw-font:"Inter","Segoe UI",Arial,sans-serif;
+  background:var(--tw-bg); color:var(--tw-text); font:15px/1.6 var(--tw-font);
+}
+html[lang^=ar] .th-app {font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.75}
+.th-app .th-shell {background:var(--tw-bg)}
+.th-app .th-sidebar {background:var(--tw-paper);border-color:var(--tw-line)}
+.th-app .th-nav-caption,.th-app .th-content .eyebrow,.th-app .th-kicker {
+  color:var(--tw-muted);letter-spacing:normal;text-transform:none;font-size:13px;font-weight:600
+}
+.th-app .th-nav-link {color:var(--tw-text)!important;min-height:46px;padding:10px 12px;font-weight:600}
+.th-app .th-nav-link.is-active,.th-app .th-nav-link:hover {background:var(--tw-sage);color:var(--tw-deep)!important}
+.th-app .th-nav-link.is-active {box-shadow:inset 3px 0 var(--tw-teal)}
+[dir=rtl] .th-app .th-nav-link.is-active {box-shadow:inset -3px 0 var(--tw-teal)}
+.th-app .th-icon {color:var(--tw-teal)}
+.th-app .th-header {background:var(--tw-paper);border-color:var(--tw-line)}
+.th-app .th-content {width:100%;max-width:1600px;padding:clamp(18px,2.6vw,38px);padding-inline-end:max(78px,4.5vw);padding-bottom:100px;overflow-wrap:anywhere}
+.th-app .th-content :is(h1,h2,h3,h4) {color:var(--tw-ink);font-weight:650;letter-spacing:normal;line-height:1.35}
+.th-app .th-content h1 {font-size:clamp(27px,2.5vw,38px)}
+.th-app .th-content h2 {font-size:clamp(20px,1.7vw,26px)}
+.th-app .th-content h3 {font-size:18px}
+.th-app .th-content .page-heading {margin-bottom:20px}
+.th-app .th-content :is(.th-muted,.field-hint,.page-description) {color:var(--tw-muted)}
+.th-app .th-content :is(.panel,.th-surface) {
+  background:var(--tw-paper);border:1px solid var(--tw-line);border-radius:15px;
+  padding:clamp(16px,1.8vw,24px);box-shadow:0 3px 12px rgba(18,59,74,.045);
+}
+.th-app .th-content .panel .panel {background:#f5f9f7;box-shadow:none}
+.th-app .ui-pilot .ui-pilot-header {
+  background:linear-gradient(115deg,#e0efeb,#eaf4f2 70%,#d9ebee);
+  border:1px solid var(--tw-line);padding:clamp(20px,2.3vw,32px);border-radius:17px;margin-bottom:22px
+}
+.th-app .ui-pilot-header .th-kicker {color:var(--tw-deep);margin-bottom:5px}
+.th-app .ui-pilot-header h1 {margin:0 0 6px}
+.th-app .th-priority {gap:12px;margin-bottom:20px}
+.th-app .th-metric {
+  background:var(--tw-paper);border-color:var(--tw-line);border-radius:14px;
+  padding:16px 18px;box-shadow:none;display:flex;flex-direction:column;gap:5px;
+}
+.th-app .th-metric strong {font-size:29px;font-weight:650;color:var(--tw-deep);line-height:1.2}
+.th-app .th-metric span {font-size:14px;color:var(--tw-muted)}
+.th-app .th-metric:hover,.th-app .th-client-grid a:hover {border-color:var(--tw-teal);text-decoration:none}
+.th-app .th-columns {gap:16px;align-items:start}
+.th-app .th-agenda-row {border-color:var(--tw-line);padding:14px 0}
+.th-app .th-content :is(button,.primary-button,.secondary-button,.ui-action,.ui-action-secondary,.ui-action-danger),
+.th-app .th-content :is(.th-links,.th-tabs) a,
+.th-app .th-content .th-action-link {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;max-width:100%;padding:10px 17px;border-radius:10px;
+  border:1px solid var(--tw-line);background:var(--tw-paper);color:var(--tw-deep);
+  font:inherit;font-size:15px;font-weight:600;line-height:1.4;text-align:center;
+  white-space:normal;text-decoration:none;cursor:pointer
+}
+.th-app .th-content :is(.primary-button,.ui-action) {background:var(--tw-teal);border-color:var(--tw-teal);color:white}
+.th-app .th-content :is(.ui-action-danger,button[value=Declined],button[value=Rejected],button[value=Cancelled],button[value=Reject],button[value=Withdrawn]) {
+  background:var(--tw-paper);color:var(--tw-danger);border-color:#dcbdb9
+}
+.th-app .th-content :is(button,.th-links a,.th-tabs a):not(:disabled):hover {border-color:var(--tw-teal);background:var(--tw-sage);color:var(--tw-deep)}
+.th-app .th-content :is(.primary-button,.ui-action):not(:disabled):hover {background:var(--tw-deep);color:white}
+.th-app .th-content :is(button,a,input,select,textarea,summary):focus-visible {outline:3px solid var(--tw-teal);outline-offset:3px}
+.th-app .th-content button:disabled {opacity:.6;cursor:not-allowed}
+.th-app .th-content :is(.th-links,.th-tabs,.ui-decision-form,.th-decision-actions) {display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.th-app .th-content :is(.ui-decision-form,.th-decision-actions) {margin-top:14px}
+.th-app .th-content :is(input,select,textarea):not([type=hidden]):not([type=checkbox]):not([type=radio]) {
+  border:1px solid #b9cfd2;border-radius:9px;background:white;color:var(--tw-text);
+  padding:10px 12px;font:inherit;min-height:44px;max-width:100%;min-width:0
+}
+.th-app .th-content textarea {width:100%;min-height:110px;resize:vertical}
+.th-app .th-content :is(label,.form-field) {color:var(--tw-text);font-weight:600}
+.th-app .th-content .form-grid {gap:16px}
+.th-app .th-content .form-grid label {min-width:0}
+.th-app .th-content :is(.th-empty,.ui-empty) {background:#f1f7f5;color:var(--tw-muted);border:1px dashed #bed3d3;border-radius:11px;padding:14px 16px}
+.th-app .th-content .th-client-grid {gap:14px}
+.th-app .th-content .th-client-grid .th-surface {height:100%;border-radius:14px}
+.th-app .th-content .th-client-mark {background:var(--tw-sage);color:var(--tw-teal)}
+.th-app .th-content .th-status-list li {border-color:var(--tw-line);padding:11px 0}
+.th-app .th-content .th-status-list strong {background:var(--tw-sage);color:var(--tw-deep)}
+.th-app .th-content .ui-badge {font-weight:600}
+.th-app .th-content :is(.th-agenda-row,.th-status-list li) {min-width:0}
+.th-app .th-content .th-agenda-row form,.th-app .th-content .panel > form:not(.form-grid) {
+  display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-block:12px
+}
+.th-app .th-content .th-agenda-row form label {display:grid;gap:6px;min-width:min(220px,100%)}
+.th-app .th-content .th-agenda-row form + form {border-block-start:1px solid var(--tw-line);padding-top:12px}
+.th-app .th-content .th-tabs a {background:transparent}
+.th-app .th-content .th-tabs a:hover {background:var(--tw-sage)}
+.th-app .th-content .th-agenda-row a {color:var(--tw-deep);font-weight:600}
+.th-app .th-content :is(.safety-panel,.th-demo-banner) {border-inline-start:3px solid var(--tw-teal);background:var(--tw-sage);padding:12px 16px;border-radius:9px;margin-bottom:16px}
+body.th-app .ng-guide .ng-launcher {
+  inset-inline-end:8px;bottom:max(12px,env(safe-area-inset-bottom));width:54px;height:54px
+}
+@media(max-width:820px) {
+  .th-app .th-content {padding-inline-end:54px}
+  body.th-app .ng-guide .ng-launcher {width:40px;height:40px;inset-inline-end:5px}
+  body.th-app .ng-guide .ng-launcher svg {width:23px;height:23px}
+}
+@media(max-width:520px) {
+  .th-app .th-content {padding-inline-start:12px;padding-inline-end:52px}
+  .th-app .th-content :is(.panel,.th-surface) {padding:14px}
+  .th-app .th-content .th-priority {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .th-app .th-content .th-metric {padding:12px}
+  .th-app .th-content :is(.ui-decision-form,.th-decision-actions) {align-items:stretch}
+  .th-app .th-content :is(.ui-decision-form,.th-decision-actions) button {flex:1 1 120px}
+}
+@media(prefers-reduced-motion:reduce) {.th-app * {scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Dashboard metrics and actions */
+.th-app .th-content .th-priority {align-items:stretch}
+.th-app .th-content .th-metric {
+  display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+  border:1px solid var(--tw-line);background:var(--tw-paper);color:var(--tw-ink)!important
+}
+.th-app .th-content .th-metric .th-metric-icon {
+  display:grid;place-items:center;width:37px;height:37px;border-radius:10px;
+  background:var(--tw-sage);color:var(--tw-teal);margin-bottom:3px
+}
+.th-app .th-content .th-metric .th-metric-label {color:var(--tw-muted);font-size:14px;line-height:1.45}
+.th-app .th-content .th-metric strong {font-size:29px;font-weight:650;color:var(--tw-deep)}
+.th-app .th-content .th-action-list {display:grid;gap:8px}
+.th-app .th-content .th-action-list a {
+  display:flex;align-items:center;gap:10px;min-height:43px;padding:9px 12px;
+  color:var(--tw-deep);background:#edf5f2;border-radius:9px;font-weight:600
+}
+.th-app .th-content .th-action-list a:hover {background:var(--tw-sage);text-decoration:none}
+.th-app .th-content .th-notifications-panel .ui-notice-row {border-color:var(--tw-line)}
+.th-app .th-content .ui-notice-icon {color:var(--tw-teal);background:var(--tw-sage)}
+.th-app .th-content .th-columns {align-items:start}
+.th-app .th-content .th-agenda-row {border-color:var(--tw-line);padding-block:15px}
+.th-app .th-content .th-agenda-row:first-child {border-block-start:0}
+.th-app .th-content .th-agenda-row :is(h3,strong) {color:var(--tw-ink)}
+.th-app .th-content .ui-state-pair {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.th-app .th-content :is(.ui-badge,.status-pill) {font-size:13px;font-weight:600;line-height:1.45}
+.th-app .th-content .th-client-grid .th-surface {display:block;padding:20px;color:var(--tw-ink)}
+.th-app .th-content .th-client-grid .th-surface h2 {font-size:20px;margin-block:6px}
+.th-app .th-content .th-client-grid .th-surface > span:last-child {color:var(--tw-deep);font-weight:600}
+.th-app .th-content .th-search {color:var(--tw-text);font-weight:600}
+
+/* Decisions retain their original form actions and submit values. */
+.th-app .th-content :is(.ui-decision-form,.th-decision-actions) {
+  display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-block:14px 4px
+}
+.th-app .th-content :is(.ui-decision-form,.th-decision-actions) label {display:grid;gap:6px;flex:1 1 100%}
+.th-app .th-content .th-decision-hint {font-size:14px;color:var(--tw-muted);margin-block:12px 4px}
+.th-app .th-content .th-appointment-detail form:not(.th-decision-actions) {display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-block:16px}
+.th-app .th-content .th-appointment-detail form label {display:grid;gap:6px}
+.th-app .th-content :is(button[value=Cancelled],button[value=Rejected],button[value=Declined],button[value=Withdrawn],button[value=Reject],button[data-th-confirm=cancel]) {
+  border-color:#dcbdb9;color:var(--tw-danger);background:var(--tw-paper)
+}
+.th-app .th-content :is(button[value=Cancelled],button[value=Rejected],button[value=Declined],button[value=Withdrawn],button[value=Reject],button[data-th-confirm=cancel]):hover {
+  color:var(--tw-danger);border-color:var(--tw-danger);background:#f9eeeb
+}
+.th-app .th-content .form-grid {align-items:end}
+.th-app .th-content .form-grid :is(textarea,.full-field) {grid-column:1/-1}
+.th-app .th-content .form-grid > button {justify-self:start}
+.th-app .th-content .form-grid > button + button {justify-self:start}
+.th-app .th-content :is(.private-messaging,.th-appointment-detail) {overflow-wrap:anywhere}
+.th-app .th-content .private-messaging form {display:grid;gap:10px;margin-block:16px}
+.th-app .th-content .private-messaging label {display:grid;gap:6px}
+.th-app .th-content .private-messaging button {justify-self:start}
+.th-app .th-content .ui-table-wrap {max-width:100%;overflow:auto}
+.th-app .th-content details.panel > summary {min-height:44px;display:list-item;padding-block:10px;cursor:pointer}
+.th-app .th-content .th-tabs a {min-height:42px;display:inline-flex;align-items:center}
+.th-app .th-content .panel > article + article {border-block-start:1px solid var(--tw-line);padding-block-start:14px}
+@media(max-width:1100px) {
+  .th-app .th-content .th-priority {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:820px) {
+  .th-app .th-content .th-columns {grid-template-columns:minmax(0,1fr)}
+  .th-app .th-content .th-header-actions {flex-wrap:wrap}
+}
+@media(max-width:520px) {
+  .th-app .th-content .th-metric {padding:12px;gap:5px}
+  .th-app .th-content .th-metric strong {font-size:24px}
+  .th-app .th-content .th-metric .th-metric-icon {width:30px;height:30px}
+  .th-app .th-content .th-metric .th-icon {width:18px;height:18px}
+  .th-app .th-content :is(.ui-decision-form,.th-decision-actions) button {flex:1 1 110px}
+  .th-app .th-content .form-grid {grid-template-columns:minmax(0,1fr)}
+  .th-app .th-content .form-grid > * {grid-column:1}
+}
+
+/* Keep page headings and request details aligned to the reading edge. */
+.th-app .th-content .page-heading {display:block;text-align:start}
+.th-app .th-content .page-heading .eyebrow {margin-block-end:6px}
+.th-app .th-content .panel .th-agenda-row {
+  padding:16px;margin-block:10px;border:1px solid var(--tw-line);
+  border-radius:12px;background:#f4f8f6
+}
+.th-app .th-content .th-agenda-row .ui-decision-form {border-block-start:1px solid var(--tw-line);padding-block-start:12px}
+.th-app .th-content .th-agenda-row > :first-child {margin-block-start:0}
+@media(max-width:520px) {
+  .th-app .th-content .panel .th-agenda-row {padding:12px}
+}
+
+.th-app .th-content .form-grid label:has(input[type=checkbox]) {
+  display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:44px
+}
+.th-app .th-content input[type=checkbox] {
+  width:20px;height:20px;min-height:0;flex:0 0 20px;margin:0;padding:0;accent-color:var(--tw-teal)
+}
+.th-app .th-content .th-profile-intro {display:flex;align-items:center;gap:16px;padding-block:4px 16px;border-block-end:1px solid var(--tw-line);margin-block-end:16px}
+.th-app .th-content .th-profile-mark {display:grid;place-items:center;width:56px;height:56px;flex:0 0 56px;border-radius:16px;background:var(--tw-sage);color:var(--tw-teal)}
+.th-app .th-content .th-profile-mark svg {width:27px;height:27px}
+.th-app .th-content .th-profile-intro h3,.th-app .th-content .th-profile-intro p {margin:0}
+.th-app .th-content .th-profile-intro > div {min-width:0}

@@ -1,0 +1,25 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap");
+html[lang="ar"] .therapist-layout,
+html[lang="ar"] .therapist-layout *,
+html[lang="ar"] body.therapist-application,
+html[lang="ar"] body.therapist-application * { font-family: "IBM Plex Sans Arabic", "DM Sans", sans-serif !important; }
+html[lang="ar"] .therapist-layout h1, html[lang="ar"] .therapist-layout h2, html[lang="ar"] .therapist-layout h3 { font-family: "IBM Plex Sans Arabic", sans-serif !important; }
+.therapist-language-switch { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--border, #dcecf5); border-radius: 999px; background: #fff; }
+.therapist-language-switch button { min-width: 36px; padding: 5px 9px; border: 0; border-radius: 999px; background: transparent; color: var(--muted, #668195); font: 700 11px/1.2 "DM Sans", sans-serif; cursor: pointer; }
+.therapist-language-switch button[aria-pressed="true"] { background: #e8f6ff; color: var(--navy, #075985); }
+html[lang="ar"] .therapist-language-switch button { font-family: "IBM Plex Sans Arabic", sans-serif; }
+html[dir="rtl"] .therapist-layout .sidebar { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--border); }
+html[dir="rtl"] .therapist-layout .main-content { margin-left: 0; margin-right: var(--sidebar-width); }
+html[dir="rtl"] .therapist-layout .logo { margin-left: 0; margin-right: 8px; }
+html[dir="rtl"] .therapist-layout .logo-image { object-position: right center; }
+html[dir="rtl"] .therapist-layout .nav-link.active { box-shadow: inset -3px 0 var(--blue); }
+html[dir="rtl"] .therapist-layout .help-card, html[dir="rtl"] .therapist-layout .panel,
+html[dir="rtl"] .therapist-layout .form-grid, html[dir="rtl"] .therapist-layout .dashboard-grid { text-align: right; }
+html[dir="rtl"] .therapist-layout .chat-safety-note, html[dir="rtl"] .therapist-layout .prompt-response { border-left: 0; border-right: 3px solid #77bfd0; border-radius: 9px 0 0 9px; }
+html[dir="rtl"] .therapist-layout .optional-label, html[dir="rtl"] .therapist-layout .resource-arrow { margin-left: 0; }
+html[dir="rtl"] .therapist-layout .resource-arrow { margin-right: auto; }
+@media (max-width: 820px) {
+  html[dir="rtl"] .therapist-layout .sidebar { right: 0; left: auto; transform: translateX(105%); }
+  html[dir="rtl"] .therapist-layout .sidebar.open { transform: translateX(0); }
+  html[dir="rtl"] .therapist-layout .main-content { margin-right: 0; }
+}

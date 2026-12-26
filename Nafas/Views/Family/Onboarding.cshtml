@@ -1,0 +1,38 @@
+@{ Layout = null; }
+<!doctype html>
+<html lang="en" data-preferred-language="@ViewBag.PreferredLanguage">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6fcff">
+  <title>Welcome to Family Space | Nafas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@@400;500;600;700&family=Manrope:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/family/family.css">
+  <link rel="stylesheet" href="/family/family-onboarding.css">
+  <link rel="stylesheet" href="/family/family-i18n.css">
+<link rel="stylesheet" href="/family/family-ui3.css" asp-append-version="true">
+</head>
+<body>
+  <main class="family-onboarding" aria-labelledby="onboarding-title">
+    <a href="/" class="onboarding-brand"><img src="/homepage/assets/nafas-logo-transparent.png" alt="Nafas"></a>
+    <div class="onboarding-language" role="group" aria-label="Language"><button type="button" data-family-language="ar">العربية</button><button type="button" data-family-language="en">English</button></div>
+    <div class="onboarding-progress" aria-label="Onboarding progress"><span id="onboarding-progress-fill"></span></div>
+    <section class="onboarding-panel" id="onboarding-panel" aria-live="polite"></section>
+    <p class="onboarding-demo">Your selected supporting role and learning goals are saved to your Nafas account.</p>
+    <p class="onboarding-demo"><a href="/Account/Logout">Sign out</a> · <a href="/Shared/UrgentSupport">Urgent support</a></p>
+    <form id="family-onboarding-server-form" asp-controller="Family" asp-action="CompleteOnboarding" method="post" data-account-email="@ViewBag.AccountEmail" data-account-name="@ViewBag.AccountName" data-server-error="@ViewBag.OnboardingError" data-server-supporting-role="@Model.SupportingRole" data-server-goals="@System.Text.Json.JsonSerializer.Serialize(Model.Goals)" hidden>
+      <input type="hidden" name="supportingRole" id="server-supporting-role" value="@Model.SupportingRole">
+      <input type="hidden" name="Skipped" id="server-skipped" value="false">
+      <input type="hidden" name="SkippedConnection" id="server-skipped-connection" value="false">
+      <div id="server-goals"></div>
+    </form>
+    <p id="family-onboarding-error" class="onboarding-demo" role="alert" aria-live="polite"></p>
+  </main>
+  
+  <script src="/family/family-state.js" defer></script>
+  <script src="/family/family-onboarding.js" defer></script>
+  <script src="/family/family-i18n.js" defer></script>
+</body>
+</html>

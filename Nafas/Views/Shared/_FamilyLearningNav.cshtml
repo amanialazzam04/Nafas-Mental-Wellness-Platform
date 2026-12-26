@@ -1,0 +1,16 @@
+@{
+  var path = Context.Request.Path.Value ?? "";
+  var section = Context.Request.Query["section"].ToString();
+  var links = new (string Url,string En,string Ar,bool Active)[] {
+    ("/Family/Learning","Overview","نظرة عامة",path.Equals("/Family/Learning",StringComparison.OrdinalIgnoreCase) && string.IsNullOrEmpty(section)),
+    ("/Family/Academy","Mental Health Academy","أكاديمية الصحة النفسية",path.Equals("/Family/Academy",StringComparison.OrdinalIgnoreCase) && !Context.Request.Query.ContainsKey("saved")),
+    ("/Family/PracticeConversations","Practice Conversations","تدريب المحادثات",path.Equals("/Family/PracticeConversations",StringComparison.OrdinalIgnoreCase)),
+    ("/Family/Learning?section=saved#fp-saved","Saved Lessons","الدروس المحفوظة",path.Equals("/Family/Learning",StringComparison.OrdinalIgnoreCase) && section == "saved"),
+    ("/Family/Learning?section=progress#fp-progress","My Learning Progress","تقدّمي في التعلّم",path.Equals("/Family/Learning",StringComparison.OrdinalIgnoreCase) && section == "progress")
+  };
+}
+<nav class="fp-tabs fp-learning-nav" aria-label="Learning & Practice" data-i18n-ignore>
+  @foreach (var link in links) {
+    <a href="@link.Url" aria-current="@(link.Active ? "page" : null)" data-fp-ar="@link.Ar">@link.En</a>
+  }
+</nav>

@@ -1,0 +1,9 @@
+@{ Layout = "~/Views/Shared/_AuthLayout.cshtml"; ViewData["Title"] = "Sign out"; ViewData["CardClass"] = "login-card"; }
+<header class="auth-heading">
+<h1 id="auth-title"><span data-i18n-ignore data-public-en="Sign out" data-public-ar="تسجيل الخروج">Sign out</span></h1>
+<p><span data-i18n-ignore data-public-en="Are you sure you want to sign out of Nafas?" data-public-ar="هل تريد بالتأكيد تسجيل الخروج من نفَس؟">Are you sure you want to sign out of Nafas?</span></p>
+</header>
+<form asp-controller="Account" asp-action="LogoutConfirmed" method="post">
+@Html.AntiForgeryToken()
+<button class="auth-primary" type="submit"><span data-i18n-ignore data-public-en="Sign out" data-public-ar="تسجيل الخروج">Sign out</span></button>
+</form>

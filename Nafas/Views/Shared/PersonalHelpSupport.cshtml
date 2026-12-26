@@ -1,0 +1,101 @@
+@{
+  Layout = null;
+  ViewData["FinalPageTitle"] = "Help & Support";
+  var categories = new[] {
+    ("getting-started", "dashboard", "Getting started", "Find your way around Personal Space."),
+    ("account-help", "profile", "Account and profile", "Update your details and preferences."),
+    ("wellness-help", "journal", "Daily Wellness and Journal", "Find check-ins and private writing tools."),
+    ("ai-help", "ai", "AI Support", "Understand access and consent."),
+    ("sessions-help", "session", "Sessions and consultations", "Explore requests and session status."),
+    ("subscription-help", "session", "Subscription and payments", "Review your plan and available actions."),
+    ("privacy-help", "heart", "Privacy and safety", "Manage sharing and find urgent guidance.")
+  };
+  var faqs = new[] {
+    ("getting-started", "Where do I start?", "Use the Dashboard or sidebar to open your Personal Space tools.", "/Personal/Dashboard", "Open dashboard"),
+    ("account-help", "How do I update my profile?", "Open My Profile to edit your personal information. Account email is shown for reference.", "/Personal/Profile", "Open profile"),
+    ("wellness-help", "Where are my check-ins and journal?", "Daily Wellness contains your check-ins. Your entries are managed in Daily Journal.", "/Personal/Journal", "Open journal"),
+    ("ai-help", "How does AI Support access work?", "AI Support requires the existing eligibility and separate consent checks. It provides general support and cannot replace a therapist.", "/Personal/AISupport", "Open AI Support"),
+    ("sessions-help", "Is a session request a confirmed booking?", "A pending request is not a confirmed appointment. Check Sessions & Support for your current status and available actions.", "/Personal/Session", "Open sessions"),
+    ("subscription-help", "Where can I review my subscription?", "Your profile shows the verified plan status and the actions available under your current eligibility.", "/Personal/Profile#subscription", "Review subscription"),
+    ("privacy-help", "Does connecting someone share my information?", "A connection alone does not grant access. Manage separate permissions in your profile. Private journal entries and AI conversations are not shared with family members.", "/Personal/Profile#family-connections", "Manage sharing")
+  };
+}
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+  @await Html.PartialAsync("_PersonalFinalHead")
+  <title>Help &amp; Support | Nafas</title>
+</head>
+<body class="personal-portal personal-shell personal-final">
+<div class="app-layout">
+  @await Html.PartialAsync("_PersonalSidebar")
+  <main class="main-content">
+    @await Html.PartialAsync("_PersonalFinalHeader")
+    <div class="pf-container">
+      <section class="pf-hero pf-hero-copy">
+        <div><p class="pf-kicker">NAFAS HELP CENTER</p><h1>How can we help you?</h1><p>Find answers, manage requests and explore support options.</p></div>
+        <span class="pf-hero-icon">@await Html.PartialAsync("_PersonalIcon", "help")</span>
+      </section>
+      <nav class="pf-tabs" aria-label="Help sections">
+        <a href="#help-topics">Help topics</a><a href="#faq">Frequently asked questions</a><a href="#contact-support">Contact support</a><a href="#urgent-support">Urgent support</a>
+      </nav>
+      <section id="help-topics" class="pf-section">
+        <h2>Help topics</h2>
+        <div class="pf-topic-grid">
+          @foreach (var (id, icon, title, description) in categories) {
+            <a class="pf-topic" href="#@id"><span class="pf-icon">@await Html.PartialAsync("_PersonalIcon", icon)</span><strong>@title</strong><span>@description</span></a>
+          }
+        </div>
+      </section>
+      <section class="pf-card" id="faq">
+        <div class="pf-heading"><span class="pf-icon">@await Html.PartialAsync("_PersonalIcon", "book")</span><div><h2>Frequently asked questions</h2><p>Search the available help topics.</p></div></div>
+        <label class="pf-search">Search questions<input type="search" data-faq-search placeholder="Search help topics"></label>
+        <p data-faq-empty role="status" hidden>No matching questions.</p>
+        <div class="pf-faq-list">
+          @foreach (var (id, question, answer, href, action) in faqs) {
+            <details class="pf-faq" id="@id"><summary>@question</summary><p>@answer</p><a href="@href">@action</a></details>
+          }
+        </div>
+      </section>
+      <section class="pf-card" id="contact-support">
+        <div class="pf-heading"><span class="pf-icon">@await Html.PartialAsync("_PersonalIcon", "help")</span><div><h2>Contact support</h2><p>Submit a request through the existing support workflow. Avoid private clinical details.</p></div></div>
+        <form id="ticket-form" class="pf-form">
+          @Html.AntiForgeryToken()
+          <label>Subject<input name="subject" maxlength="200" required></label>
+          <label>Category<select name="category" aria-label="Category">
+          @foreach (var category in new[] { "General Assistance", "Account Issues", "Subscription Issues", "Payment Issues", "Refund Requests", "Session Issues", "Technical Problems", "Complaints", "Account Appeals", "Privacy Requests", "Data Export Requests", "Account Deletion Requests" }) {
+            <option value="@category">@category</option>
+          }
+          </select></label>
+          <label>Description<textarea name="description" required maxlength="3000" rows="5"></textarea></label>
+          <button class="pf-button" type="submit">Submit request</button>
+        </form>
+        <p id="feedback" role="status"></p>
+        <h3>Your support requests</h3><div id="tickets" data-i18n-ignore></div>
+        <details class="pf-editor">
+          <summary>Report a support group</summary>
+          <form id="group-report-form" class="pf-form">
+            @Html.AntiForgeryToken()
+            <label>Group<select name="groupId" required></select></label>
+            <label>Reason<textarea name="reason" required maxlength="1000"></textarea></label>
+            <button class="pf-secondary" type="submit">Submit report</button>
+          </form>
+          <p id="group-report-feedback" role="status"></p>
+        </details>
+      </section>
+      <section class="pf-card pf-urgent" id="urgent-support">
+        <div class="pf-heading"><span class="pf-icon">@await Html.PartialAsync("_PersonalIcon", "heart")</span><div><h2>Urgent support</h2><p>Support requests are not an emergency response.</p></div></div>
+        <p>If you may be in immediate danger, contact local emergency services or go to the nearest emergency department. If possible, ask someone you trust to stay with you.</p>
+        <a class="pf-secondary" href="/Shared/UrgentSupport">View urgent support guidance</a>
+      </section>
+      <button type="button" class="pf-secondary" data-open-guide>Open Nafas Guide</button>
+    </div>
+  </main>
+</div>
+@await Html.PartialAsync("_NafasGuide")
+<form id="personal-server-token" data-user-id="@(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)" data-language="@ViewData["PersonalLanguage"]" hidden>@Html.AntiForgeryToken()</form>
+<script src="/personal/personal-language-server.js" defer></script>
+<script src="/personal/personal-final-support.js" asp-append-version="true" defer></script>
+<script src="/personal/personal-final.js" asp-append-version="true" defer></script>
+</body>
+</html>

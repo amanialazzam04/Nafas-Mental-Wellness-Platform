@@ -1,0 +1,29 @@
+@{ Layout = null; }
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@ViewData["Title"] | Nafas</title>
+  <link rel="stylesheet" href="/family/family.css" asp-append-version="true">
+  <link rel="stylesheet" href="/family/family-i18n.css" asp-append-version="true">
+  <link rel="stylesheet" href="/family/family-shell.css" asp-append-version="true">
+  <link rel="stylesheet" href="/family/family-portal.css" asp-append-version="true">
+  <link rel="stylesheet" href="/nafas-guide/guide.css" asp-append-version="true">
+<link rel="stylesheet" href="/family/family-ui3.css" asp-append-version="true">
+</head>
+<body>
+  <div class="family-layout family-shell">
+    @await Html.PartialAsync("_FamilySidebar")
+    <main class="main-content">
+      @await Html.PartialAsync("_FamilyHeader")
+      @RenderBody()
+    </main>
+  </div>
+  <script src="/family/family.js" asp-append-version="true" defer></script>
+  <script src="/family/family-i18n.js" asp-append-version="true" defer></script>
+  <script src="/family/family-shell.js" asp-append-version="true" defer></script>
+  <script src="/family/family-portal.js" asp-append-version="true" defer></script>
+  @await Html.PartialAsync("_NafasGuide")
+</body>
+</html>

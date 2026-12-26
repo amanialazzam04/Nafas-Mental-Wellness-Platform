@@ -1,0 +1,59 @@
+@{ Layout = null; }
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] | Nafas</title>
+    <script>
+        try {
+            const lang = localStorage.getItem("nafas.languagePreference.v1") === "ar" ? "ar" : "en";
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+        } catch (error) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@@400;500;600;700&family=Playfair+Display:wght@@500;600;700&family=Tajawal:wght@@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@@400;500;600;700&family=Playfair+Display:wght@@500;600;700&family=Tajawal:wght@@400;500;700;800&display=swap" rel="stylesheet"></noscript>
+    <link rel="stylesheet" href="~/shared/i18n.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/loginpage/auth.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/loginpage/auth-motion.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/nafas-guide/guide.css" asp-append-version="true">
+<link rel="stylesheet" href="~/shared/public-ui6.css" asp-append-version="true"></head>
+<body class="auth-page">
+<div class="auth-shell">
+    <div class="auth-background" aria-hidden="true">
+        <span class="auth-aurora"></span>
+        <span class="auth-edge"></span>
+        <svg class="auth-waves" viewBox="0 0 1440 360" preserveAspectRatio="none" focusable="false">
+            <g class="wave-far"><path d="M-80 148 C170 30 340 250 570 140 S970 30 1190 135 S1450 170 1520 94 V380 H-80Z"/></g>
+            <g class="wave-near"><path d="M-80 215 C120 310 330 90 550 205 S900 310 1120 190 S1400 100 1520 190 V380 H-80Z"/></g>
+        </svg>
+    </div>
+    <header class="auth-top">
+        <button type="button" class="auth-motion-toggle" data-motion-toggle hidden>Pause motion</button>
+        <div class="language-switcher" role="group" aria-label="Select language">
+            <button type="button" data-language-option="ar" lang="ar">العربية</button>
+            <span aria-hidden="true">/</span>
+            <button type="button" data-language-option="en" lang="en">English</button>
+        </div>
+    </header>
+    <main class="auth-main">
+        <section class="auth-card @ViewData["CardClass"]" aria-labelledby="auth-title">
+            <div class="auth-brand">
+                <a href="~/" aria-label="Nafas"><img src="~/homepage/assets/nafas-logo-transparent.png" alt="Nafas"></a>
+            </div>
+            @RenderBody()
+            <footer class="auth-footer"><a href="~/" data-auth-text="home">Return to Homepage</a></footer>
+        </section>
+    </main>
+</div>
+<script src="~/shared/public-ui6.js" asp-append-version="true" defer></script><script src="~/shared/translations.js" asp-append-version="true"></script>
+<script src="~/shared/i18n.js" asp-append-version="true"></script>
+<script src="~/loginpage/auth.js" asp-append-version="true" defer></script>
+<script src="~/loginpage/auth-motion.js" asp-append-version="true" defer></script>
+@await RenderSectionAsync("Scripts", required: false)
+@await Html.PartialAsync("_NafasGuide")
+</body>
+</html>
+

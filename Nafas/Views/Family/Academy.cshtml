@@ -1,0 +1,85 @@
+@using System.Security.Claims
+@{
+  Layout = null;
+  var account = User.FindFirstValue(ClaimTypes.Email)?.Trim().ToLowerInvariant() ?? "";
+}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6fcff">
+  <title>Mental Health Academy | Nafas</title>
+  <link rel="stylesheet" href="/family/family.css">
+  <link rel="stylesheet" href="/family/family-i18n.css">
+  <link rel="stylesheet" href="/family/family-shell.css" asp-append-version="true">
+  <link rel="stylesheet" href="/nafas-guide/guide.css">
+  <link rel="stylesheet" href="/family/academy.css" asp-append-version="true">
+  <link rel="stylesheet" href="/family/family-portal.css" asp-append-version="true">
+<link rel="stylesheet" href="/family/family-ui3.css" asp-append-version="true">
+</head>
+<body class="academy-page">
+<div id="family-persistence-token" hidden>@Html.AntiForgeryToken()</div>
+
+  <div class="family-layout family-shell">
+    @await Html.PartialAsync("_FamilySidebar")
+    <main class="main-content" id="academy-main" data-academy-account="@account">
+      @await Html.PartialAsync("_FamilyHeader")
+      @await Html.PartialAsync("_FamilyLearningNav")
+      <div class="ac-container academy-main">
+        <div id="academy-overview">
+          <section class="ac-hero">
+            <div class="ac-hero-copy">
+              <p class="ac-kicker" data-ac-label="eyebrow">LEARN AT YOUR OWN PACE</p>
+              <h1 data-ac-label="hero">Learn to support with understanding.</h1>
+              <p data-ac-label="description">Educational lessons and learning progress for family supporters.</p>
+              <button type="button" class="ac-primary" id="academy-start" data-ac-label="start">Start Learning</button>
+            </div>
+            <div class="ac-hero-image" aria-hidden="true"></div>
+          </section>
+          <section class="ac-panel ac-journey" aria-labelledby="journey-title">
+            <div class="ac-section-heading"><div><p class="ac-kicker" data-ac-label="progressEyebrow">YOUR LEARNING</p><h2 id="journey-title" data-ac-label="journey">My Learning Journey</h2></div><strong id="progress-count" aria-live="polite"></strong></div>
+            <div class="ac-progress" id="academy-progress" role="progressbar" aria-label="Learning progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-fill"></span></div>
+            <div class="ac-journey-footer"><p id="progress-description"></p><button type="button" class="ac-secondary" id="academy-continue">Continue Learning</button></div>
+            <p class="ac-review" data-ac-label="progressNote">Sample educational content for this demo; qualified mental health review is required before production publication.</p>
+          </section>
+          <section class="ac-section" aria-labelledby="paths-title">
+            <div class="ac-section-heading"><div><p class="ac-kicker" data-ac-label="topicsEyebrow">LEARNING PATHS</p><h2 id="paths-title" data-ac-label="paths">Explore learning paths</h2></div></div>
+            <div id="academy-paths" class="ac-path-grid"></div>
+          </section>
+          <div class="ac-two-col">
+            <section class="ac-panel"><h2 data-ac-label="achievementsTitle">Learning Achievements</h2><div id="academy-achievements"></div></section>
+            <section class="ac-panel"><h2 data-ac-label="saved">Saved lessons</h2><div id="academy-saved"></div></section>
+          </div>
+          <section class="ac-panel ac-published" aria-labelledby="published-content-title">
+            <p class="ac-kicker" data-ac-label="library">NAFAS LIBRARY</p><h2 id="published-content-title" data-ac-label="published">Published family resources</h2>
+            <div id="admin-published-content" aria-live="polite"></div>
+          </section>
+        </div>
+        <section id="academy-reader" hidden aria-labelledby="lesson-title">
+          <button class="ac-back" type="button" id="academy-back" data-ac-label="back">Back to Academy</button>
+          <div class="ac-reader-layout">
+            <aside class="ac-panel ac-reader-nav">
+              <details id="academy-lesson-nav" open><summary data-ac-label="lessonNavigation">Academy lessons</summary><div id="academy-lesson-list"></div></details>
+            </aside>
+            <article class="ac-panel ac-reading" id="academy-article"></article>
+          </div>
+        </section>
+        <p class="ac-review" data-ac-label="disclaimer">Educational demonstration only. These lessons are general information, not diagnosis, therapy, or emergency support.</p>
+      </div>
+    </main>
+  </div>
+  @await Html.PartialAsync("_NafasGuide")
+  <script src="/family/family-persistence.js" asp-append-version="true" defer></script>
+  <script src="/family/family-state.js" defer></script>
+  <script src="/family/family.js" defer></script>
+  <script src="/family/academy-domain.js" defer></script>
+  <script src="/family/academy.js" asp-append-version="true" defer></script>
+  <script src="/family/academy-ui.js" asp-append-version="true" defer></script>
+  <script src="/family/family-i18n.js" asp-append-version="true" defer></script>
+  <script src="/family/family-shell.js" asp-append-version="true" defer></script>
+  <script src="/shared/admin-notices.js" defer></script>
+<script src="/family/family-portal.js" asp-append-version="true" defer></script>
+</body>
+</html>
+

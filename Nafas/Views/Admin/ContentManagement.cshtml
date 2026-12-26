@@ -1,0 +1,34 @@
+@model List<Nafas.Models.ManagedContent>
+@{ Layout = "~/Views/Shared/_AdminLayout.cshtml"; }
+<section class="portal-view">
+<div class="page-heading"><div><p class="eyebrow">Content &amp; AI Management</p><h1>Content Management</h1>
+<p class="page-description">Manage educational content and role-specific Nafas Guide knowledge.</p></div></div>
+<section class="panel"><h2>Content library</h2>
+<form method="get">
+<label>Search <input name="search" placeholder="Search"></label>
+<label>Type <select name="type"><option value="">All</option>@foreach(var s in new[]{"Article","Academy","WellnessTip","ActivityGuide","FamilyGuide","GuidePublic","GuidePersonal","GuideFamily","GuideTherapist","GuideAdmin"}){<option value="@s">@s</option>}</select></label>
+<label>Language <select name="language"><option value="">All languages</option><option value="ar">ar</option><option value="en">en</option></select></label>
+<label>Status <select name="status"><option value="">All statuses</option><option value="Draft">Draft</option><option value="Published">Published</option><option value="Archived">Archived</option></select></label>
+<button type="submit">Filter</button></form>
+</section>
+<section class="panel"><h2>New draft</h2><form action="/Admin/SaveContent" method="post">@Html.AntiForgeryToken()
+<label>Content key <input name="key" required maxlength="80"></label>
+<label>Type <select name="type">@foreach(var s in new[]{"Article","Academy","WellnessTip","ActivityGuide","FamilyGuide","GuidePublic","GuidePersonal","GuideFamily","GuideTherapist","GuideAdmin"}){<option value="@s">@s</option>}</select></label>
+<label>Language <select name="language"><option value="ar">ar</option><option value="en">en</option></select></label>
+<label>Title <input name="title" required maxlength="200"></label>
+<label class="admin-wide">Body <textarea name="body" required maxlength="50000"></textarea></label><button type="submit">Save draft</button></form></section>
+@if(Model.Count==0){<p class="admin-empty">No content found.</p>}
+@foreach(var c in Model){
+<section class="panel"><div class="panel-heading"><h2 data-i18n-ignore>@c.Title</h2><span class="admin-status">@c.Status</span></div>
+<p>@Nafas.Data.GuideContentPolicy.DisplayType(c) · @c.LanguageCode · v@c.Version</p>
+<details><summary>Preview</summary><p data-i18n-ignore style="white-space:pre-wrap">@c.Body</p></details>
+@if(c.Status=="Draft"){
+<form action="/Admin/SaveContent" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@c.ContentId"><input type="hidden" name="key" value="@c.ContentKey"><input type="hidden" name="type" value="@Nafas.Data.GuideContentPolicy.DisplayType(c)"><input type="hidden" name="language" value="@c.LanguageCode">
+<label>Title <input name="title" value="@c.Title" maxlength="200" required></label><label class="admin-wide">Body <textarea name="body" maxlength="50000" required>@c.Body</textarea></label><button type="submit">Save</button></form>}
+@if(c.Status!="Archived"){
+<form action="/Admin/SetContentStatus" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@c.ContentId">
+@if(c.Status=="Draft"){<button name="status" value="Published">Publish</button>}<button name="status" value="Archived">Archive</button></form>}
+</section>}
+<section class="panel"><h2>Administrative history</h2>
+@foreach(var h in (IEnumerable<Nafas.Controllers.ContentHistoryRow>)ViewBag.History){<p>@h.EntityId · @h.ActionCode · @h.OccurredAt</p>}</section>
+</section>

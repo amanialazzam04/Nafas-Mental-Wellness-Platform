@@ -1,0 +1,40 @@
+@model CareRecordsPage
+@if (!string.IsNullOrWhiteSpace(Model.Feedback)) { <p role="status">@Model.Feedback</p> }
+@if (!Model.SessionsOnly) {
+<section class="panel">
+  <h2 data-i18n="Consultation requests">Consultation requests</h2>
+  @if (Model.Requests.Count == 0) { <p data-i18n="No consultation requests available.">No consultation requests available.</p> }
+  @foreach (var request in Model.Requests) {
+    <article class="panel">
+      <p data-i18n-ignore>@request.Requester · @request.Beneficiary · @request.Therapist</p>
+      <p data-i18n-ignore>@request.Topic</p>
+      @if (!string.IsNullOrWhiteSpace(request.Message)) { <p data-i18n-ignore>@request.Message</p> }
+      <p data-i18n="@request.Status">@request.Status</p>
+      @if (request.Status == "Accepted" && User.IsInRole("Therapist")) {
+        <a asp-controller="Appointments" asp-action="Index" asp-route-requestId="@request.Id">Manage appointment</a>
+      }
+      <p>@request.CreatedAt.ToString("u") @if (request.DecisionAt.HasValue) { <span> · @request.DecisionAt.Value.ToString("u")</span> }</p>
+      @if (request.Consent is not null) { <p><span data-i18n="Consent">Consent</span>: <span data-i18n="@request.Consent">@request.Consent</span></p> }
+      @if (request.Preferred.HasValue) { <p><span data-i18n="Preferred time">Preferred time</span>: @Nafas.Data.ConsultationOperations.JordanTime(request.Preferred.Value)</p> }
+      @if (request.Amount.HasValue) { <p>@request.Amount @request.Currency · @request.Duration min</p> }
+      @if (request.CanReview) {
+        <form method="post" action="/Therapist/ReviewConsultation">
+          @Html.AntiForgeryToken()
+          <input type="hidden" name="requestId" value="@request.Id">
+          <button name="decision" value="Accepted" data-i18n="Accept request">Accept request</button>
+          <button name="decision" value="Declined" data-i18n="Decline request">Decline request</button>
+        </form>
+      }
+    </article>
+  }
+</section>
+}
+<section class="panel">
+  <h2 data-i18n="Sessions">Sessions</h2>
+  @if (Model.Sessions.Count == 0) { <p data-i18n="No scheduled sessions available.">No scheduled sessions available.</p> }
+  @foreach (var session in Model.Sessions) {
+    <article class="panel"><p data-i18n-ignore>@session.Beneficiary · @session.Therapist</p><p>@Nafas.Data.ConsultationOperations.JordanTime(session.Start) – @Nafas.Data.ConsultationOperations.JordanTime(session.End)</p><p data-i18n="@session.Status">@session.Status</p> <a asp-controller="Attendance" asp-action="Index" asp-route-sessionId="@session.Id" data-ar="سجل الاتصال" data-en="Connection history">سجل الاتصال</a>
+    @if (User.IsInRole("Therapist")) { <a asp-controller="Appointments" asp-action="Index" asp-route-requestId="@session.RequestId">Manage appointment</a> }</article>
+    @if (session.CanOpenMedia && User.IsInRole("Therapist")) { <a asp-controller="Media" asp-action="Waiting" asp-route-sessionId="@session.Id">Waiting room / غرفة الانتظار</a> }
+  }
+</section>

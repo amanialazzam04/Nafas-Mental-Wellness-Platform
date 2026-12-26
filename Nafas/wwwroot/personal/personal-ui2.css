@@ -1,0 +1,465 @@
+/* Personal care surfaces. Scoped to the Personal portal. */
+body.personal-ui2 {
+  --care-ink: #153d4a;
+  --care-text: #355462;
+  --care-muted: #526c76;
+  --care-teal: #126b70;
+  --care-teal-dark: #0e5057;
+  --care-line: #c8dfe0;
+  --care-paper: #fffefa;
+  --care-mist: #e8f3f0;
+  --care-blue: #e6f2f7;
+  --care-sand: #f6eee1;
+  --care-shadow: 0 5px 18px rgba(24, 75, 80, .055);
+  color: var(--care-text);
+  background: #f0f6f3;
+  font-family: "Manrope", "DM Sans", "Segoe UI", Tahoma, sans-serif;
+  line-height: 1.55;
+}
+html[lang^="ar"] body.personal-ui2 {
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  line-height: 1.7;
+}
+.personal-ui2 .main-content {
+  min-width: 0;
+  background: radial-gradient(ellipse at 95% 0%, #e3f1ef 0, transparent 34%),
+              linear-gradient(155deg, #f4f8f5 0%, #eef5f5 70%, #f5f6ef 100%);
+}
+.personal-ui2 :is(h1,h2,h3,h4) { color: var(--care-ink); }
+.personal-ui2 :is(h1,h2,h3,h4) { font-weight: 700; }
+.personal-ui2 h1 { letter-spacing: -.035em; }
+.personal-ui2 h2 { letter-spacing: -.022em; }
+html[lang^="ar"] .personal-ui2 :is(h1,h2,h3,h4) { letter-spacing: normal; }
+.personal-ui2 :is(.section-kicker,.ai-eyebrow,.journal-kicker,.well-kicker,.sessions-kicker,.pf-kicker) {
+  color: var(--care-teal);
+  font-weight: 700;
+}
+.personal-ui2 :is(a,button,input,textarea,select,summary):focus-visible {
+  outline: 3px solid #16818a;
+  outline-offset: 3px;
+}
+.personal-ui2 :is(input,textarea,select) { color: var(--care-ink); }
+.personal-ui2 :is(input,textarea,select):not([type="checkbox"]):not([type="radio"]):focus {
+  border-color: var(--care-teal);
+  box-shadow: 0 0 0 3px rgba(18,107,112,.12);
+}
+.personal-ui2 .personal-sidebar {
+  background: linear-gradient(175deg, #f5faf5, #e3f0ec);
+  border-inline-end: 1px solid var(--care-line);
+}
+.personal-ui2 .topbar, .personal-ui2 .pf-topbar {
+  background: transparent;
+  border-color: var(--care-line);
+}
+.personal-ui2 :is(.personal-nav-icon,.personal-context-link,.personal-logout) { color: var(--care-teal-dark); }
+.personal-ui2 :is(.personal-support-note,.personal-context-link) { border-color: var(--care-line); }
+.personal-ui2 :is(.primary-button,.ai-submit,.journal-primary,.well-primary,.sessions-action,.pf-primary) {
+  background-color: var(--care-teal);
+  color: #fff;
+  border-color: var(--care-teal);
+  border-radius: 12px;
+  font-weight: 700;
+}
+.personal-ui2 :is(.primary-button,.ai-submit,.journal-primary,.well-primary,.sessions-action,.pf-primary):hover:not(:disabled) {
+  background-color: var(--care-teal-dark);
+}
+.personal-ui2 :is(.secondary-button,.journal-secondary,.well-secondary,.sessions-secondary) {
+  border-color: var(--care-line);
+  color: var(--care-teal-dark);
+  background-color: var(--care-paper);
+}
+.personal-ui2 :is(.dashboard-container,.ai-support-container,.journal-container,.wellness-container,.sessions-container,.pf-container) {
+  min-width: 0;
+}
+
+/* Dashboard */
+.personal-ui2 .dashboard-container { max-width: 1480px; }
+.personal-ui2 .welcome-section {
+  background: linear-gradient(110deg, #d8ece5, #e9f3e8 58%, #d8eaf0);
+  border: 1px solid #bfdcd4;
+  border-radius: 26px;
+  min-height: clamp(195px, 19vw, 265px);
+  box-shadow: var(--care-shadow);
+}
+.personal-ui2 .welcome-copy { padding: clamp(22px, 3vw, 44px); }
+.personal-ui2 .welcome-copy h1 { color: var(--care-ink); font-size: clamp(30px, 3.2vw, 48px); line-height: 1.18; }
+.personal-ui2 .welcome-copy p:not(.section-kicker) { color: var(--care-text); max-width: 55ch; }
+.personal-ui2 .welcome-photo::after {
+  background: linear-gradient(to right, #e5f1e8 0%, transparent 38%);
+}
+html[dir="rtl"] .personal-ui2 .welcome-photo::after {
+  background: linear-gradient(to left, #e5f1e8 0%, transparent 38%);
+}
+.personal-ui2 .dashboard-main-grid { gap: clamp(14px, 1.6vw, 24px); }
+.personal-ui2 .dashboard-overview-grid { gap: 14px; }
+.personal-ui2 :is(.checkin-card,.glance-card,.overview-card,.quick-card,.notification-panel,.support-message-card,.subscription-card,.premium-preview-card,.encouragement-card) {
+  border: 1px solid var(--care-line);
+  background-color: var(--care-paper);
+  border-radius: 19px;
+  box-shadow: var(--care-shadow);
+}
+.personal-ui2 .checkin-card { background: linear-gradient(145deg, #fffefa, #edf6ef); }
+.personal-ui2 .glance-card { background: linear-gradient(145deg, #fffefa, #e8f2f5); }
+.personal-ui2 .dashboard-card-icon, .personal-ui2 .quick-icon {
+  color: var(--care-teal-dark);
+  background: var(--care-mist);
+  border: 1px solid #c7e1d9;
+  border-radius: 12px;
+}
+.personal-ui2 .quick-card:hover { border-color: #78aaa5; background-color: #f5faf5; }
+.personal-ui2 .mood-option { border-color: var(--care-line); background: #f6faf5; }
+.personal-ui2 .mood-option:is(.selected,.active,[aria-pressed="true"],:checked) {
+  border-color: var(--care-teal);
+  background: var(--care-mist);
+}
+.personal-ui2 .encouragement-card { background: linear-gradient(135deg, #e3f1e9, #f5efdf); }
+
+/* AI support */
+.personal-ui2 .ai-page-intro {
+  padding: clamp(20px, 2.6vw, 36px);
+  border: 1px solid var(--care-line);
+  border-radius: 23px;
+  background: linear-gradient(125deg, #dcefe7, #e7f2f6 85%);
+}
+.personal-ui2 .ai-page-intro h1 { font-size: clamp(28px, 2.8vw, 42px); color: var(--care-ink); }
+.personal-ui2 .ai-safety-strip, .personal-ui2 .ai-safety-details {
+  border-color: #bedbd5;
+  background: #e7f3ed;
+  color: var(--care-teal-dark);
+}
+.personal-ui2 :is(.ai-conversations,.ai-conversation,.ai-consent,.ai-composer) {
+  border-color: var(--care-line);
+  background-color: var(--care-paper);
+  border-radius: 19px;
+  box-shadow: var(--care-shadow);
+}
+.personal-ui2 .ai-conversation-header { background: #e8f3ef; border-color: var(--care-line); }
+.personal-ui2 :is(.ai-identity-icon,.ai-welcome-icon,.ai-icon) {
+  color: var(--care-teal-dark);
+  background: #dcefe6;
+}
+.personal-ui2 .ai-mode { border-color: var(--care-line); border-radius: 13px; }
+.personal-ui2 .ai-mode:is(.active,[aria-pressed="true"]) {
+  background: #deeee6;
+  color: var(--care-teal-dark);
+  border-color: #83b3a8;
+}
+.personal-ui2 .ai-starters :is(button,a) { background: #f1f7f1; border-color: var(--care-line); }
+
+/* Journal */
+.personal-ui2 .journal-welcome {
+  background-color: #f3eddf;
+  border-color: #e1d7bf;
+  border-radius: 25px;
+}
+.personal-ui2 .journal-welcome-copy { color: var(--care-text); }
+.personal-ui2 .journal-welcome h1 { color: var(--care-ink); }
+.personal-ui2 .journal-workspace { gap: clamp(15px, 1.8vw, 26px); }
+.personal-ui2 .journal-panel, .personal-ui2 .journal-dialog-inner {
+  background: var(--care-paper);
+  border-color: var(--care-line);
+  border-radius: 19px;
+  box-shadow: var(--care-shadow);
+}
+.personal-ui2 .journal-writing { border-color: #d9d4c2; background: #fffdf6; }
+.personal-ui2 .journal-writing textarea {
+  background: #fffefa;
+  color: var(--care-ink);
+  line-height: 1.8;
+  border-color: #d8d9c9;
+}
+.personal-ui2 .journal-privacy { background: #e6f1ea; border-color: #c3dacd; }
+.personal-ui2 .journal-icon { color: var(--care-teal-dark); background: var(--care-mist); }
+.personal-ui2 .journal-prompt { background: #f5efe1; border-color: #e4d8bd; color: var(--care-ink); }
+
+/* Wellness and activities */
+.personal-ui2 .wellness-welcome { background-color: #dcece1; border-color: #bbd9c8; border-radius: 25px; }
+.personal-ui2 .well-grid { gap: clamp(15px, 1.8vw, 26px); }
+.personal-ui2 .well-card {
+  background: var(--care-paper);
+  border-color: var(--care-line);
+  border-radius: 19px;
+  box-shadow: var(--care-shadow);
+}
+.personal-ui2 .well-mood { background: linear-gradient(145deg, #fffefa, #e8f4eb); }
+.personal-ui2 .well-breath { background: linear-gradient(145deg, #fffefa, #e4f1f3); }
+.personal-ui2 .well-tip { background: #f4eddd; border-color: #e0d3b7; }
+.personal-ui2 .well-icon { color: var(--care-teal-dark); background: var(--care-mist); }
+.personal-ui2 :is(.mood-option,.daily-task) { border-color: var(--care-line); }
+.personal-ui2 .mood-option:is(.active,.selected,[aria-pressed="true"]) {
+  background: var(--care-mist);
+  border-color: var(--care-teal);
+}
+.personal-ui2 .well-progress { accent-color: var(--care-teal); }
+
+/* Care directory, bookings and group support */
+.personal-ui2 .sessions-hero { background-color: #dceee8; border-color: #bdd9d1; border-radius: 25px; }
+.personal-ui2 .sessions-hero h1 { color: var(--care-ink); font-size: clamp(30px, 3.2vw, 47px); }
+.personal-ui2 .sessions-tabs { border-color: var(--care-line); }
+.personal-ui2 .sessions-tabs a { color: var(--care-muted); }
+.personal-ui2 .sessions-tabs a:is(.active,[aria-current="page"]) {
+  color: var(--care-teal-dark);
+  border-color: var(--care-teal);
+  background: #e2f0e9;
+  border-radius: 10px 10px 0 0;
+}
+.personal-ui2 :is(.sessions-surface,.sessions-service-card,.sessions-dialog,.sessions-therapist,.sessions-booking-card,.sessions-empty) {
+  background-color: var(--care-paper);
+  border-color: var(--care-line);
+  border-radius: 19px;
+  box-shadow: var(--care-shadow);
+}
+.personal-ui2 .sessions-service-card { padding: clamp(16px, 1.6vw, 24px); }
+.personal-ui2 .sessions-service-art { background-color: var(--care-mist); border-radius: 15px; }
+.personal-ui2 .sessions-filters { background: #e9f3ee; border-color: var(--care-line); border-radius: 15px; }
+.personal-ui2 .sessions-person-heading { color: var(--care-ink); }
+.personal-ui2 .ui-badge { border-radius: 999px; }
+.personal-ui2 .sessions-therapist {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: clamp(18px, 2vw, 28px);
+  overflow-wrap: anywhere;
+}
+.personal-ui2 .sessions-therapist .sessions-person-heading { margin-bottom: 2px; }
+.personal-ui2 .sessions-therapist .ui-badge { align-self: flex-start; }
+.personal-ui2 .sessions-therapist .sessions-price {
+  color: var(--care-teal-dark);
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+.personal-ui2 .sessions-therapist .sessions-actions {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--care-line);
+}
+.personal-ui2 :is(.sessions-primary,.sessions-action) {
+  background: var(--care-teal);
+  border-color: var(--care-teal);
+  color: white;
+  border-radius: 12px;
+}
+.personal-ui2 .sessions-primary:hover { background: var(--care-teal-dark); }
+.personal-ui2 .sessions-dialog {
+  width: min(650px, calc(100vw - 28px));
+  padding: clamp(20px, 3vw, 34px);
+  color: var(--care-text);
+  border: 1px solid var(--care-line);
+  background: var(--care-paper);
+  overflow-wrap: anywhere;
+}
+.personal-ui2 .sessions-dialog :is(h2,h3) { color: var(--care-ink); }
+.personal-ui2 .sessions-dialog .sessions-facts > div {
+  background: #edf5f0;
+  border: 1px solid var(--care-line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.personal-ui2 :is(.sessions-booking-grid,.sessions-directory) { align-items: stretch; }
+.personal-ui2 :is(.sessions-booking-section,.sessions-upcoming) { margin-block-start: 18px; }
+.personal-ui2 .sessions-details { border-color: var(--care-line); }
+.personal-ui2 .sessions-bio-more summary { color: var(--care-teal-dark); font-weight: 700; }
+.personal-ui2 :is(.sessions-directory,.sessions-booking-grid) > .sessions-surface:not(.sessions-therapist) {
+  padding: clamp(18px, 2vw, 26px);
+  overflow-wrap: anywhere;
+}
+.personal-ui2 :is(.sessions-directory,.sessions-booking-grid) > .sessions-surface > p {
+  margin-block: 7px;
+}
+.personal-ui2 .sessions-tag { color: var(--care-teal-dark); background: var(--care-mist); }
+.personal-ui2 .ui-state-pair {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #edf5f0;
+}
+.personal-ui2 .sessions-appointment-card { padding: clamp(20px, 3vw, 34px); }
+.personal-ui2 .sessions-appointment-card form { border-color: var(--care-line); }
+
+/* Personal payment details retain the existing demo and eligibility actions. */
+body.personal-ui2.personal-payment-surface { min-height: 100vh; }
+.personal-ui2.personal-payment-surface .portal-container { max-width: 800px; padding: 20px; }
+.personal-ui2.personal-payment-surface .panel {
+  padding: clamp(22px, 4vw, 40px);
+  background: var(--care-paper);
+  border: 1px solid var(--care-line);
+  border-radius: 24px;
+  box-shadow: var(--care-shadow);
+}
+.personal-ui2.personal-payment-surface .panel h1 {
+  color: var(--care-ink);
+  font-size: clamp(27px, 3vw, 40px);
+  line-height: 1.25;
+  margin-block-end: 14px;
+}
+.personal-ui2.personal-payment-surface .panel [role="status"] {
+  padding: 12px 16px;
+  background: var(--care-mist);
+  border-radius: 12px;
+  color: var(--care-teal-dark);
+}
+.personal-ui2.personal-payment-surface .panel button {
+  color: var(--care-teal-dark);
+  background: var(--care-mist);
+  border: 1px solid var(--care-line);
+  border-radius: 12px;
+  padding: 10px 16px;
+}
+.personal-ui2.personal-payment-surface .panel button[value="Successful"] {
+  color: white;
+  background: var(--care-teal);
+  border-color: var(--care-teal);
+}
+
+/* Profile, settings and subscription information */
+.personal-ui2 .pf-hero { background: linear-gradient(120deg, #daeee3, #e3f0f3); border-color: var(--care-line); border-radius: 24px; }
+.personal-ui2 :is(.pf-card,.pf-topic,.pf-plan-card) {
+  background-color: var(--care-paper);
+  border-color: var(--care-line);
+  border-radius: 18px;
+  box-shadow: var(--care-shadow);
+}
+.personal-ui2 .pf-icon, .personal-ui2 .pf-hero-icon { color: var(--care-teal-dark); background: var(--care-mist); }
+.personal-ui2 .pf-tabs { border-color: var(--care-line); }
+.personal-ui2 .pf-details { overflow-wrap: anywhere; }
+
+/* Reflow content without clipping controls or data. */
+.personal-ui2 :is(.dashboard-main-grid,.dashboard-overview-grid,.ai-workspace,.journal-workspace,.well-grid,.sessions-service-grid,.sessions-booking-grid,.pf-settings-grid,.pf-topic-grid) > * {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .personal-ui2 .welcome-copy { padding: 22px; }
+  .personal-ui2 .ai-page-intro { padding: 20px; }
+}
+@media (max-width: 600px) {
+  .personal-ui2 :is(.welcome-section,.journal-welcome,.wellness-welcome,.sessions-hero,.pf-hero,.ai-page-intro) {
+    border-radius: 18px;
+  }
+  .personal-ui2 :is(.welcome-copy h1,.sessions-hero h1,.ai-page-intro h1) { font-size: 28px; }
+  .personal-ui2 :is(.dashboard-card-icon,.quick-icon,.well-icon,.journal-icon) { flex-shrink: 0; }
+  .personal-ui2 .ai-page-intro { align-items: flex-start; }
+  /* Keep text on a solid surface and give the existing photography its own row. */
+  .personal-ui2 :is(.welcome-section,.journal-welcome,.wellness-welcome) {
+    display: block;
+    min-height: 0;
+    padding-block-end: 100px;
+  }
+  .personal-ui2 :is(.welcome-copy,.journal-welcome-copy,.wellness-welcome-copy) {
+    max-width: 100%;
+    padding: 20px;
+  }
+  .personal-ui2 .welcome-photo {
+    inset-block: auto 0;
+    inset-inline: 0;
+    width: 100%;
+    height: 100px;
+  }
+  .personal-ui2 .welcome-photo img { object-position: center 38%; }
+  .personal-ui2 .welcome-photo::after { background: none; }
+  .personal-ui2 .wellness-welcome { background: #dcece1; }
+  .personal-ui2 .journal-welcome::after,
+  .personal-ui2 .wellness-welcome::after {
+    inset-block: auto 0;
+    inset-inline: 0;
+    width: 100%;
+    height: 100px;
+    opacity: 1;
+    mask-image: none;
+  }
+  .personal-ui2 .journal-welcome::after { background-position: center 55%; }
+  .personal-ui2 .wellness-welcome::after { background-position: center 55%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .personal-ui2 :is(.quick-card,.mood-option,.ai-mode,.sessions-service-card) { transition: none; }
+}
+
+/* Personal reading and action hierarchy */
+body.personal-ui2 {
+  --personal-guide-rail: 78px;
+  --personal-body-font: "Inter", "Segoe UI", Arial, sans-serif;
+  font-family: var(--personal-body-font);
+  line-height: 1.6;
+}
+html[lang^="ar"] body.personal-ui2 {
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  line-height: 1.75;
+}
+.personal-ui2 :is(h1,h2,h3,h4) { letter-spacing:normal; line-height:1.3; }
+.personal-ui2 h1 { font-weight:700; }
+.personal-ui2 :is(h2,h3,h4) { font-weight:650; }
+.personal-ui2 :is(label,button,input,textarea,select) { font-family:inherit; }
+.personal-ui2 :is(time,.status-badge,.sessions-status,.pf-badge) {
+  font-variant-numeric:tabular-nums;
+}
+.personal-ui2 :is(.sessions-action,.sessions-primary,.sessions-secondary,.pf-button,.pf-secondary,.well-primary,.well-secondary,.journal-primary,.journal-secondary,.ai-submit) {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-height:44px;
+  max-width:100%;
+  padding:10px 18px;
+  border:1px solid var(--care-teal);
+  border-radius:12px;
+  font-size:15px;
+  font-weight:600;
+  line-height:1.45;
+  text-decoration:none;
+  text-align:center;
+  white-space:normal;
+  cursor:pointer;
+  transition:background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.personal-ui2 .sessions-service-copy .sessions-action {
+  margin-top:auto;
+  background:var(--care-teal);
+  color:white;
+}
+.personal-ui2 :is(.sessions-secondary,.pf-secondary,.well-secondary,.journal-secondary) {
+  background:var(--care-paper);
+  color:var(--care-teal-dark);
+  border-color:var(--care-line);
+}
+.personal-ui2 :is(.sessions-action,.sessions-primary,.pf-button,.well-primary,.journal-primary,.ai-submit):not(:disabled):hover {
+  background:var(--care-teal-dark);
+  border-color:var(--care-teal-dark);
+  color:white;
+}
+.personal-ui2 :is(.sessions-secondary,.pf-secondary,.well-secondary,.journal-secondary):not(:disabled):hover {
+  background:var(--care-mist);
+}
+.personal-ui2 :is(.sessions-action,.sessions-primary,.sessions-secondary,.pf-button,.pf-secondary,.well-primary,.well-secondary,.journal-primary,.journal-secondary,.ai-submit) :is(svg,span) {
+  flex-shrink:0;
+}
+.personal-ui2 :is(button,input,textarea,select,a):focus-visible {
+  outline:3px solid #16818a;
+  outline-offset:3px;
+}
+.personal-ui2 button:disabled { cursor:not-allowed; opacity:.65; }
+
+/* A dedicated viewport rail keeps the launcher clear of scrolling content. */
+body.personal-ui2 .app-layout { margin-inline-end:var(--personal-guide-rail); }
+.personal-ui2 .ng-guide > .ng-launcher {
+  position:fixed;
+  inset:auto;
+  inset-inline-end:10px;
+  inset-block-end:max(12px,env(safe-area-inset-bottom));
+  width:56px;
+  height:56px;
+}
+.personal-ui2:has(dialog[open]) .ng-launcher,
+.personal-ui2:has(dialog[open]) .ng-tooltip { visibility:hidden; }
+@media(max-width:600px) {
+  body.personal-ui2 { --personal-guide-rail:52px; }
+  .personal-ui2 .ng-guide > .ng-launcher {
+    width:42px;
+    height:42px;
+    inset-inline-end:5px;
+    inset-block-end:max(10px,env(safe-area-inset-bottom));
+  }
+  .personal-ui2 .ng-launcher svg { width:24px; height:24px; }
+  .personal-ui2 .sessions-service-copy .sessions-action { padding-inline:12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .personal-ui2 :is(.sessions-action,.sessions-primary,.sessions-secondary,.pf-button,.pf-secondary,.well-primary,.well-secondary,.journal-primary,.journal-secondary,.ai-submit) { transition:none; }
+}

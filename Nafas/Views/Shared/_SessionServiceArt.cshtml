@@ -1,0 +1,14 @@
+@model string
+<svg class="sessions-art-illustration" viewBox="0 0 170 84" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  @if (Model == "therapists") {
+    <path d="M10 69h150M22 67V45c0-5 3-8 8-8h18c5 0 8 3 8 8v11m-38 0h43v10H18zm8 10-3 3m30-3 3 3M148 67V45c0-5-3-8-8-8h-18c-5 0-8 3-8 8v11m38 0h-43v10h43zm-8 10 3 3m-30-3-3 3"/>
+    <path d="M66 16h35a7 7 0 0 1 7 7v7a7 7 0 0 1-7 7H83l-9 6v-6h-8a7 7 0 0 1-7-7v-7a7 7 0 0 1 7-7Zm7 11h22"/>
+  } else if (Model == "groups") {
+    <circle cx="43" cy="30" r="9"/><circle cx="85" cy="23" r="10"/><circle cx="128" cy="30" r="9"/>
+    <path d="M25 58c2-10 8-15 18-15 6 0 11 2 14 6m-3 12c2-13 13-20 31-20s29 7 31 20m-3-12c4-4 9-6 15-6 10 0 16 5 18 15M30 69h110m-87 6h65"/>
+    <path d="M67 53v7m9-11v15m9-18v21m9-17v13m9-9v6"/>
+  } else {
+    <rect x="30" y="15" width="91" height="57" rx="8"/><path d="M30 31h91M49 10v12m53-12v12M45 42h13m9 0h13m-35 12h13m9 0h13"/>
+    <circle cx="123" cy="56" r="18"/><path d="M123 45v12l8 5M20 76h132"/>
+  }
+</svg>

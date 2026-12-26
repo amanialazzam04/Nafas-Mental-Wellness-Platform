@@ -1,0 +1,50 @@
+@{
+    var current = Context.Request.Path.Value ?? "";
+    var links = new (string Url, string Label, string Icon)[] {
+        ("/Personal/Dashboard", "Dashboard", "dashboard"),
+        ("/Personal/AISupport", "AI Support", "ai"),
+        ("/Personal/Wellness", "Daily Wellness", "wellness"),
+        ("/Personal/Journal", "Daily Journal", "journal"),
+        ("/Personal/Session", "Sessions & Support", "session"),
+        ("/Personal/Profile", "My Profile", "profile"),
+        ("/Shared/HelpSupport", "Help & Support", "help")
+    };
+}
+<button class="personal-nav-backdrop" type="button" aria-label="Close navigation" hidden></button>
+<aside id="personal-sidebar" class="sidebar personal-sidebar" aria-label="Personal navigation">
+    <button class="personal-nav-close" type="button" data-personal-nav-close aria-label="Close navigation">×</button>
+    <a href="/Personal/Dashboard" class="personal-brand" aria-label="Nafas">
+        <img src="/homepage/assets/nafas-logo-transparent.png" alt="Nafas" width="106" height="55">
+    </a>
+    <p class="personal-nav-caption">Personal Space</p>
+    <nav class="sidebar-nav personal-nav" aria-label="Main navigation">
+    @foreach (var link in links)
+    {
+        var settingsPage = string.Equals(current, "/Personal/Profile", StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(Context.Request.Query["section"].ToString(), "settings", StringComparison.OrdinalIgnoreCase);
+        var active = string.Equals(current, link.Url, StringComparison.OrdinalIgnoreCase) &&
+            !(settingsPage && link.Url == "/Personal/Profile");
+        <a href="@link.Url" class="nav-link @(active ? "active" : "")" aria-current="@(active ? "page" : null)" title="@link.Label">
+            <span class="personal-nav-icon">@await Html.PartialAsync("_PersonalIcon", link.Icon)</span>
+            <span class="personal-nav-label">@link.Label</span>
+        </a>
+    }
+    </nav>
+    @if (string.Equals(current, "/Personal/Profile", StringComparison.OrdinalIgnoreCase))
+    {
+        var settingsActive = string.Equals(Context.Request.Query["section"].ToString(), "settings", StringComparison.OrdinalIgnoreCase);
+        <a class="personal-context-link @(settingsActive ? "active" : "")" aria-current="@(settingsActive ? "page" : null)" href="/Personal/Profile?section=settings" title="Settings"><span class="personal-nav-icon">@await Html.PartialAsync("_PersonalIcon", "settings")</span><span class="personal-nav-label">Settings</span></a>
+    }
+    @if (string.Equals(current, "/Personal/Session", StringComparison.OrdinalIgnoreCase))
+    {
+        <a class="personal-context-link" href="#safety-support" title="Need urgent support?"><span class="personal-nav-icon">@await Html.PartialAsync("_PersonalIcon", "help")</span><span class="personal-nav-label">Need urgent support?</span></a>
+    }
+    <div class="personal-sidebar-bottom">
+        <div class="personal-support-note">
+            <span class="personal-nav-icon">@await Html.PartialAsync("_PersonalIcon", "heart")</span>
+            <div class="personal-note-copy"><strong>You're not alone</strong><a href="/Personal/Session">Explore support</a></div>
+        </div>
+        <a href="/Account/Logout" class="personal-logout" title="Sign out"><span class="personal-nav-icon">@await Html.PartialAsync("_PersonalIcon", "logout")</span><span class="personal-nav-label">Sign out</span></a>
+    </div>
+</aside>
+<script src="/personal/personal-shell.js" defer></script>

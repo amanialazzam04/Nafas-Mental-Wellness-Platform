@@ -1,0 +1,154 @@
+@model Nafas.Models.FamilyConnectionManagementViewModel
+@removeTagHelper Microsoft.AspNetCore.Mvc.TagHelpers.FormTagHelper, Microsoft.AspNetCore.Mvc.TagHelpers
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6fcff">
+  <title>My Loved Ones | Nafas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@@400;500;600;700&family=Manrope:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/family/my-loved-ones.css">
+  <link rel="stylesheet" href="/family/family-i18n.css">
+  <link rel="stylesheet" href="/family/family-shell.css" asp-append-version="true">
+  <link rel="stylesheet" href="/family/family-portal.css" asp-append-version="true">
+  <link rel="stylesheet" href="/nafas-guide/guide.css" asp-append-version="true">
+<link rel="stylesheet" href="/family/family-ui3.css" asp-append-version="true">
+</head>
+<body>
+  <div class="family-layout family-shell">
+    @await Html.PartialAsync("_FamilySidebar")
+
+    <main class="main-content">
+      @await Html.PartialAsync("_FamilyHeader")
+
+      <div class="portal-container"><section class="portal-view fp-network" id="loved-ones" data-title="My Loved Ones" aria-labelledby="loved-ones-title">
+          <section class="fp-hero" data-i18n-ignore>
+            <div class="fp-hero-copy"><p class="fp-kicker" data-fp-ar="شبكة الدعم">YOUR SUPPORT NETWORK</p><h1 data-fp-ar="التواصل باحترام">Connection with respect.</h1><p data-fp-ar="أدر الدعوات وأذونات المشاركة مع من تحب، وفق اختياراتهم.">Manage invitations and sharing permissions with the people you care about, on their terms.</p>
+              <nav class="fp-actions" aria-label="Connection sections">
+                <a class="fp-link" href="#my-connections" data-fp-ar="روابطي">My connections</a>
+                <a class="fp-link" href="#add-loved-one" data-fp-ar="إضافة شخص">Add a loved one</a>
+                <a class="fp-link" href="#sharing-permissions" data-fp-ar="أذونات المشاركة">Sharing permissions</a>
+              </nav>
+            </div>
+            <div class="fp-hero-image" style="--fp-image:url('/family/assets/family-support-hero.png')" role="img" aria-label="Family support"></div>
+          </section>
+          <div class="page-heading"><div><p class="eyebrow">CONNECTIONS &amp; PERMISSIONS</p><h1 id="loved-ones-title">My Loved Ones</h1><p class="page-description">Connections and sharing are controlled by each person from their own Personal User account.</p></div></div>
+          <section class="panel connection-panel fp-section" id="my-connections"><div class="panel-heading"><div><p class="eyebrow">CONNECTED PEOPLE</p><h2>My Connections</h2></div><span class="panel-icon" aria-hidden="true">♡</span></div>
+            <div id="family-connected-list">
+              @if (Model.Accepted.Count == 0)
+              {
+                <div class="empty-state"><h3>No loved ones connected yet</h3><p>You can use guidance, resources, and consultation information without a connection. Connections are optional and do not enable data sharing.</p></div>
+              }
+              @foreach (var connection in Model.Accepted)
+              {
+                <article class="permission-row family-share-card">
+                  <div class="fp-person" data-i18n-ignore><span class="fp-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(connection.OtherUserName) ? "N" : connection.OtherUserName.Trim()[0].ToString().ToUpperInvariant())</span><strong>@connection.OtherUserName</strong><span class="status-pill" data-fp-ar="مقبولة">Accepted</span></div>
+                  <a class="secondary-button" href="#connection-details-@connection.ConnectionId" data-i18n="View details">View details</a>
+                  <form method="post" action="/Family/UpdateConnection">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="ConnectionId" value="@connection.ConnectionId">
+                    <input type="hidden" name="Action" value="revoke">
+                    <button class="secondary-button" type="submit">Revoke connection</button>
+                  </form>
+                </article>
+              }
+            </div>
+          </section>
+          <section class="panel request-connection-panel fp-section" id="add-loved-one"><div class="panel-heading"><div><p class="eyebrow">CONNECTION REQUEST</p><h2>Connect with a loved one</h2></div></div>
+            <p class="section-description">Enter the Personal User's email address. The other person must accept the request. Connecting never enables data sharing.</p>
+            <form id="connection-form" class="form-grid" method="post" action="/Family/RequestConnection">
+              @Html.AntiForgeryToken()
+              <div class="form-field"><label for="connection-email">Personal User email address</label><input id="connection-email" name="Email" type="email" autocomplete="email" maxlength="254" required></div>
+              <div class="form-actions"><button class="primary-button" type="submit">Send connection request <span>→</span></button><button class="secondary-button" type="reset">Clear form</button></div>
+            </form>
+            @if (!string.IsNullOrWhiteSpace(Model.Feedback)) { <p class="form-feedback" role="status" aria-live="polite">@Model.Feedback</p> }
+          </section>
+          <section class="panel request-status-panel fp-section" id="invitations"><div class="panel-heading"><div><p class="eyebrow">REQUEST STATUS</p><h2>Incoming and outgoing requests</h2></div></div>
+            <div id="family-request-list">
+              @if (Model.Incoming.Count == 0 && Model.Outgoing.Count == 0 && Model.History.Count == 0)
+              { <div class="empty-state compact-empty"><h3>No requests available</h3><p>Connection requests you send or receive will appear here.</p></div> }
+              @foreach (var connection in Model.Incoming)
+              {
+                <article class="permission-row family-share-card"><div><strong>@connection.OtherUserName</strong><p>@connection.OtherUserEmail</p><span class="status-pill">Pending</span></div>
+                  <div class="form-actions">
+                    <form method="post" action="/Family/UpdateConnection">@Html.AntiForgeryToken()<input type="hidden" name="ConnectionId" value="@connection.ConnectionId"><input type="hidden" name="Action" value="accept"><button class="primary-button" type="submit">Accept connection</button></form>
+                    <form method="post" action="/Family/UpdateConnection">@Html.AntiForgeryToken()<input type="hidden" name="ConnectionId" value="@connection.ConnectionId"><input type="hidden" name="Action" value="reject"><button class="secondary-button" type="submit">Reject</button></form>
+                  </div>
+                </article>
+              }
+              @foreach (var connection in Model.Outgoing)
+              {
+                <article class="permission-row family-share-card"><div><strong>@connection.OtherUserName</strong><p>@connection.OtherUserEmail</p><span class="status-pill">Pending</span></div>
+                  <form method="post" action="/Family/UpdateConnection">@Html.AntiForgeryToken()<input type="hidden" name="ConnectionId" value="@connection.ConnectionId"><input type="hidden" name="Action" value="cancel"><button class="secondary-button" type="submit">Cancel request</button></form>
+                </article>
+              }
+              @foreach (var connection in Model.History)
+              { <article class="permission-row family-share-card"><div><strong>@connection.OtherUserName</strong><p>@connection.OtherUserEmail</p><span class="status-pill">@connection.Status</span></div></article> }
+            </div>
+          </section>
+          <section class="panel permissions-panel fp-section" id="sharing-permissions"><div class="panel-heading"><div><p class="eyebrow">SHARING STATUS</p><h2>Consent and sharing settings</h2></div></div>
+            @if (!string.IsNullOrWhiteSpace(ViewBag.SupportFeedback as string)) { <p class="form-feedback" role="status" aria-live="polite">@ViewBag.SupportFeedback</p> }
+            @if (Model.PermissionConnections.Count == 0)
+            { <div class="empty-state compact-empty"><p>No active connection permissions are available.</p></div> }
+            @foreach (var connection in Model.PermissionConnections)
+            {
+              <article class="family-share-card">
+                <h3 data-i18n-ignore>@connection.OtherUserName</h3>
+                <p data-i18n-ignore>@connection.OtherUserEmail</p>
+                <details class="fp-details" id="connection-details-@connection.ConnectionId"><summary>View details</summary>
+                @foreach (var permission in connection.Permissions)
+                {
+                  <div class="permission-row" data-family-permission="@permission.Code">
+                    <span class="permission-symbol">@(permission.IsEnabled ? "✓" : "○")</span>
+                    <div><strong>@permission.Name</strong><p>@permission.Description</p></div>
+                    <span class="status-pill">@permission.PermissionStatus</span>
+                  </div>
+                  @if (!string.IsNullOrWhiteSpace(permission.FeatureStatus))
+                  { <p class="field-hint">@permission.FeatureStatus</p> }
+                  @if (permission.CanOpenSharedWellness)
+                  { <a class="secondary-button" href="/Family/SharedWellness?connectionId=@connection.ConnectionId">View summary</a> }
+                }
+                @if (connection.Permissions.Any(permission => permission.Code == "SupportMessages" && permission.IsEnabled))
+                {
+                  <div class="support-message-compose" aria-label="Send a supportive message">
+                    <h4>Send a Little Support</h4>
+                    @if (connection.CanSendSupportMessage)
+                    {
+                      <p class="field-hint">@connection.SupportMessagesRemainingToday of 3 support messages remaining today (UTC).</p>
+                      <form method="post" action="/Family/SendSupportMessage">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="ConnectionId" value="@connection.ConnectionId">
+                        <label for="support-message-@connection.ConnectionId">Choose an approved message</label>
+                        <select id="support-message-@connection.ConnectionId" name="MessageCode" required>
+                          <option value="">Choose a message</option>
+                          @foreach (var preset in connection.SupportMessagePresets)
+                          { <option value="@preset.Code">@preset.EnglishText</option> }
+                        </select>
+                        <button class="primary-button" type="submit">Send support</button>
+                      </form>
+                    }
+                    else
+                    { <p class="field-hint">The daily limit of three messages for this connection has been reached.</p> }
+                  </div>
+                }
+                <a class="secondary-button" href="/Family/Consultations">Family Consultations</a>
+                </details>
+              </article>
+            }
+            <p class="demo-note">Permissions can be changed only by the connected Personal User. A grant does not itself make a feature available. Private journals and AI conversations are never shared with Family Members.</p>
+          </section>
+        </section></div>
+    </main>
+  </div>
+
+<script src="/family/family.js" defer></script>
+<script src="/family/family-i18n.js" defer></script>
+<script src="/family/family-shell.js" asp-append-version="true" defer></script>
+@await Html.PartialAsync("_NafasGuide")
+<script src="/family/family-portal.js" asp-append-version="true" defer></script>
+</body>
+</html>

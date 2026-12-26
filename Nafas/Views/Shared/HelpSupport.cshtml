@@ -1,0 +1,28 @@
+@{ Layout = "~/Views/Shared/_PublicSharedLayout.cshtml"; ViewData["Title"] = "Help & Support"; }
+<section class="public-surface">
+<h1><span data-i18n-ignore data-public-en="Help &amp; Support" data-public-ar="المساعدة والدعم">Help &amp; Support</span></h1>
+<p><span data-i18n-ignore data-public-en="Support is not emergency response. Avoid sharing private clinical details." data-public-ar="الدعم ليس خدمة طوارئ. تجنب مشاركة التفاصيل السريرية الخاصة.">Support is not emergency response. Avoid sharing private clinical details.</span></p>
+@if (User.Identity?.IsAuthenticated == true) {
+<form id="ticket-form">@Html.AntiForgeryToken()
+<label for="ticket-subject"><span data-i18n-ignore data-public-en="Subject" data-public-ar="الموضوع">Subject</span></label><input id="ticket-subject" name="subject" maxlength="200" required>
+<label for="ticket-category"><span data-i18n-ignore data-public-en="Category" data-public-ar="الفئة">Category</span></label>
+<select id="ticket-category" name="category">
+@foreach (var c in new (string Value,string Ar)[]{("General Assistance","مساعدة عامة"),("Account Issues","مشكلات الحساب"),("Subscription Issues","مشكلات الاشتراك"),("Payment Issues","مشكلات الدفع"),("Refund Requests","طلبات الاسترداد"),("Session Issues","مشكلات الجلسات"),("Technical Problems","مشكلات تقنية"),("Complaints","الشكاوى"),("Account Appeals","اعتراضات الحساب"),("Privacy Requests","طلبات الخصوصية"),("Data Export Requests","طلبات تصدير البيانات"),("Account Deletion Requests","طلبات حذف الحساب")}) {
+<option value="@c.Value" data-i18n-ignore data-public-en="@c.Value" data-public-ar="@c.Ar">@c.Value</option>
+}
+</select>
+<label for="ticket-description"><span data-i18n-ignore data-public-en="Description" data-public-ar="الوصف">Description</span></label><textarea id="ticket-description" name="description" required maxlength="3000"></textarea>
+<button type="submit"><span data-i18n-ignore data-public-en="Submit request" data-public-ar="إرسال الطلب">Submit request</span></button>
+</form><p id="feedback" role="status"></p><div id="tickets" data-i18n-ignore></div>
+} else { <a class="public-button" href="/Account/Login"><span data-i18n-ignore data-public-en="Sign in" data-public-ar="تسجيل الدخول">Sign in</span></a> }
+</section>
+@if (User.IsInRole("Personal User")) {
+<section class="public-surface"><h2><span data-i18n-ignore data-public-en="Report a support group" data-public-ar="الإبلاغ عن مجموعة دعم">Report a support group</span></h2>
+<form id="group-report-form">@Html.AntiForgeryToken()
+<label for="report-group"><span data-i18n-ignore data-public-en="Group" data-public-ar="المجموعة">Group</span></label><select id="report-group" name="groupId" required></select>
+<label for="report-reason"><span data-i18n-ignore data-public-en="Reason" data-public-ar="السبب">Reason</span></label><textarea id="report-reason" name="reason" required maxlength="1000"></textarea>
+<button type="submit"><span data-i18n-ignore data-public-en="Submit report" data-public-ar="إرسال البلاغ">Submit report</span></button>
+</form><p id="group-report-feedback" role="status"></p></section>
+}
+<a class="public-button" href="/Shared/UrgentSupport"><span data-i18n-ignore data-public-en="Urgent support guidance" data-public-ar="إرشادات الدعم العاجل">Urgent support guidance</span></a>
+@section Scripts { <script src="~/shared/support-server.js" asp-append-version="true" defer></script> }

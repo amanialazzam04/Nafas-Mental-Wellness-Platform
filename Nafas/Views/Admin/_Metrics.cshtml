@@ -1,0 +1,27 @@
+@model AdminMetricsPage
+<section class="portal-view">
+  <div class="page-heading"><div><p class="eyebrow">Platform operations</p><h1 data-i18n="Platform overview">Platform overview</h1>
+    <p>Registration and verified revenue use the selected Jordan date range. Other counts show current or all-time records as labelled.</p></div></div>
+  @if (Model.Error is not null) { <p role="alert">@Model.Error</p> }
+  @if (ViewData["Analytics"] is true) {
+    <section class="panel"><form method="get" class="admin-toolbar">
+      <label class="form-field">From <input type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" required></label>
+      <label class="form-field">To <input type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" required></label>
+      <button class="secondary-button" type="submit">Update report</button><a href="/Admin/ReportsAnalytics">All dates</a>
+    </form></section>
+  }
+  <div class="connection-summary admin-metrics">
+    @foreach (var metric in Model.Metrics) {
+      <article class="summary-card"><span class="summary-label" data-i18n="@metric.Label">@metric.Label</span><strong>@metric.Count</strong></article>
+    }
+    @if (Model.HasFinance) {
+      <article class="summary-card"><span class="summary-label">Real verified revenue (JOD)</span><strong>@(Model.VerifiedRevenue?.ToString("0.000") ?? "—")</strong></article>
+      <article class="summary-card"><span class="summary-label">Demo verified payments (JOD)</span><strong>@(Model.DemoVerifiedPayments?.ToString("0.000") ?? "—")</strong></article>
+    }
+  </div>
+  <section class="panel"><h2>Available workflows</h2>
+    <p>Use the linked workspaces for authorized operational review. Safety details require separate permission.</p>
+    <a class="secondary-button" href="/Admin/SessionsConsultations">Sessions &amp; Consultations</a>
+    <a class="secondary-button" href="/Admin/TherapistManagement">Therapist Management</a>
+  </section>
+</section>

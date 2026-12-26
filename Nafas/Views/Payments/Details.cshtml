@@ -1,0 +1,40 @@
+@model Nafas.Models.Payment
+@{ Layout = null; }
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/family/family.css">
+@if (User.IsInRole("Personal User")) {
+<link rel="stylesheet" href="/personal/sessions-premium.css" asp-append-version="true">
+<link rel="stylesheet" href="/personal/personal-ui2.css" asp-append-version="true">
+}
+<title>Nafas Payment</title></head>
+<body class="@(User.IsInRole("Personal User") ? "personal-ui2 personal-payment-surface" : "")"><main class="portal-container"><section class="panel"><h1 data-i18n="Payment request">Payment request / طلب الدفع</h1>
+@if (ViewBag.DemoEnabled == true) { <p role="status">Demo Payment — No Real Money / دفع تجريبي — لا يتم خصم أموال حقيقية</p> }
+<p>@Model.PaymentId · @Model.Amount @Model.Currency · @Model.Status</p>
+@if (Model.Status == "Pending" && Model.ProviderReference is null) {
+<p>Payment pending / الدفع قيد الانتظار</p>
+@if (ViewBag.DemoEnabled == true) {
+<form method="post" action="/Payments/DemoResult">@Html.AntiForgeryToken()
+<input type="hidden" name="id" value="@Model.PaymentId">
+<button name="outcome" value="Successful">Successful / ناجح</button>
+<button name="outcome" value="Failed">Failed / فشل</button>
+<button name="outcome" value="Cancelled">Cancelled / إلغاء</button>
+<button name="outcome" value="Pending">Pending / انتظار</button></form>
+} else { <p>Provider verification unavailable / التحقق من المزود غير متاح</p> }
+}
+else if (Model.Status == "Cancelled") {
+<p>Request cancelled. / أُلغي الطلب.</p>
+}
+else {
+<p>Payment status is shown from the database. / تُعرض حالة الدفع المسجلة في قاعدة البيانات.</p>
+}
+@if (Model.Status == "Pending" && Model.ProviderReference is null) {
+<form method="post" action="/Payments/Cancel">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@Model.PaymentId"><button>Cancel request / إلغاء الطلب</button></form>
+}
+@if (ViewBag.CanRequestRefund == true) {
+<form method="post" action="/DemoFinance/RequestRefund">@Html.AntiForgeryToken()
+<input type="hidden" name="paymentId" value="@Model.PaymentId">
+<label>Cancellation reason / سبب الإلغاء <input name="reason" maxlength="1000" required></label>
+<button>Request demo refund / طلب استرداد تجريبي</button></form>
+}
+@if (User.IsInRole("Personal User")) { <a href="/Personal/Session?section=bookings">My Sessions / جلساتي</a> }
+else { <a href="/Home/Index">Home / الرئيسية</a> }
+</section></main></body></html>

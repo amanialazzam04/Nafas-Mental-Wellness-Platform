@@ -1,0 +1,26 @@
+@{ Layout = "_TherapistLayout"; }
+<div class="page-heading"><p class="eyebrow">Professional workspace</p><h1>Help &amp; Support</h1></div>
+<section class="panel"><h2>Professional guidance</h2>
+  <div class="th-client-grid">
+    <a class="th-surface" href="/Therapist/Application" data-en="Application status and documents" data-ar="حالة الطلب والمستندات">Application status and documents</a>
+    <a class="th-surface" href="/Therapist/ProfileSettings" data-en="Profile setup and prices" data-ar="إعداد الملف والأسعار">Profile setup and prices</a>
+    <a class="th-surface" href="/Therapist/ConsultationsRequests" data-en="Appointment management" data-ar="إدارة المواعيد">Appointment management</a>
+    <a class="th-surface" href="/Therapist/GroupSessions" data-en="Group sessions" data-ar="الجلسات الجماعية">Group sessions</a>
+  </div>
+</section>
+<section class="panel"><h2>Support requests</h2>
+  <p data-en="Avoid including private clinical details. Support is not an emergency response service." data-ar="تجنب إدراج تفاصيل سريرية خاصة. الدعم ليس خدمة استجابة للطوارئ.">Avoid including private clinical details. Support is not an emergency response service.</p>
+  <form id="ticket-form" class="form-grid">
+    @Html.AntiForgeryToken()
+    <label>Subject<input name="subject" maxlength="200" required></label>
+    <label>Category<select name="category">
+      @foreach(var category in new[]{"General Assistance","Account Issues","Subscription Issues","Payment Issues","Refund Requests","Session Issues","Technical Problems","Complaints","Account Appeals","Privacy Requests","Data Export Requests","Account Deletion Requests"}) {
+        <option value="@category">@category</option>
+      }
+    </select></label>
+    <label class="full-field">Description<textarea name="description" maxlength="3000" required></textarea></label>
+    <button class="primary-button" type="submit">Submit</button>
+  </form>
+  <p id="feedback" role="status"></p><div id="tickets"></div>
+</section>
+<script src="~/shared/support-server.js" asp-append-version="true" defer></script>

@@ -1,0 +1,7 @@
+@model Nafas.Controllers.OperationNoticeViewModel
+@{ Layout = "~/Views/Shared/_PublicSharedLayout.cshtml"; ViewData["Title"] = "Request status"; }
+<section class="public-surface"><h1 data-i18n-ignore>@Model.Title</h1>
+<p data-i18n-ignore>@Model.Reference · @Model.Status</p>
+@if (Model.Subject is not null) { <h2 data-i18n-ignore>@Model.Subject</h2> }
+@if (Model.Resolution is not null) { <p data-i18n-ignore style="white-space:pre-wrap">@Model.Resolution</p> }
+</section>

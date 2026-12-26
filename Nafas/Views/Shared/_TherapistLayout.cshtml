@@ -1,0 +1,100 @@
+@{
+    Layout = null;
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var uiPilot = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Therapist", StringComparison.OrdinalIgnoreCase)
+      && action is "Dashboard" or "Sessions" or "ConsultationsRequests";
+    var availabilityPage = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Availability", StringComparison.OrdinalIgnoreCase);
+    var titles = new Dictionary<string,string> {
+      ["Dashboard"]="Dashboard", ["MyClients"]="My Clients", ["ClientDetails"]="Client Details",
+      ["ClinicalNotes"]="Clinical Notes", ["Sessions"]="Appointments & Consultations",
+      ["ConsultationsRequests"]="Appointments & Consultations", ["GroupSessions"]="Group Sessions",
+      ["TherapistChat"]="Messages", ["AlertsFollowUp"]="Alerts & Follow-up",
+      ["Earnings"]="Earnings & Payments", ["ProfileSettings"]="Professional Profile",
+      ["ReportsProgress"]="Reports & Progress", ["Application"]="Professional Application", ["HelpSupport"]="Help & Support"
+    };
+    var title = availabilityPage ? "Availability" : titles.GetValueOrDefault(action, "Therapist Space");
+    var nav = new (string Action, string Label, string Icon)[] {
+      ("Dashboard","Dashboard","home"), ("MyClients","My Clients","users"),
+      ("ConsultationsRequests","Appointments & Consultations","calendar"), ("GroupSessions","Group Sessions","group"),
+      ("TherapistChat","Messages","message"), ("AlertsFollowUp","Alerts & Follow-up","check"),
+      ("Earnings","Earnings & Payments","wallet")
+    };
+    var active = action switch { "ClientDetails" or "ClinicalNotes" => "MyClients", "Sessions" => "ConsultationsRequests", "ReportsProgress" => "Dashboard", _ => action };
+    var application = action == "Application";
+    ViewData["TherapistGuide"] = true;
+}
+<!doctype html>
+<html lang="en" class="th-document" translate="no">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google" content="notranslate">
+  <title>@title | Nafas</title>
+  <link rel="stylesheet" href="~/therapist/therapist-dashboard.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/therapist/therapist-i18n.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/nafas-guide/guide.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/therapist/workspace.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/shared/naf-as-design-system.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/therapist/therapist-ui4.css" asp-append-version="true">
+</head>
+<body class="th-app @(application ? "th-onboarding" : "")">
+<a class="th-skip" href="#th-content">Skip to content</a>
+<div class="th-shell">
+  <aside class="th-sidebar" id="th-sidebar">
+    <a class="th-brand" href="@(application ? "/" : "/Therapist/Dashboard")"><img src="~/homepage/assets/nafas-logo-transparent.png" alt="Nafas"></a>
+    <p class="th-nav-caption">Therapist Space</p>
+    @if (!application) {
+      <nav aria-label="Therapist Portal navigation">
+        @for (var i=0; i<nav.Length; i++) {
+          var item=nav[i];
+          if (i==6) { <p class="th-nav-caption th-business">Business</p> }
+          <a class="th-nav-link @(active==item.Action ? "is-active" : "")" aria-current="@(active==item.Action ? "page" : null)" href="@Url.Action(item.Action,"Therapist")">
+            @await Html.PartialAsync("_TherapistIcon", item.Icon)<span>@item.Label</span>
+          </a>
+        }
+      </nav>
+      <div class="th-side-bottom">
+        <a class="th-nav-link" href="/Therapist/HelpSupport">@await Html.PartialAsync("_TherapistIcon","help")<span>Help &amp; Support</span></a>
+        <a class="th-nav-link" href="/Account/Logout">@await Html.PartialAsync("_TherapistIcon","exit")<span>Sign out</span></a>
+      </div>
+    } else {
+      <a class="th-nav-link" href="/Account/Logout">@await Html.PartialAsync("_TherapistIcon","exit")<span>Sign out</span></a>
+    }
+  </aside>
+  <button type="button" class="th-scrim" hidden aria-label="Close navigation"></button>
+  <div class="th-main">
+    <header class="th-header">
+      @if (!application) { <button class="th-menu-toggle" type="button" aria-controls="th-sidebar" aria-expanded="false" aria-label="Toggle navigation">☰</button> }
+      <nav class="th-crumb" aria-label="Breadcrumb"><span>Therapist Space</span><span aria-hidden="true"> / </span><strong>@title</strong></nav>
+      <div class="th-header-actions">
+        <div class="th-languages" role="group" aria-label="Language">
+          <button type="button" data-therapist-language="ar">عربي</button><button type="button" data-therapist-language="en">EN</button>
+        </div>
+        @if (!application) {
+          <a class="th-notification" href="/Therapist/Dashboard#notifications" aria-label="Notifications">
+            <svg class="th-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M9 20h6"/></svg>
+          </a>
+          <details class="th-account"><summary aria-label="Account menu">@await Html.PartialAsync("_TherapistIcon","user")<span>Account</span> ⌄</summary>
+            <nav aria-label="Account menu">
+              <a href="/Therapist/ProfileSettings#professional-profile">Professional Profile</a>
+              <a href="/Therapist/ProfileSettings#consultation-prices">Consultation Prices</a>
+              <a href="/Availability/Index">Availability</a>
+              <a href="/Therapist/ProfileSettings#public-preview">Public Profile Preview</a>
+              <a href="/Account/Logout">Sign out</a>
+            </nav>
+          </details>
+        } else { <a href="/Account/Logout">Sign out</a> }
+      </div>
+    </header>
+    <main id="th-content" class="th-content ui-pilot" tabindex="-1">@RenderBody()</main>
+  </div>
+</div>
+<script src="~/therapist/therapist-translations.js" asp-append-version="true" defer></script>
+<script src="~/therapist/workspace-translations.js" asp-append-version="true" defer></script>
+<script src="~/therapist/therapist-i18n.js" asp-append-version="true" defer></script>
+<script src="~/therapist/workspace.js" asp-append-version="true" defer></script>
+@if (application) {
+  <script src="~/therapist/application-steps.js" asp-append-version="true" defer></script>
+  <script src="~/therapist/therapist-application-mvc.js" asp-append-version="true" defer></script>
+}
+@await Html.PartialAsync("_NafasGuide")
+</body></html>

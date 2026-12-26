@@ -1,0 +1,55 @@
+@using System.Security.Claims
+@{
+  Layout = "_FamilyPortalLayout";
+  ViewData["Title"] = "Learning & Practice";
+}
+<div class="fp-wrap" data-i18n-ignore data-fp-learning data-account="@User.FindFirst(ClaimTypes.Email)?.Value">
+  <section class="fp-hero">
+    <div class="fp-hero-copy">
+      <p class="fp-kicker" data-fp-ar="تعلّم بالوتيرة التي تناسبك">LEARN AT YOUR OWN PACE</p>
+      <h1 data-fp-ar="تعلّم كيف تدعم بفهم">Learn to support with understanding.</h1>
+      <p data-fp-ar="استكشف الدروس والمحادثات التدريبية بخطوات تناسبك.">Explore lessons and practice conversations at a pace that suits you.</p>
+    </div>
+    <div class="fp-hero-image" style="--fp-image:url('/family/assets/academy/hero.jpg')" role="img" aria-label="Educational reading space"></div>
+  </section>
+  @await Html.PartialAsync("_FamilyLearningNav")
+  <section class="fp-panel fp-section" id="fp-progress">
+    <p class="fp-kicker" data-fp-ar="رحلتك">YOUR JOURNEY</p>
+    <h2 data-fp-ar="تقدّمي في التعلّم">My learning progress</h2>
+    <div class="fp-grid fp-two">
+      <article class="fp-card">
+        <h3 data-fp-ar="تعلّم الصحة النفسية">Mental Health Academy</h3>
+        <p data-fp-academy-count aria-live="polite"></p>
+        <div class="fp-progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="9"><span data-fp-academy-fill></span></div>
+        <a class="fp-link" data-fp-continue href="/Family/Academy" data-fp-ar="متابعة التعلّم">Continue learning</a>
+      </article>
+      <article class="fp-card">
+        <h3 data-fp-ar="المحادثات التدريبية">Practice Conversations</h3>
+        <p data-fp-practice-count aria-live="polite"></p>
+        <div class="fp-progress" role="progressbar" aria-label="Practice progress" aria-valuemin="0" aria-valuemax="7"><span data-fp-practice-fill></span></div>
+        <a class="fp-link" data-fp-practice-continue href="/Family/PracticeConversations" data-fp-ar="متابعة التدريب">Continue practice</a>
+      </article>
+    </div>
+    <p class="fp-note" data-fp-ar="يُحفظ تقدّم التعلّم لهذا الحساب في قاعدة البيانات.">Learning progress is saved to this account in the database.</p>
+    <div data-fp-achievements></div>
+  </section>
+  <section class="fp-section">
+    <h2 data-fp-ar="مسارات التعلّم">Learning paths</h2>
+    <div class="fp-grid" data-fp-paths></div>
+  </section>
+  <section class="fp-panel fp-section" id="fp-saved">
+    <h2 data-fp-ar="الدروس المحفوظة">Saved lessons</h2>
+    <div data-fp-saved></div>
+  </section>
+  <section class="fp-panel">
+    <h2 data-fp-ar="تدريب المحادثات">Practice conversations</h2>
+    <p data-fp-ar="تمارين تعليمية محددة مسبقًا مع ملاحظات للتعلّم.">Predefined educational exercises with learning feedback.</p>
+    <a class="fp-link" href="/Family/PracticeConversations" data-fp-ar="استكشاف السيناريوهات">Explore scenarios</a>
+    <div class="fp-grid" data-fp-scenarios></div>
+  </section>
+  <p class="fp-note" data-fp-ar="المحتوى التعليمي الأولي يحتاج إلى مراجعة مختص مؤهل قبل النشر الإنتاجي.">Sample educational content requires qualified professional review before production publication.</p>
+</div>
+<script src="/family/family-persistence.js" asp-append-version="true" defer></script>
+<script src="/family/academy-domain.js" asp-append-version="true" defer></script>
+<script src="/family/academy.js" asp-append-version="true" defer></script>
+<script src="/family/practice-scenarios.js" asp-append-version="true" defer></script>

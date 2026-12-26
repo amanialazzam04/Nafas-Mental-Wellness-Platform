@@ -1,0 +1,20 @@
+@model AdminAuditPage
+@{ Layout = "~/Views/Shared/_AdminLayout.cshtml"; }
+<section class="portal-view" id="security" data-title="Security & Audit Logs" aria-labelledby="security-title">
+          <div class="page-heading"><div><p class="eyebrow">SECURITY OVERSIGHT</p><h1 id="security-title" tabindex="-1">Security &amp; Audit Logs</h1><p class="page-description">Security controls and immutable audit records must come from a verified service.</p></div></div>
+          <section class="safety-panel"><span class="safety-symbol">!</span><div><p class="eyebrow">DATABASE RECORDS</p><h2>Administrative audit events</h2><p>Only security-related event metadata is shown here. Private user content is excluded.</p></div></section>
+          <section class="panel"><form method="get" class="admin-toolbar">
+            <label>Search <input name="search" value="@Model.Search" maxlength="100"></label>
+            <label>Action code <input name="actionCode" value="@Model.Action" maxlength="100"></label>
+            <label>From <input type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")"></label>
+            <label>To <input type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")"></label>
+            <button type="submit">Filter</button></form></section>
+          <section class="panel"><div class="panel-heading"><div><p class="eyebrow">AUDIT TRAIL</p><h2>Recent administrative events</h2></div><span class="panel-icon">◈</span></div><div class="table-scroll"><table class="admin-table"><thead><tr><th>Time (UTC)</th><th>Actor</th><th>Action</th><th>Entity</th><th>Reason</th></tr></thead><tbody>
+          @foreach (var entry in Model.Rows) { <tr><td><time datetime="@entry.OccurredAt.ToString("O")">@entry.OccurredAt.ToString("u")</time></td><td data-i18n-ignore>@entry.ActorName</td><td>@entry.ActionCode</td><td>@entry.EntityType @entry.EntityId</td><td data-i18n-ignore>@entry.Reason</td></tr> }
+          @if (Model.Rows.Count == 0) { <tr><td colspan="5">No audit events have been recorded.</td></tr> }
+          </tbody></table></div></section>
+          <p>Page @Model.Page
+          @if (Model.Page > 1) { <a href="@Url.Action("SecurityAuditLogs", new { search=Model.Search, actionCode=Model.Action, from=Model.From, to=Model.To, page=Model.Page-1 })">Previous</a> }
+          @if (Model.HasNext) { <a href="@Url.Action("SecurityAuditLogs", new { search=Model.Search, actionCode=Model.Action, from=Model.From, to=Model.To, page=Model.Page+1 })">Next</a> }</p>
+          <section class="panel"><div class="panel-heading"><div><p class="eyebrow">ADMINISTRATIVE SAFEGUARDS</p><h2>Security controls</h2></div></div><ul class="admin-reference-list"><li>Use server-side role checks for every protected action.</li><li>Record administrative changes in a protected audit service.</li><li>Require verified identity and appropriate session controls.</li><li>Restrict access to personal wellbeing information by default.</li></ul></section>
+        </section>

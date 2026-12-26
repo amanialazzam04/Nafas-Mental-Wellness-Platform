@@ -1,0 +1,25 @@
+@model TherapistWorkspace
+@{ Layout = "_TherapistLayout"; }
+<div class="page-heading">
+  <p class="eyebrow">Practice overview</p><h1>Reports &amp; Progress</h1>
+  <p class="th-muted">Operational summaries for your authorized records.</p>
+</div>
+<form method="get" class="panel form-grid">
+  <p>Report date range (UTC)</p>
+  <label>From<input type="date" name="from" value="@Model.FromDate?.ToString("yyyy-MM-dd")"></label>
+  <label>Through<input type="date" name="to" value="@Model.ToDate?.ToString("yyyy-MM-dd")"></label>
+  <button class="primary-button">Apply dates</button>
+</form>
+<section class="panel"><h2>Operational summary</h2>
+  <div class="th-priority">
+    <div class="th-metric"><strong>@Model.Pending</strong><span>Pending requests</span></div>
+    <div class="th-metric"><strong>@Model.Accepted</strong><span>Accepted requests</span></div>
+    <div class="th-metric"><strong>@Model.Declined</strong><span>Declined requests</span></div>
+    <div class="th-metric"><strong>@Model.Withdrawn</strong><span>Withdrawn requests</span></div>
+    <div class="th-metric"><strong>@Model.Completed</strong><span>Completed sessions</span></div>
+    <div class="th-metric"><strong>@Model.Clients</strong><span>Active clients</span></div>
+    <div class="th-metric"><strong>@Model.Groups</strong><span>Group sessions</span></div>
+    <div class="th-metric"><strong>@Model.FollowUps</strong><span>Assigned follow-ups</span></div>
+  </div>
+  <p>Clinical progress measures are unavailable. These counts do not describe treatment outcomes.</p>
+</section>

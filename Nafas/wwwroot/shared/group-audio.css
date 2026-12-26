@@ -1,0 +1,22 @@
+:root{color-scheme:light;--ink:#183b4a;--muted:#456978;--accent:#176879;--line:#cadfe5;--surface:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#eef6f8;color:var(--ink);font-family:system-ui,"Segoe UI",Arial,sans-serif}
+button,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:.7rem;background:var(--surface);color:var(--ink);padding:.65rem 1rem}
+button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #2886a6;outline-offset:2px}
+[hidden]{display:none!important}
+.audio-room{max-width:70rem;margin:auto;padding:clamp(1rem,3vw,2.5rem)}
+.room-header,.controls{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.room-header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:1rem;color:var(--accent);font-size:1.3rem}
+.room-intro,.host-panel,#device-settings{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:1.25rem;margin-block:1rem}
+h1,h2,h3,p{margin-block:.45rem}h2{font-size:1.2rem}.member-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.8rem}
+.member-card{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:1rem;overflow-wrap:anywhere}
+.member-card.speaking{border:2px solid var(--accent);box-shadow:0 0 0 3px #17687920}
+.avatar{display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:50%;background:#dbeef2;color:var(--accent);font-weight:700}
+.member-meta,#output-note{color:var(--muted);font-size:.9rem}
+.controls{position:sticky;bottom:0;background:#eef6f8ed;border-top:1px solid var(--line);padding:1rem 0;margin-top:1rem}
+#mic,#leave,#end{background:var(--accent);color:white;border-color:var(--accent)}
+#device-settings label{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:.5rem 0}
+select{max-width:100%;padding:.4rem;border:1px solid var(--line);border-radius:.5rem}
+#notice{min-height:1.5em;color:#794324}.member-card button{margin:.3rem .2rem}
+@media(max-width:36rem){.controls button{flex:1 1 42%}.audio-room{padding:1rem}.controls{position:static}}

@@ -1,0 +1,11 @@
+@model List<FollowUpItem>
+<p>This service does not provide continuous monitoring or emergency response. For immediate danger, contact local emergency services.</p>
+<p role="status">@TempData["ClinicalNotice"]</p>
+@if (Model.Count == 0) { <p>No assigned follow-ups.</p> }
+@foreach (var item in Model) {
+<section class="panel"><h2>Assigned follow-up</h2><p data-i18n-ignore>@item.Summary</p><p>@item.FollowUp.Status · Due @await Html.PartialAsync("_UiDate", new DateTimeOffset(DateTime.SpecifyKind(item.FollowUp.DueAt, DateTimeKind.Utc)))</p>
+@if (item.FollowUp.Status == "Assigned") {
+<form asp-action="CompleteFollowUp" method="post"><input type="hidden" name="followUpId" value="@item.FollowUp.TherapistFollowUpId">
+<label>Follow-up notes<textarea name="notes" maxlength="1000" required></textarea></label><button class="primary-button">Mark completed</button></form>
+}
+</section> }

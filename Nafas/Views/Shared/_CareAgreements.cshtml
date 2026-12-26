@@ -1,0 +1,15 @@
+@model List<AgreementRow>
+<section class="panel"><h2>Ongoing care agreements</h2>
+<p>Each party decides independently. Activation requires a legitimately confirmed first appointment.</p>
+@if (Model.Count == 0) { <p>No applicable accepted consultations.</p> }
+@foreach (var row in Model) {
+<article><p>Request @row.RequestId · Your decision: @(row.OwnDecision ?? "No decision") · Other party: @(row.OtherDecision ?? "No decision")</p>
+<a asp-controller="Appointments" asp-action="Index" asp-route-requestId="@row.RequestId">Manage appointment and care</a>
+<form method="post" action="@Url.Action("CareAgreement", ViewContext.RouteData.Values["controller"]?.ToString())">
+@Html.AntiForgeryToken()
+<input type="hidden" name="RequestId" value="@row.RequestId">
+<label>Reason for rejection or withdrawal<input name="Reason" maxlength="1000"></label>
+<button name="Decision" value="Agreed">Agree</button><button name="Decision" value="Rejected">Reject</button><button name="Decision" value="Withdrawn">Withdraw</button>
+</form></article>
+}
+</section>

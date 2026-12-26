@@ -1,0 +1,5 @@
+@model AdminMetricsPage
+@{ Layout = "~/Views/Shared/_AdminLayout.cshtml"; }
+@await Html.PartialAsync("_Metrics", Model)
+
+@await Html.PartialAsync("_AdminTrends", Model.Trends)

@@ -1,0 +1,11 @@
+@model List<Nafas.Models.SupportTicket>
+@{ Layout = "~/Views/Shared/_AdminLayout.cshtml"; }
+<section class="portal-view"><div class="page-heading"><div><p class="eyebrow">Admin workspace</p><h1>Support Center</h1><p class="page-description">Not an emergency service.</p></div></div>
+<section class="panel"><form method="get"><label>Status <select name="status"><option value="">All</option>@foreach(var s in new[]{"Open","InReview","Resolved","Closed"}){<option>@s</option>}</select></label><button>Filter</button></form></section>
+@if (Model.Count == 0) { <section class="panel"><p>No support tickets available.</p></section> }
+@foreach(var t in Model){<section class="panel"><h2 data-i18n-ignore>@t.Subject</h2><p>@t.Category · @t.Status · @t.CreatedAt.ToString("u")</p><p data-i18n-ignore style="white-space:pre-wrap">@t.Description</p>
+<details><summary>Administrative history</summary>@foreach(var h in ViewBag.TicketHistory){if(h.EntityId==t.TicketId.ToString()){<p>@h.OccurredAt · @h.ActionCode · Admin @h.ActorUserId · @h.Reason</p>}}</details>
+<form action="/Admin/UpdateTicket" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@t.TicketId"><input type="hidden" name="expectedStatus" value="@t.Status">
+<label>Assigned to<select name="assigned"><option value="">Unassigned</option>@foreach(var a in ViewBag.Admins){<option value="@a.UserId" selected="@(t.AssignedAdminUserId==a.UserId)">@a.DisplayName</option>}</select></label>
+<label>Status<select name="status"><option>@t.Status</option>@if(t.Status=="Open"){<option>InReview</option>}else if(t.Status=="InReview"){<option>Resolved</option>}else if(t.Status=="Resolved"){<option>Closed</option>}</select></label><label>Resolution<textarea name="resolution" maxlength="2000">@t.Resolution</textarea></label><button>Update</button></form></section>}
+</section>

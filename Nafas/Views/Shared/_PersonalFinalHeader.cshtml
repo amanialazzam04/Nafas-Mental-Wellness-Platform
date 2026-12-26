@@ -1,0 +1,9 @@
+<header class="topbar pf-topbar">
+  @await Html.PartialAsync("_PersonalNavToggle")
+  <div class="breadcrumb"><a href="/Personal/Dashboard">Dashboard</a><span aria-hidden="true">/</span><strong>@ViewData["FinalPageTitle"]</strong></div>
+  <div class="pf-header-actions">
+    <span data-language-switch-host></span>
+    <a class="pf-icon-button" href="/Personal/Dashboard#recent-notifications" aria-label="Recent notifications">@await Html.PartialAsync("_PersonalIcon", "bell")</a>
+    @await Html.PartialAsync("_PersonalAccountLink")
+  </div>
+</header>

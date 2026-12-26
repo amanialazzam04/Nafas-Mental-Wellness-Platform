@@ -1,0 +1,71 @@
+@model Nafas.Models.ConsultationPage
+<section data-session-section="bookings" hidden="@((string?)ViewData["SessionsSection"] != "bookings")">
+  <div class="sessions-section-heading"><div><p class="sessions-kicker" data-session-ar="جدول الرعاية">CARE SCHEDULE</p><h2 data-session-ar="جلساتي">My Sessions</h2><p data-session-ar="تابع الطلبات والمواعيد والإجراءات المتاحة لكل منها.">Track requests, appointments and their available actions.</p></div></div>
+  <div class="ui-session-filters" data-booking-filters hidden aria-label="Filter sessions">
+    <button type="button" class="sessions-secondary" data-booking-filter="all" aria-pressed="true" data-session-ar="الكل">All</button>
+    @foreach (var filter in new[] { ("upcoming","Upcoming","القادمة"), ("pending","Requests","الطلبات"), ("payment","Payment","الدفع"), ("completed","Completed","المكتملة"), ("past","Past","السابقة"), ("cancelled","Cancelled","الملغاة") }) {
+      <button type="button" class="sessions-secondary" data-booking-filter="@filter.Item1" aria-pressed="false" data-session-ar="@filter.Item3">@filter.Item2</button>
+    }
+  </div>
+  @foreach (var category in new[] { ("upcoming","Upcoming","القادمة"), ("pending","Pending requests","الطلبات المعلقة"), ("payment","Awaiting payment","بانتظار الدفع"), ("completed","Completed","المكتملة"), ("past","Past scheduled appointments","مواعيد مجدولة سابقة"), ("cancelled","Cancelled","الملغاة") }) {
+    var sessions = Model.Sessions.Where(s => category.Item1 == "upcoming" ? s.Status == "Scheduled" && s.End > DateTimeOffset.UtcNow : category.Item1 == "past" ? s.Status == "Scheduled" && s.End <= DateTimeOffset.UtcNow : category.Item1 == "completed" ? s.Status == "Completed" : category.Item1 == "cancelled" && s.Status == "Cancelled").ToList();
+    var requests = Model.Requests.Where(r => category.Item1 == "payment" ? r.CanPay : category.Item1 == "pending" ? r.Status == "Pending" || (r.Status == "Accepted" && !r.CanPay && !Model.Sessions.Any(s => s.RequestId == r.Id)) : category.Item1 == "cancelled" && r.Status is "Cancelled" or "Declined" or "Rejected").ToList();
+    <section class="sessions-booking-section" data-booking-category="@category.Item1"><h3 data-session-ar="@category.Item3">@category.Item2</h3>
+      @if (sessions.Count == 0 && requests.Count == 0) { <p class="sessions-empty" data-session-ar="لا توجد سجلات في هذا القسم.">No records in this section.</p> }
+      <div class="sessions-booking-grid">
+        @foreach (var s in sessions) {
+          <article class="sessions-surface">
+            <p class="sessions-tag" data-session-ar="جلسة فردية">Individual session</p><h4><bdi>@s.Therapist</bdi></h4>
+            <p class="ui-date-block">@await Html.PartialAsync("_UiDate", s.Start) – @await Html.PartialAsync("_UiDate", s.End)</p>
+            <div class="ui-state-pair"><p><span data-session-ar="حالة الموعد">Appointment status</span> @await Html.PartialAsync("_UiStatus", s.Status)</p>
+              @if (s.CanViewPaymentStatus) { <p><span data-session-ar="آخر دفعة">Latest payment</span> @if (s.PaymentStatus is not null) { @await Html.PartialAsync("_UiStatus", s.PaymentStatus) } else { <span data-session-ar="لا توجد دفعة مسجلة">No payment recorded</span> }</p> }</div>
+            <div class="sessions-actions"><a class="sessions-secondary" asp-controller="Appointments" asp-action="Index" asp-route-requestId="@s.RequestId" data-session-ar="تفاصيل الموعد">Appointment details</a>
+              <a class="sessions-secondary" asp-controller="Attendance" asp-action="Index" asp-route-sessionId="@s.Id" data-session-ar="سجل الاتصال">Connection history</a>
+              @if (s.CanOpenMedia) { <a class="sessions-primary" asp-controller="Media" asp-action="Waiting" asp-route-sessionId="@s.Id" data-session-ar="غرفة الانتظار">Waiting room</a> }
+            </div>
+          </article>
+        }
+        @foreach (var r in requests) {
+          <article class="sessions-surface"><p class="sessions-tag" data-session-ar="طلب فردي">Individual request</p><h4><bdi>@(string.IsNullOrWhiteSpace(r.Topic) ? r.Therapist : r.Topic)</bdi></h4><p><bdi>@r.Therapist</bdi></p>
+            <div class="ui-state-pair"><p><span data-session-ar="حالة الطلب">Request status</span> @await Html.PartialAsync("_UiStatus", r.Status)</p>
+            @if (r.CanViewPaymentStatus) { <p><span data-session-ar="آخر دفعة">Latest payment</span> @if (r.PaymentStatus is not null) { @await Html.PartialAsync("_UiStatus", r.PaymentStatus) } else { <span data-session-ar="لا توجد دفعة مسجلة">No payment recorded</span> }</p> }</div>
+            @if (r.Preferred.HasValue) { <p><span data-session-ar="الوقت المفضل">Preferred time</span> · @await Html.PartialAsync("_UiDate", r.Preferred.Value)</p> }
+            @if (r.Amount.HasValue) { <p class="sessions-price ui-price-duration"><bdi dir="ltr">@Nafas.Presentation.UiDisplay.Amount(r.Amount.Value) @r.Currency</bdi><span aria-hidden="true">·</span><span class="ui-duration"><bdi dir="ltr">@r.Duration</bdi> <span data-session-ar="دقيقة">min</span></span></p> }
+            @if (!string.IsNullOrWhiteSpace(r.Format)) { <p><span data-session-ar="الطريقة">Format</span> · <span data-session-status="@r.Format">@r.Format</span></p> }
+            <details class="sessions-details"><summary data-session-ar="تفاصيل الطلب">Request details</summary>
+              <p><span data-session-ar="رقم الطلب">Request number</span> · @r.Id</p>
+              <p><span data-session-ar="تاريخ الإنشاء">Created date</span> · @await Html.PartialAsync("_UiDate", new DateTimeOffset(DateTime.SpecifyKind(r.CreatedAt, DateTimeKind.Utc)))</p>
+              @if (r.Consent is not null) { <p><span data-session-ar="الموافقة">Consent</span> · <span data-session-status="@r.Consent">@r.Consent</span></p> }
+              @if (r.CanConsent || r.CanRevoke) {
+                <form method="post" action="/Personal/RespondToConsultationConsent" data-once-submit>
+                  @Html.AntiForgeryToken()<input type="hidden" name="RequestId" value="@r.Id">
+                  @if (r.CanConsent && r.Consent != "Approved") { <button class="sessions-primary" name="Decision" value="Approved" data-session-ar="موافقة">Approve</button> }
+                  @if (r.CanConsent && r.Consent != "Rejected") { <button class="sessions-secondary" name="Decision" value="Rejected" data-session-ar="رفض">Reject</button> }
+                  @if (r.CanRevoke) { <button class="sessions-secondary" name="Decision" value="Revoked" data-session-ar="سحب الموافقة">Revoke consent</button> }
+                </form>
+              }
+            </details>
+            @if (r.Status == "Accepted") {
+              <div class="sessions-actions"><a class="sessions-secondary" asp-controller="Appointments" asp-action="Index" asp-route-requestId="@r.Id" data-session-ar="إدارة الموعد">Manage appointment</a>
+              @if (r.CanPay) { <form method="post" action="/Payments/Prepare" data-once-submit>@Html.AntiForgeryToken()<input type="hidden" name="target" value="Consultation"><input type="hidden" name="id" value="@r.Id"><button class="sessions-primary" data-session-ar="تجهيز الدفع">Prepare payment</button></form> }</div>
+              <p data-session-ar="الدفع وحده لا يؤكد الموعد.">Payment alone does not confirm the appointment.</p>
+            }
+          </article>
+        }
+      </div>
+    </section>
+  }
+  <section class="sessions-booking-section"><h3 data-session-ar="المشاركة الجماعية">Group participation</h3>
+    @if (!Model.GroupDirectory.Items.Any(g => g.ParticipationStatus is not null)) { <p class="sessions-empty" data-session-ar="لا توجد مشاركات جماعية معروضة.">No group participation records to display.</p> }
+    @foreach (var g in Model.GroupDirectory.Items.Where(g => g.ParticipationStatus is not null)) {
+      <article class="sessions-surface"><h4>@g.Title</h4><p><span data-session-ar="الحالة">Status</span> · <span data-session-status="@g.ParticipationStatus">@g.ParticipationStatus</span></p>
+      <a class="sessions-secondary" href="/Personal/Session?section=groups" data-session-tab="groups" data-session-ar="تفاصيل المجموعة">Group details</a></article>
+    }
+  </section>
+  <details class="sessions-details"><summary data-session-ar="رسائل الرعاية الخاصة">Private care messages</summary>
+    @await Html.PartialAsync("_PrivateMessaging")
+  </details>
+  <details class="sessions-details"><summary data-session-ar="اتفاقيات الرعاية المستمرة">Ongoing care agreements</summary>
+    @await Html.PartialAsync("_CareAgreements", Model.Agreements)
+  </details>
+</section>

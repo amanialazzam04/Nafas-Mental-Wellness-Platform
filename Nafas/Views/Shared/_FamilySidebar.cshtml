@@ -1,0 +1,33 @@
+@{
+  var path = Context.Request.Path.Value ?? "";
+  var learning = path.Equals("/Family/Learning", StringComparison.OrdinalIgnoreCase) ||
+    path.Equals("/Family/Academy", StringComparison.OrdinalIgnoreCase) ||
+    path.Equals("/Family/PracticeConversations", StringComparison.OrdinalIgnoreCase);
+  var links = new (string Url, string Label, string Icon, bool Active)[] {
+    ("/Family/Dashboard","Dashboard","dashboard",path.Equals("/Family/Dashboard",StringComparison.OrdinalIgnoreCase)),
+    ("/Family/MyLovedOnes","My Loved Ones","network",path.Equals("/Family/MyLovedOnes",StringComparison.OrdinalIgnoreCase) || path.Equals("/Family/SharedWellness",StringComparison.OrdinalIgnoreCase)),
+    ("/Family/Learning","Learning & Practice","book",learning),
+    ("/Family/SupportGuidance","AI Family Guidance","guide",path.Equals("/Family/SupportGuidance",StringComparison.OrdinalIgnoreCase)),
+    ("/Family/Consultations","Family Consultations","calendar",path.Equals("/Family/Consultations",StringComparison.OrdinalIgnoreCase)),
+    ("/Family/CaregiverWellbeing","Caregiver Wellbeing","heart",path.Equals("/Family/CaregiverWellbeing",StringComparison.OrdinalIgnoreCase)),
+    ("/Family/HelpSafety","Safety & Crisis Guidance","shield",path.Equals("/Family/HelpSafety",StringComparison.OrdinalIgnoreCase))
+  };
+}
+<aside class="sidebar fs-sidebar" id="family-sidebar" aria-label="Family Portal navigation">
+  <a href="/Family/Dashboard" class="fs-brand" aria-label="Nafas"><img src="/homepage/assets/nafas-logo-transparent.png" alt="Nafas"></a>
+  <p class="fs-nav-caption">Family Space</p>
+  <nav class="sidebar-nav fs-nav" aria-label="Family Space">
+    @foreach (var (url,label,icon,active) in links) {
+      <a href="@url" class="nav-link @(active ? "active" : "")" aria-current="@(active ? "page" : null)" title="@label">
+        <span class="fs-nav-icon">@await Html.PartialAsync("_FamilyIcon",icon)</span><span class="fs-nav-label">@label</span>
+      </a>
+    }
+  </nav>
+  <div class="fs-sidebar-bottom">
+    <a href="/Family/HelpSupport" class="nav-link @(path.Equals("/Family/HelpSupport",StringComparison.OrdinalIgnoreCase) ? "active" : "")" title="Help & Support">
+      <span class="fs-nav-icon">@await Html.PartialAsync("_FamilyIcon","help")</span><span class="fs-nav-label">Help &amp; Support</span>
+    </a>
+    <a href="/Account/Logout" class="fs-signout" title="Sign out"><span class="fs-nav-icon">@await Html.PartialAsync("_FamilyIcon","logout")</span><span class="fs-nav-label">Sign out</span></a>
+  </div>
+</aside>
+<button type="button" class="sidebar-overlay" id="family-sidebar-overlay" aria-label="Close navigation"></button>

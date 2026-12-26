@@ -1,0 +1,38 @@
+@model Nafas.Models.FamilyConnectionManagementViewModel
+@{
+    Layout = null;
+    var settings = string.Equals(Context.Request.Query["section"].ToString(), "settings", StringComparison.OrdinalIgnoreCase);
+    ViewData["FinalPageTitle"] = settings ? "Settings" : "My Profile";
+}
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+  @await Html.PartialAsync("_PersonalFinalHead")
+  <title>@ViewData["FinalPageTitle"] | Nafas</title>
+  <link rel="stylesheet" href="/personal/personal-ui2.css" asp-append-version="true">
+</head>
+<body class="personal-portal personal-shell personal-ui2 personal-final">
+<div class="app-layout">
+  @await Html.PartialAsync("_PersonalSidebar")
+  <main class="main-content">
+    @await Html.PartialAsync("_PersonalFinalHeader")
+    <div class="pf-container">
+    @if (settings)
+    {
+      @await Html.PartialAsync("_PersonalFinalSettings")
+    }
+    else
+    {
+      @await Html.PartialAsync("_PersonalFinalProfile", Model)
+    }
+    </div>
+  </main>
+</div>
+@await Html.PartialAsync("_NafasGuide")
+<form id="personal-server-token" data-user-id="@(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)" data-language="@ViewData["PersonalLanguage"]" hidden>@Html.AntiForgeryToken()</form>
+<script src="/personal/personal-wellness-server.js" defer></script>
+<script src="/personal/personal-language-server.js" defer></script>
+<script src="/personal/personal-finance.js" asp-append-version="true" defer></script>
+<script src="/personal/personal-final.js" asp-append-version="true" defer></script>
+</body>
+</html>

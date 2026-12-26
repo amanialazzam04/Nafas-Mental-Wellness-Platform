@@ -1,0 +1,10 @@
+"use strict";
+// Static navigation guidance only. No access to client records or documents.
+window.NafasTherapistGuideTopics = [
+ {id:"th-profile",match:["professional profile","setup profile","الملف المهني"],question:["How do I set up my profile?","كيف أعد ملفي المهني؟"],answer:["Open Professional Profile to review your approved information and manage visibility and availability.","افتح الملف المهني لمراجعة معلوماتك المعتمدة وإدارة الظهور والتوفر."],links:["thProfile"]},
+ {id:"th-prices",match:["consultation prices","submit price","أسعار الاستشارات"],question:["How do I submit prices?","كيف أرسل الأسعار؟"],answer:["Open Consultation Prices and submit a proposal. An existing approved price remains in effect until the proposal is reviewed.","افتح أسعار الاستشارات وأرسل مقترحاً. يبقى السعر المعتمد سارياً حتى مراجعة المقترح."],links:["thPrices"]},
+ {id:"th-appointments",match:["consultation requests","appointments","طلبات الاستشارة","المواعيد"],question:["Where are consultation requests?","أين أجد طلبات الاستشارة؟"],answer:["Open Appointments & Consultations to review eligible requests and scheduled sessions.","افتح المواعيد والاستشارات لمراجعة الطلبات المؤهلة والجلسات المجدولة."],links:["thAppointments"]},
+ {id:"th-groups",match:["create group","group sessions","جلسات جماعية","إنشاء مجموعة"],question:["How do I create a group?","كيف أنشئ مجموعة؟"],answer:["Open Group Sessions and expand Create group. Submissions require the existing review process.","افتح الجلسات الجماعية ثم إنشاء مجموعة. تخضع الطلبات للمراجعة المعتمدة."],links:["thGroups"]},
+ {id:"th-follow",match:["follow up","follow-up","المتابعة"],question:["Where are follow-ups?","أين أجد المتابعات؟"],answer:["Open Alerts & Follow-up for tasks assigned to you.","افتح التنبيهات والمتابعة لعرض المهام المسندة إليك."],links:["thFollow"]},
+ {id:"th-earnings",match:["earnings","payments","الأرباح","المدفوعات"],question:["Where are my earnings?","أين أجد أرباحي؟"],answer:["Open Earnings & Payments to review verified revenue and settlement history.","افتح الأرباح والمدفوعات لمراجعة الإيرادات المتحققة وسجل التسويات."],links:["thEarnings"]}
+];

@@ -1,0 +1,27 @@
+@model Nafas.Models.AccountLoginViewModel
+@{ Layout = "~/Views/Shared/_AuthLayout.cshtml"; ViewData["Title"] = "Sign in"; ViewData["CardClass"] = "login-card"; }
+<header class="auth-heading">
+    <h1 id="auth-title" data-auth-text="welcome">Welcome back.</h1>
+    <p data-auth-text="welcomeBody">A space for your wellbeing, at your own pace.</p>
+</header>
+@if (TempData["AccountNotice"] is string notice)
+{
+    <p class="auth-notice" role="status" data-server-error>@notice</p>
+}
+<form id="login-form" asp-controller="Account" asp-action="Login" method="post" data-auth-form>
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="auth-summary" role="alert"></div>
+    <div class="auth-field">
+        <label for="email" data-auth-text="email">Email address</label>
+        <input asp-for="Email" id="email" type="email" autocomplete="username" required maxlength="254" data-auth-placeholder="emailPlaceholder" aria-describedby="login-email-error"><span id="login-email-error" class="auth-error" data-client-error hidden></span>
+    </div>
+    <div class="auth-field">
+        <label for="password" data-auth-text="password">Password</label>
+        <div class="auth-password">
+            <input asp-for="Password" id="password" type="password" autocomplete="current-password" required maxlength="128" aria-describedby="login-password-error">
+            <button type="button" class="auth-toggle" data-auth-toggle="password" aria-pressed="false">Show</button>
+        </div><span id="login-password-error" class="auth-error" data-client-error hidden></span>
+    </div>
+    <button class="auth-primary" type="submit" data-auth-submit><span data-auth-text="signIn">Sign in</span><span aria-hidden="true" class="auth-arrow">→</span></button>
+</form>
+<p class="auth-switch"><span data-auth-text="newHere">New to Nafas?</span> <a href="~/Account/Register" data-auth-text="create">Create account</a></p>

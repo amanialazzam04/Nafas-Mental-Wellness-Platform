@@ -1,0 +1,192 @@
+@model Nafas.Models.FamilyDashboardViewModel
+@{
+  Layout = null;
+  var direction = Model.PreferredLanguage == "ar" ? "rtl" : "ltr";
+  ViewData["FamilyUnreadCount"] = Model.Notifications.UnreadCount;
+  var services = new (string Url,string Icon,string Title,string Description,string Action)[] {
+    ("/Family/Learning","book","Learning & Practice","Explore lessons and practice conversations at your own pace.","Explore learning"),
+    ("/Family/SupportGuidance","guide","AI Family Guidance","Explore general family guidance.","Open guidance"),
+    ("/Family/MyLovedOnes","network","My Loved Ones","Review connections and sharing permissions.","Review connections"),
+    ("/Family/Consultations","calendar","Family Consultations","Review requests and confirmed sessions.","Open consultations"),
+    ("/Family/CaregiverWellbeing","heart","Caregiver Wellbeing","Make space for rest and your own needs.","Explore self-care"),
+    ("/Family/HelpSafety","shield","Safety & Crisis Guidance","Find guidance for urgent situations.","Open safety guidance")
+  };
+}
+<!doctype html>
+<html lang="@Model.PreferredLanguage" dir="@direction" data-preferred-language="@Model.PreferredLanguage">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Family Dashboard | Nafas</title>
+  <link rel="stylesheet" href="/family/family.css">
+  <link rel="stylesheet" href="/family/family-i18n.css">
+  <link rel="stylesheet" href="/nafas-guide/guide.css">
+  <link rel="stylesheet" href="/family/family-shell.css" asp-append-version="true">
+  <link rel="stylesheet" href="/family/family-dashboard-premium.css" asp-append-version="true">
+  <link rel="stylesheet" href="/family/family-portal.css" asp-append-version="true">
+<link rel="stylesheet" href="/family/family-ui3.css" asp-append-version="true">
+</head>
+<body class="family-dashboard-page">
+<div class="family-layout family-shell" dir="@direction">
+  @await Html.PartialAsync("_FamilySidebar")
+  <main class="main-content" dir="@direction">
+    @await Html.PartialAsync("_FamilyHeader")
+    <div class="fd-container" data-fp-dashboard data-account="@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value">
+      <section class="fd-hero">
+        <div class="fd-hero-copy">
+          <p class="fd-kicker">FAMILY SPACE</p>
+          <h1>Being there makes a difference.</h1>
+          <p><span>Welcome,</span> <strong data-i18n-ignore>@Model.DisplayName</strong><span> · </span><span>Explore ways to support your loved ones while respecting their choices.</span></p>
+          <a class="fd-primary" href="/Family/SupportGuidance">@await Html.PartialAsync("_FamilyIcon", "guide") Explore supportive guidance</a>
+        </div>
+        <div class="fd-hero-photo" role="img" aria-label="Illustrative image of two adults talking at home"></div>
+      </section>
+      <section aria-labelledby="overview-title" class="fd-section">
+        <div class="fd-section-title"><div><p class="fd-kicker">YOUR OVERVIEW</p><h2 id="overview-title">Family at a glance</h2></div></div>
+        <div class="fd-stats">
+          @foreach (var (icon,label,value) in new (string,string,int)[] {
+            ("network","Connected loved ones",Model.ConnectedLovedOnesCount),
+            ("shield","Connections with shared data",Model.SharedDataConnectionsCount),
+            ("guide","Pending invitations",Model.IncomingRequestsCount + Model.OutgoingRequestsCount),
+            ("calendar","Upcoming confirmed sessions",Model.UpcomingSessions.Count)
+          }) {
+            <article class="fd-stat"><span class="fd-icon">@await Html.PartialAsync("_FamilyIcon", icon)</span><div><strong>@value</strong><p>@label</p></div></article>
+          }
+        </div>
+      </section>
+      <div class="fd-two-col">
+        <section class="fd-card" id="family-loved-ones">
+          <div class="fd-card-title"><span class="fd-icon">@await Html.PartialAsync("_FamilyIcon", "network")</span><div><h2>My Loved Ones</h2><p>Connections and consent</p></div></div>
+          @if (Model.SharedWellness.Count == 0) {
+            <div class="fd-empty"><strong>No accepted connections</strong><p>Connect by email to start. A connection does not grant sharing permission.</p></div>
+          } else {
+            <ul class="fd-list">@foreach (var person in Model.SharedWellness) { <li data-i18n-ignore>@person.PersonalDisplayName</li> }</ul>
+          }
+          <a class="fd-link" href="/Family/MyLovedOnes">Review connections</a>
+        </section>
+        <section class="fd-card" id="family-shared-wellness">
+          <div class="fd-card-title"><span class="fd-icon">@await Html.PartialAsync("_FamilyIcon", "shield")</span><div><h2>Shared wellness updates</h2><p>Only with current consent</p></div></div>
+          @if (Model.SharedWellness.Count == 0) {
+            <div class="fd-empty"><strong>No accepted connections</strong><p>Shared summaries appear only when permissions and subscription eligibility allow them.</p></div>
+          } else {
+            @foreach (var person in Model.SharedWellness) {
+              <article class="fd-person-summary">
+                <h3 data-i18n-ignore>@person.PersonalDisplayName</h3>
+                <p><strong>Mood summary</strong> · <span>@person.MoodStatus</span></p>
+                @if (person.MoodStatus == "Available" && person.MoodCounts.Count > 0) {
+                  <ul>@foreach (var mood in person.MoodCounts) { <li>@mood.MoodValue · @mood.Count</li> }</ul>
+                } else if (person.MoodStatus == "Available") { <p>No wellness records available</p> }
+                <p><strong>Activity summary</strong> · <span>@person.ActivityStatus</span></p>
+                @if (person.ActivityStatus == "Available" && person.ActivityTotalCount > 0) {
+                  <p>Completed activities · @person.ActivityCompletedCount / @person.ActivityTotalCount</p>
+                } else if (person.ActivityStatus == "Available") { <p>No wellness records available</p> }
+              </article>
+            }
+          }
+          <p class="fd-note">Mood and activity permissions are separate. Missing records do not indicate wellbeing.</p>
+        </section>
+      </div>
+      <div class="fd-two-col" data-i18n-ignore>
+        <section class="fd-card">
+          <div class="fd-card-title"><span class="fd-icon">@await Html.PartialAsync("_FamilyIcon", "book")</span><div><h2 data-fp-ar="التعلّم والتدريب">Learning &amp; Practice</h2></div></div>
+          <p data-fp-dashboard-progress></p>
+          <a class="fd-link" href="/Family/Learning" data-fp-ar="تابع التعلّم والتدريب">Continue learning and practice</a>
+        </section>
+        <section class="fd-card">
+          <div class="fd-card-title"><span class="fd-icon">@await Html.PartialAsync("_FamilyIcon", "heart")</span><div><h2 data-fp-ar="العناية بمقدم الدعم">Caregiver Wellbeing</h2></div></div>
+          <p data-fp-ar="خذ لحظة للراحة والاهتمام باحتياجاتك.">Take a moment to rest and notice your own needs.</p>
+          <a class="fd-link" href="/Family/CaregiverWellbeing" data-fp-ar="استكشف العناية بالنفس">Explore self-care</a>
+        </section>
+      </div>
+      <section class="fd-section" aria-labelledby="services-title">
+        <div class="fd-section-title"><div><p class="fd-kicker">FAMILY &amp; SUPPORT SERVICES</p><h2 id="services-title">Explore your resources</h2></div></div>
+        <div class="fd-services">
+          @foreach (var service in services) {
+            <article class="fd-service">
+              <span class="fd-service-art">@await Html.PartialAsync("_FamilyIcon", service.Icon)</span>
+              <div><h3>@service.Title</h3><p>@service.Description</p></div>
+              <a class="fd-link" href="@service.Url">@service.Action</a>
+            </article>
+          }
+        </div>
+      </section>
+      <div class="fd-two-col">
+        <section class="fd-card">
+          <div class="fd-card-title"><span class="fd-icon">@await Html.PartialAsync("_FamilyIcon", "heart")</span><div><h2>Support messages</h2><p>Daily preset-message allowance</p></div></div>
+          @if (Model.SupportUsage.Count == 0) {
+            <div class="fd-empty"><p>No accepted connection currently has Support Messages permission.</p></div>
+          } else {
+            <ul class="fd-list">@foreach (var usage in Model.SupportUsage) {
+              <li><strong data-i18n-ignore>@usage.PersonalDisplayName</strong> · @usage.RemainingToday <span>remaining today</span></li>
+            }</ul>
+          }
+          <a class="fd-link" href="/Family/MyLovedOnes">Review support options</a>
+        </section>
+        <section class="fd-card">
+          <div class="fd-card-title"><span class="fd-icon">@await Html.PartialAsync("_FamilyIcon", "calendar")</span><div><h2>Upcoming consultations</h2><p>Confirmed session schedule</p></div></div>
+          @if (Model.UpcomingSessions.Count == 0) { <div class="fd-empty"><p>No confirmed sessions scheduled.</p></div> }
+          else {
+            <ul class="fd-list">@foreach (var session in Model.UpcomingSessions.Take(3)) {
+              <li><time datetime="@session.SessionStartAt.ToString("O")">@session.SessionStartAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC</time> · @session.SessionStatus</li>
+            }</ul>
+          }
+          @if (Model.ConsultationRequests.Count > 0) { <p>@Model.ConsultationRequests.Count <span>consultation requests</span></p> }
+          <a class="fd-link" href="/Family/Consultations">Review consultations</a>
+        </section>
+      </div>
+      <div class="fd-two-col">
+        <section class="fd-card" id="family-notifications">
+          <div class="fd-card-title"><span class="fd-icon">@await Html.PartialAsync("_FamilyIcon", "bell")</span><div><h2>Recent notifications</h2><p>@Model.Notifications.UnreadCount <span>unread</span></p></div></div>
+          @if (Model.Notifications.Items.Count == 0) { <div class="fd-empty"><p>No notifications yet.</p></div> }
+          else {
+            <ul class="fd-list">@foreach (var item in Model.Notifications.Items.Take(3)) {
+              <li><a href="@item.TargetPath">@item.DisplayText</a>
+                @if (!item.IsRead) {
+                  <form method="post" action="/Family/MarkNotificationRead">@Html.AntiForgeryToken()<input type="hidden" name="notificationId" value="@item.NotificationId"><button class="fd-text-button" type="submit">Mark as read</button></form>
+                }
+              </li>
+            }</ul>
+            <details class="fd-details"><summary>View all notifications</summary>
+              <ul class="fd-list">@foreach (var item in Model.Notifications.Items) {
+                <li><a href="@item.TargetPath">@item.DisplayText</a>
+                  @if (!item.IsRead) { <form method="post" action="/Family/MarkNotificationRead">@Html.AntiForgeryToken()<input type="hidden" name="notificationId" value="@item.NotificationId"><button class="fd-text-button" type="submit">Mark as read</button></form> }
+                </li>
+              }</ul>
+            </details>
+            <form method="post" action="/Family/MarkAllNotificationsRead">@Html.AntiForgeryToken()<button class="fd-text-button" type="submit">Mark all as read</button></form>
+          }
+        </section>
+        <section class="fd-card">
+          <div class="fd-card-title"><span class="fd-icon">@await Html.PartialAsync("_FamilyIcon", "guide")</span><div><h2>Pending invitations</h2><p>Connection requests</p></div></div>
+          @if (Model.IncomingRequestsCount + Model.OutgoingRequestsCount == 0) { <div class="fd-empty"><p>No pending invitations.</p></div> }
+          else {
+            <ul class="fd-list">
+              @foreach (var item in Model.IncomingInvitations.Take(3)) { <li><span>Incoming</span> · <span data-i18n-ignore>@item.DisplayName</span></li> }
+              @foreach (var item in Model.OutgoingInvitations.Take(3)) { <li><span>Outgoing</span> · <span>Request sent</span></li> }
+            </ul>
+          }
+          <a class="fd-link" href="/Family/MyLovedOnes">Review invitations</a>
+        </section>
+      </div>
+      <section class="fd-card fd-status">
+        <span class="fd-icon">@await Html.PartialAsync("_FamilyIcon", "shield")</span>
+        <div><h2>Family subscription and sharing</h2><p><span>Subscription status</span> · <strong>@Model.SubscriptionStatus</strong></p><p>General learning and safety guidance remain available. Shared summaries require current consent and an eligible subscription.</p></div>
+        <a class="fd-link" href="/Family/ProfileSettings">Review account settings</a>
+      </section>
+      <section class="fd-card fd-safety">
+        <span class="fd-icon">@await Html.PartialAsync("_FamilyIcon", "shield")</span>
+        <div><h2>Need urgent support?</h2><p>If someone may be in immediate danger, contact local emergency services or go to the nearest emergency department. Nafas does not monitor emergencies.</p></div>
+        <a class="fd-link" href="/Family/HelpSafety">Open safety guidance</a>
+      </section>
+    </div>
+  </main>
+</div>
+@await Html.PartialAsync("_NafasGuide")
+<script src="/family/family-persistence.js" asp-append-version="true" defer></script>
+<script src="/family/academy-domain.js" asp-append-version="true" defer></script>
+<script src="/family/family-state.js" defer></script>
+<script src="/family/family.js" defer></script>
+<script src="/family/family-i18n.js" defer></script>
+<script src="/family/family-shell.js" asp-append-version="true" defer></script>
+<script src="/family/family-portal.js" asp-append-version="true" defer></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+@* Assignment IDs are selected from the authenticated participant's records. *@
+@{
+    var controller = ViewBag.MessageController as string ?? "Personal";
+}
+<section class="panel private-messaging" data-message-controller="@controller" data-user-id="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value">
+  <h2>Private text messages</h2>
+  <p>Messages are private to the care participants. This is not an emergency or continuously monitored service.</p>
+  @if (ViewBag.MessageAssignments is IEnumerable<Nafas.Models.MessagingAssignment> assignments && assignments.Any())
+  {
+    <label>Care relationship
+      <select id="private-assignment">
+        @foreach (var a in assignments)
+        {
+          <option value="@a.AssignmentId" data-status="@a.Status">@a.AssignmentId · @a.Status</option>
+        }
+      </select>
+    </label>
+    <div id="private-message-list" aria-live="polite"></div>
+    <form id="private-message-form" method="post">
+      @Html.AntiForgeryToken()
+      <label>Message <textarea name="message" maxlength="2000" required></textarea></label>
+      <button type="submit" class="primary-button">Send message</button>
+    </form>
+    <p id="private-message-feedback" role="status"></p>
+    @foreach (var a in assignments.Where(a => a.Status == "Active"))
+    {
+      <form method="post" action="/Care/End">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="assignmentId" value="@a.AssignmentId" />
+        <label>Reason for ending care <input name="reason" maxlength="1000" required /></label>
+        <button type="submit">End care relationship @a.AssignmentId</button>
+      </form>
+    }
+  }
+  else { <p>No care conversations are available.</p> }
+</section>
+<script src="/shared/private-messaging.js" defer></script>

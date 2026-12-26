@@ -1,0 +1,131 @@
+@inject Nafas.Services.AiDevelopment.DemoAiDevelopmentGate DemoAi
+@{ Layout = null; var familyAi = DemoAi.Enabled; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Family Guidance | Nafas</title>
+  <link rel="stylesheet" href="/family/support-guidance.css" asp-append-version="true">
+  <link rel="stylesheet" href="/family/family-shell.css" asp-append-version="true">
+  <link rel="stylesheet" href="/nafas-guide/guide.css" asp-append-version="true">
+  <link rel="stylesheet" href="/family/family-portal.css" asp-append-version="true">
+<link rel="stylesheet" href="/family/family-ui3.css" asp-append-version="true">
+</head>
+<body>
+  <div class="family-layout family-shell">
+    @await Html.PartialAsync("_FamilySidebar")
+    <main class="main-content">
+      @await Html.PartialAsync("_SafetyTransparency", "family")
+      @await Html.PartialAsync("_FamilyHeader")
+      <div class="portal-container">
+        <section class="fg-page" data-i18n-ignore data-server-ai="@(familyAi ? "true" : "false")" data-account="@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value" aria-labelledby="fg-title">
+          <svg class="fg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <symbol id="fg-chat" viewBox="0 0 24 24"><path d="M21 11a8 8 0 0 1-8 8H8l-5 3 1.5-5A8 8 0 1 1 21 11Z"/><path d="M8 10h8m-8 4h5"/></symbol>
+            <symbol id="fg-heart" viewBox="0 0 24 24"><path d="M12 21S3 16 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 7-9 12-9 12Z"/></symbol>
+            <symbol id="fg-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol>
+            <symbol id="fg-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m8 12 3 3 5-6"/></symbol>
+            <symbol id="fg-person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></symbol>
+            <symbol id="fg-leaf" viewBox="0 0 24 24"><path d="M21 3C9 3 3 8 3 15a6 6 0 0 0 6 6c7 0 12-7 12-18ZM4 21c3-6 7-10 13-14"/></symbol>
+            <symbol id="fg-book" viewBox="0 0 24 24"><path d="M12 6c-3-3-7-3-10-2v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 2Zm0 0v15"/></symbol>
+            <symbol id="fg-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+          </svg>
+          <header class="fg-hero">
+            <div class="fg-hero-copy">
+              <p class="fg-kicker"><svg class="fg-icon"><use href="#fg-heart"/></svg><span data-fg="family"></span></p>
+              <h1 id="fg-title" data-fg="hero"></h1>
+              <p data-fg="heroDescription"></p>
+              <a href="@(familyAi ? "#fg-ai-panel" : "#fg-workspace")" class="fg-hero-link"><span data-fg="explore"></span><svg class="fg-icon fg-direction"><use href="#fg-arrow"/></svg></a>
+            </div>
+            <div class="fg-hero-image" role="img" data-fg-aria="heroImage"></div>
+          </header>
+          <section class="fg-section" aria-labelledby="fg-topics-title">
+            <div class="fg-heading"><div><p class="fg-kicker" data-fg="quick"></p><h2 id="fg-topics-title" data-fg="topics"></h2></div><p data-fg="topicsDescription"></p></div>
+            <div class="fg-topic-grid" id="fg-topics"></div>
+          </section>
+          @if (familyAi)
+          {
+            <section class="fg-section fg-workspace" id="fg-ai-panel" aria-labelledby="fg-ai-title">
+              <h2 id="fg-ai-title" data-fai="title"></h2>
+              <p data-fai="notice"></p>
+              <p id="fg-ai-consent-text"></p>
+              <form id="fg-ai-token" hidden>@Html.AntiForgeryToken()</form>
+              <label><input type="checkbox" id="fg-ai-agree" /> <span data-fai="agree"></span></label>
+              <div class="fg-controls">
+                <button type="button" id="fg-ai-grant" data-fai="grant" disabled></button>
+                <button type="button" id="fg-ai-withdraw" data-fai="withdraw" disabled></button>
+                <button type="button" id="fg-ai-clear" data-fai="clear"></button>
+              </div>
+              <div id="fg-ai-history" class="fg-transcript" role="log" aria-live="polite"></div>
+              <form id="fg-ai-form">
+                <label for="fg-ai-input" data-fai="question"></label>
+                <div class="fg-compose"><textarea id="fg-ai-input" maxlength="1000" rows="2" required></textarea><button type="submit" id="fg-ai-send" data-fai="send" disabled></button></div>
+                <button type="button" id="fg-ai-cancel" data-fai="cancel" hidden></button>
+              </form>
+              <p id="fg-ai-status" role="status"></p>
+              <a href="/Family/HelpSafety" data-fai="safety"></a>
+            </section>
+          }
+          <section class="fg-section fg-workspace" id="fg-workspace" aria-labelledby="fg-workspace-title">
+            <div class="fg-work-header">
+              <div class="fg-mark"><svg class="fg-icon"><use href="#fg-chat"/></svg></div>
+              <div><p class="fg-kicker" data-fg="workspace"></p><h2 id="fg-workspace-title" data-fg="workspaceTitle"></h2></div>
+              <span class="fg-status"><span class="fg-status-dot"></span><span data-fg="unavailable"></span></span>
+            </div>
+            <p class="fg-status-note" data-fg="statusNote"></p>
+            <div class="fg-work-grid">
+              <aside class="fg-suggestions">
+                <h3 data-fg="questions"></h3>
+                <div id="fg-questions"></div>
+              </aside>
+              <div class="fg-conversation">
+                <div class="fg-controls">
+                  <button type="button" id="fg-new" data-fg="new"></button>
+                  <button type="button" id="fg-delete" data-fg="delete" disabled></button>
+                </div>
+                <div id="fg-history" class="fg-history" hidden></div>
+                <div id="fg-transcript" class="fg-transcript" role="log" aria-live="polite" aria-relevant="additions"></div>
+                <div id="fg-recommendation" class="fg-recommendation" hidden></div>
+                <form id="fg-form">
+                  <label for="fg-input" data-fg="yourQuestion"></label>
+                  <div class="fg-compose"><textarea id="fg-input" rows="2" maxlength="1000" required data-fg-placeholder="placeholder"></textarea><button type="submit" data-fg="send"></button></div>
+                  <p class="fg-hint" data-fg="privacyHint"></p>
+                </form>
+              </div>
+            </div>
+          </section>
+          <section class="fg-section" aria-labelledby="fg-library-title">
+            <div class="fg-heading"><div><p class="fg-kicker" data-fg="education"></p><h2 id="fg-library-title" data-fg="library"></h2></div></div>
+            <div class="fg-filters" id="fg-filters" role="group" data-fg-aria="filterLabel"></div>
+            <div class="fg-library" id="fg-library"></div>
+            <p class="fg-hint" data-fg="educationNote"></p>
+          </section>
+          <section class="fg-section" aria-labelledby="fg-prompt-title">
+            <div class="fg-prompt-panel">
+              <p class="fg-kicker" data-fg="guided"></p><h2 id="fg-prompt-title" data-fg="promptTitle"></h2>
+              <form id="fg-prompt-form"><label for="fg-prompt-select" data-fg="promptLabel"></label><div class="fg-compose"><select id="fg-prompt-select" required></select><button type="submit" data-fg="show"></button></div></form>
+              <p id="fg-prompt-response" role="status"></p>
+            </div>
+          </section>
+          <section class="fg-section" aria-labelledby="fg-related-title">
+            <div class="fg-heading"><div><p class="fg-kicker" data-fg="next"></p><h2 id="fg-related-title" data-fg="related"></h2></div></div>
+            <div class="fg-related" id="fg-related"></div>
+            <p class="fg-safety" data-fg="safety"></p>
+          </section>
+        </section>
+      </div>
+    </main>
+  </div>
+  @await Html.PartialAsync("_NafasGuide")
+  <script src="/family/family-state.js" defer></script>
+  <script src="/family/family.js" defer></script>
+  <script src="/family/family-i18n.js" defer></script>
+  <script src="/family/support-guidance.js" asp-append-version="true" defer></script>
+  @if (familyAi)
+  {
+    <script src="/family/family-ai-development.js" asp-append-version="true" defer></script>
+  }
+  <script src="/family/family-shell.js" asp-append-version="true" defer></script>
+<script src="/family/family-portal.js" asp-append-version="true" defer></script>
+</body>
+</html>

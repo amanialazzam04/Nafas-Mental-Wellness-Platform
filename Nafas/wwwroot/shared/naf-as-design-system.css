@@ -1,0 +1,151 @@
+/* Nafas UI-1: reusable tokens and components, scoped to opted-in pilot surfaces. */
+:root {
+  --ui-ink:#123b4a; --ui-accent:#126f76; --ui-accent-hover:#0c5960;
+  --ui-sage:#e4f1ee; --ui-bg:#f6f8fa; --ui-surface:#fff;
+  --ui-text:#20343e; --ui-muted:#526570; --ui-line:#dce5e8;
+  --ui-positive:#17634d; --ui-positive-bg:#e3f3eb;
+  --ui-pending:#72500a; --ui-pending-bg:#fff2d8;
+  --ui-danger:#963c38; --ui-radius:12px; --ui-shadow:0 8px 24px rgba(18,59,74,.07);
+  --ui-font:"Inter","Segoe UI",Arial,sans-serif;
+  --ui-font-ar:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  --ui-space-1:4px; --ui-space-2:8px; --ui-space-3:12px; --ui-space-4:16px;
+  --ui-space-6:24px; --ui-space-8:32px;
+}
+.ui-pilot {color:var(--ui-text);font-family:var(--ui-font);overflow-wrap:anywhere}
+.ui-pilot:lang(ar) {font-family:var(--ui-font-ar)}
+.ui-pilot :is(h1,h2,h3,h4) {color:var(--ui-ink);letter-spacing:normal;line-height:1.3}
+.ui-pilot :is(button,a,input,select,textarea,summary):focus-visible {outline:3px solid var(--ui-accent);outline-offset:3px}
+.ui-ar {display:none}
+html[lang^="ar"] .ui-en {display:none}
+html[lang^="ar"] .ui-ar {display:inline}
+.ui-badge {display:inline-flex;align-items:center;gap:6px;border-radius:100px;padding:4px 10px;font-size:13px;font-weight:650;line-height:1.5;white-space:normal}
+.ui-badge-positive {background:var(--ui-positive-bg);color:var(--ui-positive)}
+.ui-badge-pending {background:var(--ui-pending-bg);color:var(--ui-pending)}
+.ui-badge-muted {background:#edf1f3;color:#475965}
+.ui-badge-info {background:var(--ui-sage);color:#155c62}
+.ui-empty {padding:14px 16px;border-radius:var(--ui-radius);background:var(--ui-bg);color:var(--ui-muted)}
+.ui-notifications {display:grid;gap:0}
+.ui-notice-row {display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--ui-line)}
+.ui-notice-row:last-child {border-bottom:0}
+.ui-notice-icon {display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:10px;background:var(--ui-sage);color:var(--ui-accent)}
+.ui-notice-content {flex:1;min-width:0}
+.ui-notice-content time {display:block;color:var(--ui-muted);font-size:13px}
+.ui-pilot .ui-action, .ui-pilot .sessions-primary {background:var(--ui-accent);color:white;border:1px solid var(--ui-accent);border-radius:8px;padding:10px 16px;font-weight:650;cursor:pointer}
+.ui-pilot .ui-action:hover,.ui-pilot .sessions-primary:hover {background:var(--ui-accent-hover)}
+.ui-pilot .ui-action-secondary,.ui-pilot .sessions-secondary {background:white;color:var(--ui-ink);border:1px solid var(--ui-line);border-radius:8px;padding:10px 15px;font-weight:650;cursor:pointer}
+.ui-pilot .ui-action-danger {background:white;color:var(--ui-danger);border:1px solid #dfb8b5;border-radius:8px;padding:10px 15px;font-weight:650;cursor:pointer}
+.ui-pilot :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=hidden]) {border-color:var(--ui-line);border-radius:8px;color:var(--ui-text);background:white}
+.ui-pilot :is(.sessions-surface,.th-metric,.th-agenda-row) {overflow-wrap:anywhere}
+.ui-pilot .sessions-directory,.ui-pilot .sessions-booking-grid {align-items:stretch;gap:16px}
+.ui-pilot .sessions-therapist {display:flex;flex-direction:column;align-items:flex-start;background:white;border:1px solid var(--ui-line);border-radius:var(--ui-radius);padding:20px}
+.ui-pilot .sessions-therapist .sessions-actions {margin-top:auto;padding-top:14px}
+.ui-pilot .sessions-person-heading {display:flex;align-items:center;gap:12px}
+.ui-pilot .sessions-avatar {background:var(--ui-sage);color:var(--ui-accent);border-radius:12px;width:48px;height:48px}
+.ui-pilot .sessions-dialog {border:1px solid var(--ui-line);border-radius:16px;box-shadow:var(--ui-shadow)}
+.ui-pilot .ui-date-block {display:flex;align-items:center;gap:10px;color:var(--ui-muted);font-size:14px}
+.ui-pilot .ui-pilot-header {padding:24px;background:var(--ui-sage);border-radius:16px;margin-bottom:22px;border:1px solid var(--ui-line)}
+.ui-pilot .ui-pilot-header h1 {font-size:clamp(26px,3vw,38px);margin:4px 0}
+.ui-pilot .ui-pilot-header p {color:var(--ui-muted);margin:0}
+.ui-pilot .ui-decision-form {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ui-pilot .ui-decision-form button {min-height:42px}
+.ui-pilot .ui-profile-facts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.ui-pilot .ui-profile-facts div {background:var(--ui-bg);padding:12px;border-radius:8px}
+.ui-pilot .ui-profile-facts dt {font-size:13px;color:var(--ui-muted)}
+.ui-pilot .ui-profile-facts dd {margin:3px 0 0;font-weight:600}
+.ui-pilot .ui-session-filters {display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.ui-pilot .ui-session-filters button[aria-pressed=true] {background:var(--ui-sage);color:var(--ui-ink);border-color:var(--ui-accent)}
+/* Optional shared components for pilot views and future approved adoption. */
+.ui-card {background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--ui-radius);padding:var(--ui-space-6)}
+.ui-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:var(--ui-space-4)}
+.ui-table-wrap {max-width:100%;overflow:auto;border:1px solid var(--ui-line);border-radius:var(--ui-radius)}
+.ui-table {width:100%;border-collapse:collapse;text-align:start;background:var(--ui-surface)}
+.ui-table :is(th,td) {padding:12px 16px;text-align:start;border-bottom:1px solid var(--ui-line);vertical-align:top}
+.ui-table th {background:var(--ui-bg);color:var(--ui-ink);font-weight:650}
+.ui-table tr:last-child td {border-bottom:0}
+.ui-modal {color:var(--ui-text);background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:16px;box-shadow:var(--ui-shadow);max-width:min(640px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}
+.ui-modal::backdrop {background:rgba(18,59,74,.38)}
+.ui-field {display:grid;gap:var(--ui-space-2);color:var(--ui-text)}
+.ui-loading {padding:var(--ui-space-4);color:var(--ui-muted);background:var(--ui-bg);border-radius:var(--ui-radius)}
+.ui-icon {width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}
+@media(max-width:640px) {
+  .ui-pilot .ui-profile-facts {grid-template-columns:1fr}
+  .ui-notice-row {align-items:flex-start;flex-wrap:wrap}
+  .ui-pilot .ui-pilot-header {padding:16px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .ui-pilot * {scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+
+/* UI-1.1: refined pilot typography, profiles and workspace components. */
+.ui-pilot {font-size:15px;line-height:1.55}
+.ui-pilot:lang(ar), html[lang^="ar"] .ui-pilot {font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+.ui-pilot :is(h1,h2,h3,h4) {font-weight:700;letter-spacing:normal}
+.ui-pilot h1 {font-size:clamp(27px,2.6vw,38px)}
+.ui-pilot h2 {font-size:clamp(22px,2vw,28px)}
+.ui-pilot h3 {font-size:19px}
+.ui-pilot :is(.sessions-bio,.sessions-profile-intro,.sessions-specialty,.th-muted) {color:var(--ui-muted);line-height:1.65}
+.ui-pilot .sessions-filters {display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:12px;align-items:end;border-radius:var(--ui-radius);box-shadow:none}
+.ui-pilot .sessions-filters label {min-width:0;font-size:14px}
+.ui-pilot .sessions-filters :is(input,select) {min-height:42px}
+.ui-pilot .sessions-directory {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ui-pilot .sessions-therapist {gap:8px;min-width:0;padding:20px;border-radius:var(--ui-radius);box-shadow:var(--ui-shadow)}
+.ui-pilot .sessions-therapist > * {margin-block:0}
+.ui-pilot .sessions-person-heading {align-items:center;min-width:0}
+.ui-pilot .sessions-person-heading > div {min-width:0}
+.ui-pilot .sessions-person-heading h3,.ui-pilot .sessions-person-heading h2 {margin:0;color:var(--ui-ink)}
+.ui-pilot .sessions-person-heading p {margin:2px 0 0;color:var(--ui-muted)}
+.ui-pilot .sessions-bio {display:block;overflow:visible;-webkit-line-clamp:unset}
+.ui-pilot .sessions-bio-more {color:var(--ui-muted);font-size:14px}
+.ui-pilot .sessions-bio-more summary {color:var(--ui-accent);font-weight:650;cursor:pointer}
+.ui-pilot .sessions-bio-more p {margin:6px 0}
+.ui-pilot .sessions-specialty strong {color:var(--ui-ink);margin-inline-end:6px}
+.ui-pilot .sessions-price {color:var(--ui-ink)!important;font-weight:700;font-variant-numeric:tabular-nums}
+.ui-pilot .ui-price-duration {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums}
+.ui-pilot .ui-duration {white-space:nowrap}
+.ui-pilot .sessions-therapist .sessions-actions {width:100%;margin-top:auto;padding-top:12px;border-top:1px solid var(--ui-line)}
+.ui-pilot .sessions-dialog {width:min(600px,calc(100vw - 28px));padding:clamp(18px,3vw,28px);border-radius:16px;color:var(--ui-text)}
+.ui-pilot .sessions-dialog .sessions-person-heading {padding-inline-end:34px;padding-bottom:14px;border-bottom:1px solid var(--ui-line);margin-bottom:16px}
+.ui-pilot .sessions-dialog h3 {font-size:17px;margin:14px 0 6px}
+.ui-pilot .sessions-profile-intro {white-space:pre-wrap}
+.ui-pilot .sessions-dialog .ui-profile-facts {gap:8px}
+.ui-pilot .ui-profile-facts div {background:var(--ui-bg);border:1px solid var(--ui-line);padding:12px;border-radius:8px}
+.ui-pilot .ui-profile-facts dd {color:var(--ui-ink);overflow-wrap:anywhere}
+.ui-pilot .sessions-dialog ul {padding-inline-start:22px;color:var(--ui-muted)}
+.ui-pilot .sessions-dialog li {margin-block:6px}
+.ui-pilot .sessions-booking-grid {grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.ui-pilot .sessions-booking-grid .sessions-surface {display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:var(--ui-radius);box-shadow:var(--ui-shadow)}
+.ui-pilot .sessions-booking-grid .sessions-surface > * {margin-block:0}
+.ui-pilot .sessions-booking-grid .sessions-actions {margin-top:auto;padding-top:10px}
+.ui-pilot .ui-state-pair {display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.ui-pilot .ui-state-pair p {display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0;color:var(--ui-muted);font-size:14px}
+.ui-pilot .ui-date-block {flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.ui-pilot .ui-therapist-dashboard .ui-pilot-header {padding:20px 24px;background:var(--ui-sage)}
+.ui-pilot .ui-therapist-dashboard .th-priority {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-block:12px 20px}
+.ui-pilot .ui-therapist-dashboard .th-metric {display:flex;flex-direction:column;gap:8px;justify-content:space-between;padding:16px;background:white;border:1px solid var(--ui-line);border-radius:var(--ui-radius);color:var(--ui-ink)}
+.ui-pilot .ui-therapist-dashboard .th-metric span {font-size:14px;color:var(--ui-muted)}
+.ui-pilot .ui-therapist-dashboard .th-metric strong {font-size:26px;line-height:1.2}
+.ui-pilot .ui-therapist-dashboard .panel,.ui-pilot .ui-appointments-workspace .panel {border:1px solid var(--ui-line);border-radius:var(--ui-radius);padding:18px;box-shadow:none}
+.ui-pilot .th-agenda-row {padding:14px;border:1px solid var(--ui-line);border-radius:10px;background:var(--ui-bg);margin-block:8px}
+.ui-pilot .ui-appointments-workspace .th-agenda-row h3 {margin:0 0 6px}
+.ui-pilot .ui-notice-row {padding:12px 0}
+.ui-pilot .ui-notice-content a {color:var(--ui-ink);font-weight:600}
+.ui-pilot .ui-decision-form {padding-top:10px;border-top:1px solid var(--ui-line)}
+@media(min-width:1200px) {
+  body.personal-sessions:has(.ng-panel[hidden]) .main-content {margin-inline-end:68px}
+  body.personal-sessions .ng-guide > .ng-launcher {inset-inline-end:10px}
+}
+@media(max-width:1199px) {
+  body.personal-sessions:has(.ng-panel[hidden]) .app-layout {height:calc(100dvh - 70px);overflow-y:auto}
+  body.personal-sessions:has(.ng-panel[hidden]) #personal-sidebar {height:calc(100dvh - 70px)}
+  body.personal-sessions:has(.ng-panel[hidden])::after {content:"";position:fixed;inset-inline:0;inset-block-end:0;height:70px;background:var(--ui-bg);border-top:1px solid var(--ui-line);pointer-events:none}
+  body.personal-sessions:has(.ng-panel[hidden]) .ng-guide > .ng-launcher {inset-block-end:8px;inset-inline-end:12px}
+  .ui-pilot .sessions-filters {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:768px) {
+  .ui-pilot .sessions-filters {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ui-pilot .sessions-directory,.ui-pilot .sessions-booking-grid {grid-template-columns:minmax(0,1fr)}
+  .ui-pilot .sessions-therapist {padding:16px}
+  .ui-pilot .ui-therapist-dashboard .th-priority {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ui-pilot .ui-profile-facts {grid-template-columns:minmax(0,1fr)}
+  .ui-pilot .sessions-dialog .sessions-person-heading {padding-inline-end:30px}
+}

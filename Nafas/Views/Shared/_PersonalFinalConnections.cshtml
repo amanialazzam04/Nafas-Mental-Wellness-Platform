@@ -1,0 +1,79 @@
+@model Nafas.Models.FamilyConnectionManagementViewModel
+          <form id="support-invite-form" class="support-invite-form" method="post" action="/Personal/RequestConnection">
+            @Html.AntiForgeryToken()
+            <h3>Connect a Family Member</h3>
+            <div class="support-invite-fields">
+              <label>Email address<input id="support-invite-email" name="Email" type="email" maxlength="254" autocomplete="email" required></label>
+            </div>
+            <button type="submit" class="primary-button">Send connection request</button>
+            <p class="family-share-feedback" role="status" aria-live="polite">@Model.Feedback</p>
+          </form>
+          <div id="family-connection-manager" aria-live="polite">
+            @if (Model.Incoming.Count == 0 && Model.Outgoing.Count == 0 && Model.Accepted.Count == 0 && Model.History.Count == 0)
+            { <p class="support-network-empty">No Family connections or requests yet.</p> }
+            @foreach (var connection in Model.Incoming)
+            {
+              <article class="family-share-card"><div class="support-contact-heading"><h3 data-i18n-ignore>@connection.OtherUserName</h3><span class="support-network-status">Pending</span></div><p class="support-contact-meta" data-i18n-ignore>@connection.OtherUserEmail</p>
+                <div class="family-share-actions">
+                  <form method="post" action="/Personal/UpdateConnection">@Html.AntiForgeryToken()<input type="hidden" name="ConnectionId" value="@connection.ConnectionId"><input type="hidden" name="Action" value="accept"><button class="primary-button" type="submit">Accept connection</button></form>
+                  <form method="post" action="/Personal/UpdateConnection">@Html.AntiForgeryToken()<input type="hidden" name="ConnectionId" value="@connection.ConnectionId"><input type="hidden" name="Action" value="reject"><button class="outline-button" type="submit">Reject</button></form>
+                </div>
+              </article>
+            }
+            @foreach (var connection in Model.Outgoing)
+            {
+              <article class="family-share-card"><div class="support-contact-heading"><h3 data-i18n-ignore>@connection.OtherUserName</h3><span class="support-network-status">Pending</span></div><p class="support-contact-meta" data-i18n-ignore>@connection.OtherUserEmail</p>
+                <form method="post" action="/Personal/UpdateConnection">@Html.AntiForgeryToken()<input type="hidden" name="ConnectionId" value="@connection.ConnectionId"><input type="hidden" name="Action" value="cancel"><button class="revoke-button" type="submit">Cancel request</button></form>
+              </article>
+            }
+            @foreach (var connection in Model.Accepted)
+            {
+              <article class="family-share-card"><div class="support-contact-heading"><h3 data-i18n-ignore>@connection.OtherUserName</h3><span class="support-network-status">Accepted</span></div><p class="support-contact-meta" data-i18n-ignore>@connection.OtherUserEmail</p>
+                <form method="post" action="/Personal/UpdateConnection">@Html.AntiForgeryToken()<input type="hidden" name="ConnectionId" value="@connection.ConnectionId"><input type="hidden" name="Action" value="revoke"><button class="revoke-button" type="submit">Revoke connection</button></form>
+              </article>
+            }
+            @foreach (var connection in Model.PermissionConnections)
+            {
+              <section class="family-share-card" aria-label="Family permission settings">
+                <div class="support-contact-heading"><h3 data-i18n-ignore>@connection.OtherUserName</h3><span class="support-network-status">Accepted</span></div>
+                <p class="support-contact-meta" data-i18n-ignore>@connection.OtherUserEmail</p>
+                <details class="pf-editor"><summary>Manage sharing permissions</summary>
+                <p class="field-hint">Explicit permissions are separate. Nothing is selected automatically; private journals and AI conversations are never shared with Family Members.</p>
+                @foreach (var permission in connection.Permissions)
+                {
+                  <div class="setting-row" data-family-permission="@permission.Code">
+                    <div class="setting-text">
+                      <h4>@permission.Name</h4>
+                      <p>@permission.Description</p>
+                      <p class="field-hint">@permission.PermissionStatus</p>
+                      <p class="field-hint"><strong>@permission.FeatureStatus</strong></p>
+                      <details>
+                        <summary>Permission history</summary>
+                        @if (permission.History.Count == 0)
+                        { <p>No permission changes have been recorded.</p> }
+                        else
+                        {
+                          <ol>
+                            @foreach (var entry in permission.History)
+                            { <li>@entry.Action · @entry.ChangedAtUtc.ToString("yyyy-MM-dd HH:mm 'UTC'")</li> }
+                          </ol>
+                        }
+                      </details>
+                    </div>
+                    <div class="family-share-actions">
+                      <form method="post" action="/Personal/UpdateFamilyPermission">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="ConnectionId" value="@connection.ConnectionId">
+                        <input type="hidden" name="PermissionCode" value="@permission.Code">
+                        <input type="hidden" name="Enable" value="@(!permission.IsEnabled ? "true" : "false")">
+                        <button class="@(permission.IsEnabled ? "revoke-button" : "primary-button")" type="submit">@(permission.IsEnabled ? "Revoke permission" : "Enable permission")</button>
+                      </form>
+                    </div>
+                  </div>
+                }
+                </details>
+              </section>
+            }
+            @foreach (var connection in Model.History)
+            { <article class="family-share-card"><div class="support-contact-heading"><h3 data-i18n-ignore>@connection.OtherUserName</h3><span class="support-network-status">@connection.Status</span></div></article> }
+          </div>

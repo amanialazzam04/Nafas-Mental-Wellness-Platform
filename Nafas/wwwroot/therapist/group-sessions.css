@@ -1,0 +1,121 @@
+/* Group Sessions page rules. Shared Nafas and Therapist design tokens come from the linked stylesheets. */
+.group-sessions-page > .portal-container > a.secondary-button {
+  margin-bottom: 16px;
+}
+
+.group-sessions-page > .portal-container > h1 {
+  margin: 0 0 8px;
+  color: var(--navy);
+  font: 700 clamp(25px, 3vw, 35px)/1.2 "Manrope", sans-serif;
+  letter-spacing: -.8px;
+}
+
+.group-sessions-page > .portal-container > .page-description {
+  max-width: 760px;
+  margin: 0 0 20px;
+  color: var(--muted);
+}
+
+.group-sessions-page #group-form > label {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.group-sessions-page #group-form > label.full-field {
+  grid-column: 1 / -1;
+}
+
+.group-sessions-page #group-form input:not([type="checkbox"]),
+.group-sessions-page #group-form select,
+.group-sessions-page #group-form textarea {
+  width: 100%;
+  min-height: 43px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+}
+
+.group-sessions-page #group-form textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.group-sessions-page #group-form input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-inline-end: 7px;
+  accent-color: var(--teal);
+  vertical-align: middle;
+}
+
+.group-sessions-page #group-form > button.primary-button,
+.group-sessions-page #group-feedback {
+  grid-column: 1 / -1;
+}
+
+.group-sessions-page #group-feedback {
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.group-sessions-page #group-list {
+  display: grid;
+  gap: 14px;
+}
+
+.group-sessions-page #group-list > article {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(11, 69, 109, .06);
+}
+
+.group-sessions-page #group-list > article h3,
+.group-sessions-page #group-list > article h4 {
+  color: var(--navy);
+  font-family: "Manrope", sans-serif;
+}
+
+.group-sessions-page #group-list > article > p {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.group-sessions-page #group-list > article > section {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--pale);
+}
+
+.group-sessions-page #group-list > article button {
+  justify-self: start;
+}
+
+@media (max-width: 640px) {
+  .group-sessions-page #group-form.form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .group-sessions-page #group-form > label.full-field,
+  .group-sessions-page #group-form > button.primary-button,
+  .group-sessions-page #group-feedback {
+    grid-column: 1;
+  }
+
+  .group-sessions-page #group-list > article {
+    padding: 14px;
+  }
+}

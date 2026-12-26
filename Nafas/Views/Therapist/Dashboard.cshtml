@@ -1,0 +1,93 @@
+@model TherapistWorkspace
+@{
+  Layout = "_TherapistLayout";
+  var today = Nafas.Data.ConsultationOperations.JordanTime(DateTimeOffset.UtcNow)[..10];
+  var agenda = Model.MediaSessions.Where(s => s.Status == "Scheduled" &&
+    s.End > DateTimeOffset.UtcNow && Nafas.Data.ConsultationOperations.JordanTime(s.Start).StartsWith(today)).OrderBy(s=>s.Start).ToList();
+  var upcoming = Model.MediaSessions.Where(s => s.Status == "Scheduled" && s.Start > DateTimeOffset.UtcNow)
+    .OrderBy(s=>s.Start).Take(4).ToList();
+}
+<div class="ui-therapist-dashboard">
+<section class="ui-pilot-header">
+  <p class="th-kicker">Professional workspace</p>
+  <h1 class="th-greeting"><span>Welcome,</span> <bdi data-i18n-ignore>@Model.Name</bdi></h1>
+  <p data-i18n-ignore><span class="ui-en">@Nafas.Presentation.UiDisplay.Day(DateTimeOffset.UtcNow, false)</span><span class="ui-ar" lang="ar">@Nafas.Presentation.UiDisplay.Day(DateTimeOffset.UtcNow, true)</span></p>
+</section>
+<h2 class="ui-section-title">Priority overview</h2>
+<div class="th-priority">
+  <a class="th-metric" href="/Therapist/Sessions"><span class="th-metric-icon" aria-hidden="true">@await Html.PartialAsync("_TherapistIcon","calendar")</span><span class="th-metric-label">Today's appointments</span><strong>@agenda.Count</strong></a>
+  <a class="th-metric" href="/Therapist/ConsultationsRequests"><span class="th-metric-icon" aria-hidden="true">@await Html.PartialAsync("_TherapistIcon","check")</span><span class="th-metric-label">Pending consultation requests</span><strong>@Model.Pending</strong></a>
+  <a class="th-metric" href="/Therapist/MyClients"><span class="th-metric-icon" aria-hidden="true">@await Html.PartialAsync("_TherapistIcon","users")</span><span class="th-metric-label">Active clients</span><strong>@Model.Clients</strong></a>
+  <a class="th-metric" href="/Therapist/AlertsFollowUp"><span class="th-metric-icon" aria-hidden="true">@await Html.PartialAsync("_TherapistIcon","message")</span><span class="th-metric-label">Assigned follow-ups</span><strong>@Model.FollowUps</strong></a>
+</div>
+<div class="th-columns">
+  <section class="panel">
+    <h2>Daily agenda</h2>
+    @if (agenda.Count == 0) { <p class="th-empty">No confirmed appointments today.</p> }
+    @foreach (var session in agenda) {
+      <article class="th-agenda-row">
+        <strong data-i18n-ignore><bdi>@session.Beneficiary</bdi></strong>
+        <p>@await Html.PartialAsync("_UiDate", session.Start) <span class="ui-inline-status">@await Html.PartialAsync("_UiStatus", session.Status)</span></p>
+        <a asp-controller="Appointments" asp-action="Index" asp-route-requestId="@session.RequestId">Manage appointment</a>
+        @if(session.CanOpenMedia) { <a asp-controller="Media" asp-action="Waiting" asp-route-sessionId="@session.Id">Consultation waiting room</a> }
+      </article>
+    }
+    <a href="/Therapist/Sessions">View appointments</a>
+  </section>
+  <section class="panel">
+    <h2>Professional setup</h2>
+    <ul class="th-status-list">
+      <li><span>Account approved</span><strong>Approved</strong></li>
+      <li><span>Directory visibility</span><strong>@(Model.Listed ? "Listed" : "Hidden")</strong></li>
+      <li><span>Availability</span><strong>@Model.Availability</strong></li>
+      <li><span>Consultation prices</span><strong>@(Model.Prices.Any(p=>p.IsEffective) ? "Approved" : Model.Prices.Count > 0 ? "Submitted" : "Not configured")</strong></li>
+    </ul>
+    <a href="/Therapist/ProfileSettings">Professional Profile</a>
+  </section>
+</div>
+<section class="panel">
+  <h2>Upcoming appointments</h2>
+  @if (upcoming.Count == 0) { <p class="ui-empty">No upcoming appointments.</p> }
+  @foreach (var session in upcoming) {
+    <article class="th-agenda-row">
+      <strong data-i18n-ignore><bdi>@session.Beneficiary</bdi></strong>
+      <p>@await Html.PartialAsync("_UiDate", session.Start) <span class="ui-inline-status">@await Html.PartialAsync("_UiStatus", session.Status)</span></p>
+      <a asp-controller="Appointments" asp-action="Index" asp-route-requestId="@session.RequestId">Manage appointment</a>
+    </article>
+  }
+</section>
+<div class="th-columns">
+  <section class="panel">
+    <h2>Action center</h2>
+    <div class="th-action-list">
+      <a href="/Therapist/ConsultationsRequests"><span>@Model.Pending · </span><span>Pending consultation requests</span></a>
+      <a href="/Therapist/AlertsFollowUp"><span>@Model.FollowUps · </span><span>Assigned follow-ups</span></a>
+      <a href="/Therapist/GroupSessions"><span>@Model.ParticipationRequests · </span><span>Participation requests</span></a>
+      <a href="/Therapist/GroupSessions"><span>@Model.PendingGroups · </span><span>Groups pending review</span></a>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Practice overview</h2>
+    <p><span>Completed sessions</span> · @Model.Completed</p><p><span>Group sessions</span> · @Model.Groups</p>
+    <a href="/Therapist/ReportsProgress">Reports &amp; Progress</a>
+    <a asp-controller="Therapist" asp-action="Earnings">Earnings &amp; Payments</a>
+  </section>
+</div>
+<section class="panel">
+  <h2>Quick actions</h2>
+  <div class="th-links">
+    <a href="/Therapist/MyClients">My Clients</a><a href="/Therapist/ConsultationsRequests">Appointments</a>
+    <a href="/Therapist/GroupSessions#create-group">Create group</a>
+    <a href="/Therapist/AlertsFollowUp">Alerts &amp; Follow-up</a>
+    <a href="/Therapist/ProfileSettings">Professional Profile</a>
+  </div>
+</section>
+<partial name="_TherapistCareAgreements" model="Model.Agreements" />
+<section class="panel th-notifications-panel" id="notifications">
+  <h2>Recent notifications</h2>
+  @if (ViewBag.Notifications is NotificationListViewModel notifications) {
+    @await Html.PartialAsync("_UiNotifications", notifications)
+  }
+</section>
+
+</div>

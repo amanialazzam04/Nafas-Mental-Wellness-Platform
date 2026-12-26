@@ -1,0 +1,24 @@
+@model List<Nafas.Models.TherapistAvailabilityWindow>
+@{ Layout = "_TherapistLayout"; }
+<div class="page-heading"><p class="eyebrow">Professional setup</p><h1>Availability</h1></div>
+<section class="panel">
+  <p>Enter Jordan local time. Windows cannot overlap.</p>
+  <form asp-controller="Availability" asp-action="Add" method="post" class="form-grid">
+    <label>Start<input type="datetime-local" name="startLocal" required></label>
+    <label>End<input type="datetime-local" name="endLocal" required></label>
+    <button class="primary-button" type="submit">Add window</button>
+  </form>
+</section>
+<section class="panel"><h2>Availability windows</h2>
+  @if(Model.Count==0) { <p class="th-empty">No availability windows.</p> }
+  @foreach(var w in Model) {
+    <article class="th-agenda-row">
+      <p>@Nafas.Data.ConsultationOperations.JordanTime(w.StartsAt) – @Nafas.Data.ConsultationOperations.JordanTime(w.EndsAt)</p>
+      <form asp-controller="Availability" asp-action="Remove" method="post">
+        <input type="hidden" name="windowId" value="@w.AvailabilityWindowId">
+        <button class="secondary-button" type="submit">Remove window</button>
+      </form>
+    </article>
+  }
+  <a href="/Therapist/ProfileSettings">Back to professional profile</a>
+</section>

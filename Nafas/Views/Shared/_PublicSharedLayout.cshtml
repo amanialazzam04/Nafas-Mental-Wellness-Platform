@@ -1,0 +1,25 @@
+@{ Layout = null; }
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@ViewData["Title"] | Nafas</title>
+<link rel="stylesheet" href="~/shared/i18n.css" asp-append-version="true">
+<link rel="stylesheet" href="~/shared/public-ui6.css" asp-append-version="true">
+<link rel="stylesheet" href="~/nafas-guide/guide.css" asp-append-version="true">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@@400;500;600;700&family=Playfair+Display:wght@@500;600;700&family=Tajawal:wght@@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@@400;500;600;700&family=Playfair+Display:wght@@500;600;700&family=Tajawal:wght@@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@@400;500;600;700&family=Playfair+Display:wght@@500;600;700&family=Tajawal:wght@@400;500;700;800&display=swap" rel="stylesheet"></noscript>
+</head>
+<body class="public-page">
+<a class="skip-link" href="#public-main"><span data-i18n-ignore data-public-en="Skip to content" data-public-ar="انتقل إلى المحتوى">Skip to content</span></a>
+<header class="public-header"><div class="public-header-inner">
+<a href="/" aria-label="Nafas"><img src="~/homepage/assets/nafas-logo-transparent.png" alt="Nafas"></a>
+<div class="public-actions"><a href="/"> <span data-i18n-ignore data-public-en="Homepage" data-public-ar="الصفحة الرئيسية">Homepage</span></a><div class="language-switcher" role="group" aria-label="Select language"><button type="button" data-language-option="ar" lang="ar">العربية</button><span aria-hidden="true">/</span><button type="button" data-language-option="en" lang="en">English</button></div></div>
+</div></header>
+<main class="public-main" id="public-main">@RenderBody()</main>
+<footer class="public-footer"><div class="public-footer-inner"><a href="/Shared/HelpSupport"><span data-i18n-ignore data-public-en="Help &amp; support" data-public-ar="المساعدة والدعم">Help &amp; support</span></a><a href="/Shared/UrgentSupport"><span data-i18n-ignore data-public-en="Urgent support guidance" data-public-ar="إرشادات الدعم العاجل">Urgent support guidance</span></a><a href="/Home/Privacy"><span data-i18n-ignore data-public-en="Privacy information" data-public-ar="معلومات الخصوصية">Privacy information</span></a></div></footer>
+<script src="~/shared/translations.js" asp-append-version="true"></script>
+<script src="~/shared/i18n.js" asp-append-version="true"></script>
+<script src="~/shared/public-ui6.js" asp-append-version="true" defer></script>
+@if (ViewData["HidePublicGuide"] is not true) { @await Html.PartialAsync("_NafasGuide") }
+@await RenderSectionAsync("Scripts", required: false)
+</body></html>

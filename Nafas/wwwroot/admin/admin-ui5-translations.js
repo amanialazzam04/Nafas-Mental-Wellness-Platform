@@ -1,0 +1,25 @@
+"use strict";
+Object.assign(window.NafasAdminTranslations ||= {}, {
+  "Safety team":"فريق السلامة",
+  "Safety review":"مراجعة السلامة",
+  "Open safety alerts require authorized review.":"تتطلب تنبيهات السلامة المفتوحة مراجعة مخولة.",
+  "Open safety queue":"فتح قائمة السلامة",
+  "Operational indicators":"المؤشرات التشغيلية",
+  "Administrative work queue":"قائمة العمل الإداري",
+  "Review therapist applications":"مراجعة طلبات المعالجين",
+  "Review group proposals":"مراجعة مقترحات المجموعات",
+  "Review support tickets":"مراجعة طلبات الدعم",
+  "Review reports":"مراجعة البلاغات",
+  "Financial summaries":"الملخصات المالية",
+  "Authorized safety review":"مراجعة السلامة المخولة",
+  "Safety alerts are reviewed by the authorized Admin Safety Team first.":"يراجع فريق السلامة الإداري المخول التنبيهات أولًا.",
+  "This service does not provide emergency response or continuous monitoring.":"لا تقدم هذه الخدمة استجابة للطوارئ أو مراقبة مستمرة.",
+  "No safety alerts available.":"لا توجد تنبيهات سلامة متاحة.",
+  "Record review":"تسجيل المراجعة", "Close alert":"إغلاق التنبيه",
+  "Assign follow-up":"إسناد المتابعة", "Due (UTC)":"الموعد النهائي (UTC)",
+  "Created":"تاريخ الإنشاء", "Preferred time":"الوقت المفضل", "minutes":"دقيقة",
+  "seats":"مقاعد", "Time":"الوقت", "High":"مرتفع", "Critical":"حرج",
+  "Medium":"متوسط", "Low":"منخفض", "InReview":"قيد المراجعة",
+  "Active":"نشط", "Trial":"تجريبي", "Suspended":"معلق", "Verified":"موثّق",
+  "Failed":"فشل", "Cancelled":"ملغى", "Completed":"مكتمل", "Closed":"مغلق"
+});

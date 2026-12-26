@@ -1,0 +1,70 @@
+@model Nafas.Models.FamilyConnectionManagementViewModel
+@{
+  var name = ViewBag.DisplayName as string ?? "";
+  var initials = string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(x => char.ToUpperInvariant(x[0])));
+}
+<section class="pf-hero">
+  <div class="pf-identity">
+    <div class="pf-avatar" data-i18n-ignore>
+      @if (ViewBag.HasPhoto == true) { <img src="/Personal/ProfilePhoto" alt=""> }
+      else { <span>@(string.IsNullOrEmpty(initials) ? "N" : initials)</span> }
+    </div>
+    <div><p class="pf-kicker">PERSONAL SPACE</p><h1>My Profile</h1><p data-i18n-ignore data-display-name>@name</p><span class="pf-badge">Personal User</span></div>
+  </div>
+  <a class="pf-button" href="#profile-editor" data-open-editor>Edit profile</a>
+</section>
+<nav class="pf-tabs" aria-label="Profile sections">
+  <a href="#personal-information">Personal information</a><a href="#family-connections">Support network</a><a href="#subscription">Subscription</a>
+  <a href="/Personal/Profile?section=settings">Settings</a>
+</nav>
+<section class="pf-card" id="personal-information">
+  <div class="pf-heading"><span class="pf-icon">@await Html.PartialAsync("_PersonalIcon", "profile")</span><div><h2>Personal information</h2><p>Review and update your account details.</p></div></div>
+  <dl class="pf-details">
+    <div><dt>Profile name</dt><dd data-i18n-ignore data-field="displayName">@name</dd></div>
+    <div><dt>Account email</dt><dd data-i18n-ignore>@ViewBag.AccountEmail</dd></div>
+    <div><dt>Phone</dt><dd data-i18n-ignore data-field="phone">@(string.IsNullOrWhiteSpace(ViewBag.Phone as string) ? "—" : ViewBag.Phone)</dd></div>
+    <div><dt>Birth date</dt><dd data-i18n-ignore data-field="birthDate">@(ViewBag.BirthDate ?? "—")</dd></div>
+    <div><dt>Pronouns</dt><dd data-i18n-ignore data-field="pronouns">@(string.IsNullOrWhiteSpace(ViewBag.Pronouns as string) ? "—" : ViewBag.Pronouns)</dd></div>
+  </dl>
+  <details class="pf-editor" id="profile-editor">
+    <summary>Edit personal information</summary>
+    <form id="personal-profile-form" method="post" action="/Personal/SavePersonalProfile" class="pf-form">
+      @Html.AntiForgeryToken()
+      <label>Profile name<input name="displayName" maxlength="100" autocomplete="name" value="@name" required></label>
+      <label>Phone<input name="phone" maxlength="30" autocomplete="tel" value="@ViewBag.Phone"></label>
+      <label>Birth date<input type="date" name="birthDate" autocomplete="bday" value="@ViewBag.BirthDate"></label>
+      <label>Pronouns<input name="pronouns" maxlength="40" value="@ViewBag.Pronouns"></label>
+      <label>Preferred language<select name="language"><option value="ar" selected="@(ViewBag.Language == "ar")">العربية</option><option value="en" selected="@(ViewBag.Language == "en")">English</option></select></label>
+      <div class="pf-actions"><button class="pf-button" type="submit">Save profile</button><button class="pf-secondary" type="button" data-cancel-editor>Cancel</button></div>
+      <p id="profile-name-feedback" role="status" aria-live="polite"></p>
+    </form>
+    <form id="personal-photo-form" class="pf-form" enctype="multipart/form-data" method="post" action="/Personal/SaveProfilePhoto">
+      @Html.AntiForgeryToken()
+      <label>Profile photo<input type="file" name="photo" accept="image/png" required></label>
+      <button class="pf-secondary" type="submit">Save photo</button><span id="photo-feedback" role="status"></span>
+    </form>
+  </details>
+</section>
+<section class="pf-card" id="family-connections">
+  <div class="pf-heading"><span class="pf-icon">@await Html.PartialAsync("_PersonalIcon", "network")</span><div><h2>Support network</h2><p>Manage connection requests and separate sharing permissions.</p></div></div>
+  <p class="pf-note">Connections do not enable sharing by themselves. Mood and activity summaries require separate consent. Journal entries, AI conversations, clinical notes, therapist communications, and safety information remain private here.</p>
+  @await Html.PartialAsync("_PersonalFinalConnections", Model)
+  <details class="pf-editor">
+    <summary>Trusted contacts</summary>
+    <p>Adding a contact does not grant access or confirm their consent.</p>
+    <div id="trusted-contact-list"></div>
+    <form id="trusted-contact-form" method="post" class="pf-form">
+      @Html.AntiForgeryToken()<input type="hidden" name="contactId">
+      <label>Name<input name="name" maxlength="100" required></label><label>Email<input name="email" type="email" maxlength="254"></label>
+      <label>Phone<input name="phone" maxlength="30"></label><label>Relationship<input name="relationship" maxlength="60" required></label>
+      <button class="pf-secondary" type="submit">Save contact</button>
+    </form>
+    <p id="contact-feedback" role="status"></p>
+  </details>
+</section>
+<section class="pf-card" id="subscription">
+  <div class="pf-heading"><span class="pf-icon">@await Html.PartialAsync("_PersonalIcon", "session")</span><div><h2>My subscription</h2><p>Review your current plan and available actions.</p></div></div>
+  <p id="personal-subscription-status" role="status">Loading subscription status</p>
+  <div id="personal-subscription-plans" class="pf-plan-list"></div>
+  <p class="pf-note">Basic wellness and safety resources remain available. Trial activation and payment actions depend on existing eligibility and configuration.</p>
+</section>

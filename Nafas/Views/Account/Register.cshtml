@@ -1,0 +1,77 @@
+@model Nafas.Models.AccountRegisterViewModel
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    ViewData["Title"] = "Create account";
+    ViewData["CardClass"] = "register-card";
+    bool HasError(string key) => ViewData.ModelState.TryGetValue(key, out var entry) && entry.Errors.Count > 0;
+    var startStep = HasError("AccountType") ? 1 : HasError("FullName") || HasError("Email") ? 2 : ViewData.ModelState.ErrorCount > 0 ? 3 : 1;
+}
+<header class="auth-heading">
+    <h1 id="auth-title" data-auth-text="create">Create account</h1>
+    <p data-auth-text="registerBody">Join Nafas at your own pace.</p>
+</header>
+<ol class="auth-progress" aria-label="Registration progress">
+    <li data-progress="1" aria-current="step"><span>1</span><span data-auth-text="typeShort">Account type</span></li>
+    <li data-progress="2"><span>2</span><span data-auth-text="detailsShort">Details</span></li>
+    <li data-progress="3"><span>3</span><span data-auth-text="securityShort">Security</span></li>
+</ol>
+<form id="register-form" asp-controller="Account" asp-action="Register" method="post" data-auth-form data-wizard data-start-step="@startStep">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="auth-summary" role="alert"></div>
+    <section data-step="1" aria-labelledby="step-title-1">
+        <h2 id="step-title-1" tabindex="-1" data-auth-text="choose">Choose your account type.</h2>
+        <fieldset class="auth-roles">
+            <legend class="auth-sr" data-auth-text="typeShort">Account type</legend>
+            <label class="auth-role">
+                <input asp-for="AccountType" type="radio" value="user" id="role-user">
+                <span class="role-content"><svg aria-hidden="true"><use href="/homepage/icons.svg#person"></use></svg><span><strong data-auth-text="personal">Personal User</strong><small data-auth-text="personalDesc">Explore your own wellness tools.</small></span></span>
+            </label>
+            <label class="auth-role">
+                <input asp-for="AccountType" type="radio" value="family" id="role-family">
+                <span class="role-content"><svg aria-hidden="true"><use href="/homepage/icons.svg#family"></use></svg><span><strong data-auth-text="family">Family &amp; Support</strong><small data-auth-text="familyDesc">Support someone with their consent.</small></span></span>
+            </label>
+            <label class="auth-role">
+                <input asp-for="AccountType" type="radio" value="therapist" id="role-therapist">
+                <span class="role-content"><svg aria-hidden="true"><use href="/homepage/icons.svg#consult"></use></svg><span><strong data-auth-text="therapist">Therapist</strong><small data-auth-text="therapistDesc">Apply for professional access.</small></span></span>
+            </label>
+            <span asp-validation-for="AccountType" class="auth-error"></span>
+        </fieldset>
+        <div class="auth-actions"><button type="button" class="auth-primary" data-next hidden><span data-auth-text="continue">Continue</span><span class="auth-arrow" aria-hidden="true">→</span></button></div>
+    </section>
+    <section data-step="2" aria-labelledby="step-title-2">
+        <h2 id="step-title-2" tabindex="-1" data-auth-text="details">Tell us about yourself.</h2>
+        <div class="auth-field">
+            <label for="full-name" data-auth-text="fullName">Full name</label>
+            <input asp-for="FullName" id="full-name" type="text" autocomplete="name" required minlength="2" maxlength="100" aria-describedby="name-error client-name">
+            <span asp-validation-for="FullName" id="name-error" class="auth-error"></span><span id="client-name" class="auth-error" data-client-error hidden></span>
+        </div>
+        <div class="auth-field">
+            <label for="email" data-auth-text="email">Email address</label>
+            <input asp-for="Email" id="email" type="email" autocomplete="email" required maxlength="254" data-auth-placeholder="emailPlaceholder" aria-describedby="email-error client-email">
+            <span asp-validation-for="Email" id="email-error" class="auth-error"></span><span id="client-email" class="auth-error" data-client-error hidden></span>
+        </div>
+        <div class="auth-actions"><button type="button" class="auth-secondary" data-back hidden><span class="auth-arrow" aria-hidden="true">←</span><span data-auth-text="back">Back</span></button><button type="button" class="auth-primary" data-next hidden><span data-auth-text="continue">Continue</span><span class="auth-arrow" aria-hidden="true">→</span></button></div>
+    </section>
+    <section data-step="3" aria-labelledby="step-title-3">
+        <h2 id="step-title-3" tabindex="-1" data-auth-text="secure">Secure your account.</h2>
+        <div class="auth-field">
+            <label for="password" data-auth-text="password">Password</label>
+            <div class="auth-password"><input asp-for="Password" id="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128" aria-describedby="password-hint password-error client-password"><button type="button" class="auth-toggle" data-auth-toggle="password" aria-pressed="false">Show</button></div>
+            <small id="password-hint" data-auth-text="policy">Use 12 to 128 characters, including uppercase and lowercase letters, a number, and a symbol.</small>
+            <span asp-validation-for="Password" id="password-error" class="auth-error"></span><span id="client-password" class="auth-error" data-client-error hidden></span>
+        </div>
+        <div class="auth-field">
+            <label for="confirm-password" data-auth-text="confirm">Confirm password</label>
+            <div class="auth-password"><input asp-for="ConfirmPassword" id="confirm-password" type="password" autocomplete="new-password" required maxlength="128" aria-describedby="confirm-error client-confirm"><button type="button" class="auth-toggle" data-auth-toggle="confirm-password" aria-pressed="false">Show</button></div>
+            <span asp-validation-for="ConfirmPassword" id="confirm-error" class="auth-error"></span><span id="client-confirm" class="auth-error" data-client-error hidden></span>
+        </div>
+        <label class="auth-terms"><input asp-for="TermsAccepted" id="terms" type="checkbox" required aria-describedby="terms-error client-terms"><span data-auth-text="terms">I agree to the terms and privacy guidelines.</span></label>
+        <span asp-validation-for="TermsAccepted" id="terms-error" class="auth-error"></span><span id="client-terms" class="auth-error" data-client-error hidden></span>
+        <div class="auth-actions"><button type="button" class="auth-secondary" data-back hidden><span class="auth-arrow" aria-hidden="true">←</span><span data-auth-text="back">Back</span></button><button type="submit" class="auth-primary" data-auth-submit><span data-auth-text="create">Create account</span><span class="auth-arrow" aria-hidden="true">→</span></button></div>
+    </section>
+</form>
+<p class="auth-switch"><span data-auth-text="haveAccount">Already have an account?</span> <a href="~/Account/Login" data-auth-text="signIn">Sign in</a></p>
+
+@section Scripts {
+    <script src="~/loginpage/auth-wizard.js" asp-append-version="true" defer></script>
+}

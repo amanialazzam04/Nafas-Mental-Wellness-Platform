@@ -1,0 +1,118 @@
+@model Nafas.Models.ConsultationPage
+<section data-session-section="therapists" hidden="@((string?)ViewData["SessionsSection"] != "therapists")">
+  <div class="sessions-section-heading"><div><p class="sessions-kicker" data-session-ar="الرعاية الفردية">INDIVIDUAL CARE</p><h2 data-session-ar="دليل المعالجين">Therapist directory</h2><p data-session-ar="اطّلع على الملفات المنشورة واختر المعالج المناسب لطلب استشارة.">Explore published profiles and request a consultation.</p></div></div>
+  <div class="sessions-filters" data-directory-filters>
+    <label><span data-session-ar="البحث بالاسم">Search by name</span><input type="search" data-filter="name" autocomplete="off"></label>
+    <label><span data-session-ar="التخصص">Specialty</span><select data-filter="specialty"><option value="" data-session-ar="كل التخصصات">All specialties</option>
+      @foreach (var specialty in Model.Directory.Select(t => t.Specialization).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().OrderBy(s => s)) { <option value="@specialty" data-i18n-ignore>@specialty</option> }
+    </select></label>
+    <label><span data-session-ar="طريقة الجلسة">Format</span><select data-filter="format"><option value="" data-session-ar="كل الطرق">All formats</option><option value="Online" data-session-ar="عن بُعد">Online</option><option value="In person" data-session-ar="حضوري">In person</option></select></label>
+    <label><span data-session-ar="أقصى سعر بالدينار">Maximum price (JOD)</span><input type="number" min="0" step="0.001" data-filter="price"></label>
+    <label><span data-session-ar="اللغة">Language</span><select data-filter="language"><option value="" data-session-ar="كل اللغات">All languages</option>
+      @foreach (var language in Model.Directory.Select(t => t.Languages).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().OrderBy(s => s)) { <option value="@language" data-i18n-ignore>@language</option> }
+    </select></label>
+    <button type="button" class="sessions-secondary" data-reset-filters data-session-ar="مسح الفلاتر">Reset filters</button>
+  </div>
+  <div class="sessions-directory">
+    @foreach (var t in Model.Directory) {
+      var prices = t.Prices.Where(p => p.IsEffective && p.ServiceType == "Individual").ToList();
+      var online = t.Formats is "Online" or "Online and in person";
+      var key = "therapist-" + t.TherapistId;
+      <article class="sessions-surface sessions-therapist" data-therapist-card data-name="@t.Name" data-specialty="@t.Specialization" data-formats="@(string.Join("|", new[] { online ? "Online" : "", t.OffersInPerson ? "In person" : "" }))" data-language="@t.Languages" data-price="@(prices.Count > 0 ? prices.Min(p => p.Amount).ToString(System.Globalization.CultureInfo.InvariantCulture) : "")">
+        <div class="sessions-person-heading"><span class="sessions-avatar">@await Html.PartialAsync("_PersonalIcon", "profile")</span><div><h3><bdi>@t.Name</bdi></h3><p><bdi>@t.Title</bdi></p></div></div>
+        <p class="ui-badge ui-badge-info" data-session-ar="ملف منشور">Published profile</p>
+        <p>
+          @if (t.Availability == "Available") { <span data-session-ar="متاح لطلبات الاستشارة">Available for consultation requests</span> }
+          else { <span data-session-ar="غير متاح للطلبات حالياً">Currently unavailable for requests</span> }
+        </p>
+        <p class="sessions-specialty"><strong data-session-ar="التخصص">Specialty</strong> <bdi>@(string.IsNullOrWhiteSpace(t.Specialization) ? "—" : t.Specialization)</bdi></p>
+        @if (!string.IsNullOrWhiteSpace(t.Biography)) {
+          if (t.Biography.Length > 160) {
+            <p class="sessions-bio"><bdi>@t.Biography[..160]…</bdi></p>
+            <details class="sessions-bio-more"><summary data-session-ar="اقرأ المزيد">Read more</summary><p><bdi>@t.Biography</bdi></p></details>
+          } else { <p class="sessions-bio"><bdi>@t.Biography</bdi></p> }
+        }
+        @foreach (var p in prices) { <p class="sessions-price ui-price-duration"><bdi dir="ltr">@Nafas.Presentation.UiDisplay.Amount(p.Amount) @p.Currency</bdi><span aria-hidden="true">·</span><span class="ui-duration"><bdi dir="ltr">@p.Duration</bdi> <span data-session-ar="دقيقة">min</span></span></p> }
+        @if (prices.Count == 0) { <p data-session-ar="لا يوجد سعر فردي معتمد.">No approved individual price.</p> }
+        <div class="sessions-actions">
+          <button type="button" class="sessions-secondary" data-dialog-open="@(key + "-profile")" data-session-ar="عرض الملف">View profile</button>
+          @if (t.BookingEligible && prices.Count > 0) { <button type="button" class="sessions-primary" data-dialog-open="@(key + "-request")" data-session-ar="طلب استشارة">Request consultation</button> }
+          else { <span data-session-ar="الطلب غير متاح حاليًا">Requests currently unavailable</span> }
+        </div>
+        <dialog class="sessions-dialog" id="@(key + "-profile")" aria-labelledby="@(key + "-title")">
+          <button type="button" class="sessions-dialog-close" data-dialog-close aria-label="Close" data-session-label-ar="إغلاق">×</button>
+          <div class="sessions-person-heading"><span class="sessions-avatar">@await Html.PartialAsync("_PersonalIcon", "profile")</span><div><h2 id="@(key + "-title")"><bdi>@t.Name</bdi></h2><p><bdi>@t.Title</bdi></p></div></div>
+          @if (!string.IsNullOrWhiteSpace(t.Biography)) { <h3 data-session-ar="نبذة مهنية">Professional introduction</h3><p class="sessions-profile-intro"><bdi>@t.Biography</bdi></p> }
+          <dl class="sessions-facts ui-profile-facts">
+            <div><dt data-session-ar="التخصص">Specialty</dt><dd><bdi>@(string.IsNullOrWhiteSpace(t.Specialization) ? "—" : t.Specialization)</bdi></dd></div>
+            <div><dt data-session-ar="اللغات">Languages</dt><dd><bdi>@(string.IsNullOrWhiteSpace(t.Languages) ? "—" : t.Languages)</bdi></dd></div>
+            <div><dt data-session-ar="طرق الجلسات">Formats</dt><dd><bdi data-session-status="@t.Formats">@(t.Formats ?? "—")</bdi></dd></div>
+            @foreach (var p in prices) { <div><dt data-session-ar="السعر والمدة">Price and duration</dt><dd class="ui-price-duration"><bdi dir="ltr">@Nafas.Presentation.UiDisplay.Amount(p.Amount) @p.Currency</bdi><span aria-hidden="true">·</span><span class="ui-duration"><bdi dir="ltr">@p.Duration</bdi> <span data-session-ar="دقيقة">min</span></span></dd></div> }
+          </dl>
+          @if (t.AvailabilityWindows.Count > 0) {
+            <h3 data-session-ar="نوافذ التوفر المعلنة">Published availability windows</h3>
+            <ul>
+              @foreach (var w in t.AvailabilityWindows) { <li>@await Html.PartialAsync("_UiDate", w.Start) <span aria-hidden="true">–</span> @await Html.PartialAsync("_UiDate", w.End)</li> }
+            </ul>
+            <p data-session-ar="هذه نوافذ معلنة بتوقيت الأردن وتخضع لتأكيد الموعد.">These windows are in Jordan time and remain subject to appointment confirmation.</p>
+          }
+          else {
+            <h3 data-session-ar="نوافذ التوفر المعلنة">Published availability windows</h3>
+            <p data-session-ar="لا توجد نوافذ توفر معلنة حاليًا.">No availability windows are currently published.</p>
+          }
+          @if (t.BookingEligible && prices.Count > 0) { <button type="button" class="sessions-primary" data-dialog-open="@(key + "-request")" data-session-ar="طلب استشارة">Request consultation</button> }
+        </dialog>
+        @if (t.BookingEligible && prices.Count > 0) {
+          <dialog class="sessions-dialog" id="@(key + "-request")" aria-labelledby="@(key + "-request-title")">
+            <button type="button" class="sessions-dialog-close" data-dialog-close aria-label="Close" data-session-label-ar="إغلاق">×</button>
+            <p class="sessions-kicker" data-session-ar="طلب استشارة">CONSULTATION REQUEST</p>
+            <h2 id="@(key + "-request-title")" data-session-ar="إعداد طلب الاستشارة">Prepare your request</h2>
+            <p class="sessions-step-label" role="status" data-step-label></p>
+            <form method="post" action="/Personal/RequestConsultation" data-consultation-wizard>
+              @Html.AntiForgeryToken()
+              <input type="hidden" name="TherapistUserId" value="@t.TherapistId">
+              <fieldset data-step="0"><legend data-session-ar="تفاصيل الاستشارة">Consultation details</legend>
+                <p><strong data-session-ar="المعالج المختار">Selected therapist</strong> · @t.Name</p>
+                <label><span data-session-ar="موضوع الاستشارة">Consultation topic</span><input name="Topic" maxlength="120" required></label>
+                <label><span data-session-ar="تفاصيل إضافية (اختياري)">Additional details (optional)</span><textarea name="Message" maxlength="1000" rows="3"></textarea></label>
+                <label><span data-session-ar="طريقة الجلسة">Format</span><select name="Format" required>
+                  @if (online) { <option value="Online" data-session-ar="عن بُعد">Online</option> }
+                  @if (t.OffersInPerson) { <option value="In person" data-session-ar="حضوري">In person</option> }
+                </select></label>
+              </fieldset>
+              <fieldset data-step="1"><legend data-session-ar="الموعد المفضل">Preferred appointment</legend>
+                @if (t.AvailabilityWindows.Count > 0) {
+                  <p data-session-ar="نوافذ التوفر المعلنة بتوقيت الأردن، وتخضع للتأكيد.">Published availability windows in Jordan time, subject to confirmation.</p>
+                  <ul>
+                    @foreach (var w in t.AvailabilityWindows) { <li><bdi>@Nafas.Data.ConsultationOperations.JordanTime(w.Start) – @Nafas.Data.ConsultationOperations.JordanTime(w.End)</bdi></li> }
+                  </ul>
+                }
+                <label><span data-session-ar="التاريخ والوقت المفضلان بتوقيت الأردن">Preferred date and time (Jordan time)</span><input type="datetime-local" name="PreferredLocalDateTime" required></label>
+                <p data-session-ar="هذا تفضيل للموعد ولم يتم تأكيد توفره.">This is a preference, not confirmed availability.</p>
+                @foreach (var p in prices) { <p>@p.Amount @p.Currency · @p.Duration <span data-session-ar="دقيقة">min</span></p> }
+              </fieldset>
+              <fieldset data-step="2"><legend data-session-ar="مراجعة الطلب">Review request</legend>
+                <dl class="sessions-facts"><div><dt data-session-ar="المعالج">Therapist</dt><dd>@t.Name</dd></div>
+                  <div><dt data-session-ar="الموضوع">Topic</dt><dd data-review="Topic"></dd></div>
+                  <div><dt data-session-ar="التفاصيل">Details</dt><dd data-review="Message"></dd></div>
+                  <div><dt data-session-ar="الطريقة">Format</dt><dd data-review="Format"></dd></div>
+                  <div><dt data-session-ar="الموعد المفضل">Preferred time</dt><dd data-review="PreferredLocalDateTime"></dd></div>
+                </dl>
+                @foreach (var p in prices) { <p>@p.Amount @p.Currency · @p.Duration <span data-session-ar="دقيقة">min</span></p> }
+                <p data-session-ar="إرسال الطلب لا يؤكد الموعد. يخضع الطلب لموافقة المعالج وإجراءات الدفع والتأكيد المعتمدة.">Submitting does not confirm the appointment. Therapist acceptance, payment and confirmation follow the existing process.</p>
+              </fieldset>
+              <div class="sessions-actions">
+                <button type="button" class="sessions-secondary" data-dialog-close data-session-ar="إلغاء">Cancel</button>
+                <button type="button" class="sessions-secondary" data-step-back data-session-ar="رجوع">Back</button>
+                <button type="button" class="sessions-primary" data-step-next data-session-ar="متابعة">Continue</button>
+                <button type="submit" class="sessions-primary" data-step-submit data-session-ar="إرسال الطلب">Submit request</button>
+              </div>
+            </form>
+          </dialog>
+        }
+      </article>
+    }
+  </div>
+  @if (Model.Directory.Count == 0) { <p class="sessions-empty" data-session-ar="لا يوجد معالجون مؤهلون مدرجون حاليًا.">No eligible therapists are currently listed.</p> }
+  <p class="sessions-empty" data-directory-empty hidden data-session-ar="لا توجد نتائج تطابق الفلاتر الحالية.">No therapists match the current filters.</p>
+</section>

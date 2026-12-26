@@ -1,0 +1,68 @@
+/* UI-6: public pages only. Keep the original hero and brand tokens. */
+.public-home {
+  --public-ink:#0b456d; --public-action:#087fa8; --public-line:#c9e3ed;
+}
+.public-home .site-header { background:rgba(246,252,255,.96); }
+.public-home .nav-shell { width:min(1440px,94%); gap:clamp(18px,2vw,30px); }
+.public-home .nav-content { min-width:0; }
+.public-home .nav-links { gap:clamp(12px,1.45vw,24px); }
+.public-home .nav-links a,.public-home .nav-login { padding-block:9px; font-weight:600; }
+.public-home .nav-actions { gap:clamp(10px,1vw,16px); }
+.public-home .nav-actions .button { min-height:44px; padding:10px 18px; }
+.public-home .brand img { width:106px; height:55px; }
+.public-home .hero { min-height:clamp(600px,82svh,820px); padding-block:108px 64px; }
+.public-home .hero h1 { font-size:clamp(46px,5.15vw,76px); max-width:630px; }
+.public-home .hero-description { font-size:clamp(17px,1.4vw,21px); max-width:510px; margin-top:19px; }
+.public-home .hero-wash {
+  background:linear-gradient(90deg,rgba(232,248,255,.98) 0%,rgba(232,248,255,.94) 25%,rgba(232,248,255,.76) 40%,rgba(232,248,255,.23) 58%,rgba(8,127,168,.035) 100%);
+}
+.public-home .hero-actions .button { min-height:48px; padding:11px 22px; }
+.public-home .section { padding-block:clamp(50px,5.6vw,88px); }
+.public-home h2 { font-size:clamp(30px,3.3vw,49px); }
+.public-home .section-heading { margin-bottom:26px; }
+.public-home .about-layout,.public-home .showcase-layout,.public-home .trust-layout,.public-home .faq-layout { gap:clamp(28px,5vw,76px); }
+.public-home .about-photo { height:clamp(300px,30vw,475px); }
+.public-home .service-tile { min-height:190px; padding:clamp(18px,1.7vw,26px); border-color:var(--public-line); }
+.public-home .tile-0 { min-height:210px; }
+.public-home .path-grid,.public-home .journey { gap:clamp(14px,1.6vw,24px); }
+.public-home .text-link { min-height:36px; }
+.public-home .button:focus-visible,.public-home .nav-links a:focus-visible { outline-offset:3px; }
+.public-home .directory-empty { background:var(--pale); }
+.public-home .profile-card { background:var(--pale); }
+.public-home .final-cta { padding-block:42px; }
+.public-home .site-footer { padding-top:40px; }
+.public-guide-link { display:none; }
+@media(min-width:901px) and (max-width:1150px) {
+ .public-home .nav-shell,.public-home .nav-content,.public-home .nav-actions { gap:10px; }
+ .public-home .nav-links { gap:10px; }
+ .public-home .brand img { width:88px; }
+ .public-home .nav-actions .button { padding-inline:12px; }
+}
+@media(max-width:900px) {
+ .public-home .hero { min-height:600px; padding-block:100px 60px; }
+ .public-home .hero h1 { font-size:clamp(42px,6.5vw,60px); }
+ .public-home .nav-content.open { max-height:calc(100dvh - 68px); overflow-y:auto; }
+ .public-home .public-guide-link { display:inline-flex; align-items:center; border:0; background:transparent; color:var(--navy); font-family:inherit; font-size:14px; font-weight:600; padding:8px 5px; }
+ .public-home .ng-guide .ng-launcher { position:static; width:44px; height:44px; margin:12px 16px 16px auto; }
+ .public-home .ng-guide { position:static; pointer-events:auto; }
+ .public-home .ng-panel,.public-home .ng-tooltip { position:fixed; }
+ .public-home .ng-panel { bottom:12px; }
+ .public-home .ng-tooltip { display:none; }
+}
+@media(max-width:620px) {
+ .public-home .hero { min-height:0; padding:92px 0 0; }
+ .public-home .hero h1 { font-size:clamp(37px,10vw,54px); }
+ .public-home .hero-wash { display:none; }
+ .public-home .hero-actions .button { padding-inline:15px; min-height:44px; }
+ .public-home .section { padding-block:42px; }
+ .public-home .about-photo { height:250px; }
+ .public-home .service-tile { min-height:165px; padding:14px; }
+ .public-home .tile-0 { min-height:165px; }
+ .public-home .footer-grid { gap:18px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .public-home .hero-copy { animation:none; }
+ .public-home .site-header,.public-home .button,.public-home .service-tile { transition:none; }
+}
+
+.public-home .hero-urgent { display:inline-block; margin-top:16px; color:#0b456d; font-size:14px; font-weight:600; text-decoration:underline; text-underline-offset:4px; }

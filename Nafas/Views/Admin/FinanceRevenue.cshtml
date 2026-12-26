@@ -1,0 +1,81 @@
+@{ Layout = "~/Views/Shared/_AdminLayout.cshtml"; }
+<section class="portal-view">
+<div class="page-heading"><div><p class="eyebrow">Finance &amp; Subscriptions</p><h1>Finance &amp; Revenue</h1>
+@if (ViewBag.DemoFinance == true) { <p class="page-description">Demo financial environment — no real money / بيئة مالية تجريبية</p> }
+else { <p>Verified financial records only.</p> }</div></div>
+@if (TempData["FinanceNotice"] is string notice) { <p role="status">@notice</p> }
+<nav class="admin-section-links" aria-label="Finance sections">
+<a href="#payments">Payments</a><a href="#subscription">Subscription plans</a><a href="#commission">Commission history</a><a href="#earnings">Settlement earnings summaries</a><a href="#refunds">Refunds</a><a href="#settlements">Settlements</a>
+</nav>
+<section class="panel" id="payments"><h2>Payments</h2>
+<form method="get"><label>Status <select name="paymentStatus"><option value="">All</option>
+@foreach(var status in new[]{"Pending","Verified","Failed","Cancelled","Refunded"}) { <option value="@status" selected="@(ViewBag.PaymentStatus==status)">@status</option> }
+</select></label><button type="submit">Filter</button></form>
+<div class="table-scroll"><table class="admin-table"><thead><tr><th>Payment</th><th>Service</th><th>Amount</th><th>Status</th><th>Verified UTC</th></tr></thead><tbody>
+@foreach(var p in ViewBag.Payments) { <tr><th scope="row">#@p.PaymentId</th><td>@p.Service</td><td><bdi dir="ltr">@Nafas.Presentation.UiDisplay.Amount((decimal)p.Amount) @p.Currency</bdi></td><td><span class="admin-status" data-i18n="@p.Status">@p.Status</span></td><td>@if (p.VerifiedAt is not null) { @await Html.PartialAsync("_UiDate", new DateTimeOffset(DateTime.SpecifyKind((DateTime)p.VerifiedAt, DateTimeKind.Utc))) } else { <span>—</span> }</td></tr> }
+</tbody></table></div>
+</section>
+<section class="panel" id="subscription"><h2>Subscription plans</h2>
+@if (ViewBag.CanPrice == true) {
+<form method="post" action="/Admin/SaveSubscriptionPlan">@Html.AntiForgeryToken()
+<label>Code <input name="Code" required maxlength="60"></label><label>Type <select name="Type"><option>Personal</option><option>Family</option></select></label>
+<label>Billing period code <input name="Period" required maxlength="30"></label><label>Price JOD <input name="Price" type="number" min="0" step="0.001" required></label>
+<label>Effective from UTC <input name="From" type="datetime-local" required></label><label>Until UTC <input name="To" type="datetime-local"></label><button type="submit">Create draft</button></form>
+<form method="post" action="/Admin/SaveSubscriptionPlan">@Html.AntiForgeryToken()
+<input type="hidden" name="Code" value="PersonalTrial"><input type="hidden" name="Type" value="Personal"><input type="hidden" name="Period" value="Trial72Hours"><input type="hidden" name="Price" value="0">
+<label>Trial configuration effective from UTC <input name="From" type="datetime-local" required></label><label>Until UTC <input name="To" type="datetime-local"></label><button type="submit">Create free trial configuration draft</button></form>
+}
+<div class="table-scroll"><table class="admin-table"><thead><tr><th>Code</th><th>Type</th><th>Price JOD</th><th>Status</th><th>Action</th></tr></thead><tbody>
+@foreach(Nafas.Models.SubscriptionPlan p in ViewBag.Plans) {
+<tr><th>@p.PlanCode v@p.PlanVersion</th><td>@p.SubscriptionType</td><td>@p.Price @p.CurrencyCode</td><td><span class="admin-status">@p.PlanStatus</span></td><td>
+@if (ViewBag.CanPrice == true && p.PlanStatus is "Draft" or "Approved") {
+<form method="post" action="/Admin/ReviewSubscriptionPlan">@Html.AntiForgeryToken()<input type="hidden" name="planId" value="@p.PlanId">
+<button name="decision" value="@(p.PlanStatus=="Draft"?"Approved":"Retired")" type="submit">@(p.PlanStatus=="Draft"?"Approve":"Retire")</button></form> }
+</td></tr> }
+</tbody></table></div>
+</section>
+<section class="panel"><h2>Subscriptions</h2><div class="table-scroll"><table class="admin-table"><thead><tr><th>Subscription</th><th>Type</th><th>Status</th><th>Valid from</th><th>Valid to</th><th>Source</th></tr></thead><tbody>
+@foreach(var s in ViewBag.Subscriptions) { <tr><th>#@s.SubscriptionId</th><td>@s.SubscriptionType</td><td>@s.SubscriptionStatus</td><td>@s.ValidFrom</td><td>@s.ValidTo</td><td>@s.ActivationSource</td></tr> }
+</tbody></table></div></section>
+<section class="panel" id="commission"><h2>Commission history</h2>
+@if(ViewBag.CanFinance == true) { <form method="post" action="/Admin/SaveCommission">@Html.AntiForgeryToken()
+<label>Percentage <input name="Percentage" type="number" min="0" max="100" step="0.001" required></label>
+<label>From UTC <input name="From" type="datetime-local" required></label><label>Until UTC <input name="To" type="datetime-local"></label>
+<label>Reason <input name="Reason" maxlength="1000" required></label><button type="submit">Save rate</button></form> }
+@foreach(Nafas.Models.PlatformCommissionRate r in ViewBag.Rates) { <p><strong>@r.Percentage%</strong> · @r.EffectiveFrom.ToString("u")</p> }
+</section>
+<section class="panel" id="earnings"><h2>Settlement earnings summaries</h2>
+@if (((System.Collections.IEnumerable)ViewBag.Earnings).Cast<object>().Count()==0) { <p class="admin-empty">No settlement earnings recorded.</p> }
+@foreach(var e in ViewBag.Earnings) { <p>Therapist @e.TherapistUserId · Gross @e.Gross JOD · Refunds @e.Refunds · Commission @e.Commission · Net @e.Net</p> }
+</section>
+<section class="panel" id="refunds"><h2>Refunds</h2>
+@if (((System.Collections.IEnumerable)ViewBag.Refunds).Cast<object>().Count()==0) { <p class="admin-empty">No refund requests recorded.</p> }
+@foreach(var r in ViewBag.Refunds) { <p>@r.RefundId · @r.Amount · @r.Status</p>
+@if (ViewBag.DemoFinance == true && (string)r.Status == "Pending") {
+<form method="post" action="/DemoFinance/ReviewRefund">@Html.AntiForgeryToken()<input type="hidden" name="refundId" value="@r.RefundId">
+<button name="approve" value="true">Complete demo refund</button><button name="approve" value="false">Reject</button></form> } }
+@if (ViewBag.DemoFinance == true) {
+<h3>Late refund review / مراجعة الاسترداد المتأخر</h3><p>Record only an entitlement under the approved policy. No automatic refund.</p>
+@foreach(var p in ViewBag.LateCandidates) {
+<form action="/DemoFinance/RecordLateRefund" method="post">@Html.AntiForgeryToken()<input type="hidden" name="paymentId" value="@p.PaymentId">
+<p>Payment @p.PaymentId · @p.Amount @p.Currency</p><label>Approved percentage <input name="percentage" type="number" min="0.01" max="100" step="0.01" required></label>
+<label>Policy and reason <input name="reason" maxlength="1000" required></label><label><input name="entitlementConfirmed" type="checkbox" value="true" required> Entitlement verified under approved policy</label>
+<button type="submit">Record for review</button></form> } }
+</section>
+<section class="panel"><h2>Outstanding adjustments</h2>
+@if (((Dictionary<int,decimal>)ViewBag.Outstanding).Count==0) { <p class="admin-empty">No outstanding adjustments.</p> }
+@foreach(var b in (Dictionary<int,decimal>)ViewBag.Outstanding) { <p>Therapist @b.Key · @b.Value JOD</p> }
+</section>
+<section class="panel" id="settlements"><h2>Settlements</h2>
+@if (ViewBag.DemoFinance == true) {
+<p>Demo only — no real money / تجريبي فقط</p>
+<form method="post" action="/DemoFinance/CreateSettlement">@Html.AntiForgeryToken()
+<label>Therapist <select name="therapistId" required>@foreach(var t in ViewBag.DemoTherapists) { <option value="@t.UserId">@t.DisplayName</option> }</select></label>
+<label>First day of completed UTC month <input type="date" name="month" required></label><button>Create draft</button></form> }
+@foreach(Nafas.Models.TherapistSettlement s in ViewBag.Settlements) {
+<p>@s.SettlementId · Gross @s.GrossAmount · Refunds @s.RefundAmount · Commission @s.CommissionAmount · Adjustment @s.AdjustmentNetAmount · Payable @s.NetAmount JOD · @s.Status</p>
+@if (ViewBag.DemoFinance == true && s.Status is "Draft" or "Approved") {
+<form method="post" action="/DemoFinance/ReviewSettlement">@Html.AntiForgeryToken()<input type="hidden" name="settlementId" value="@s.SettlementId">
+<button name="complete" value="@(s.Status == "Approved" ? "true" : "false")">@(s.Status == "Approved" ? "Complete demo settlement" : "Approve draft")</button></form> } }
+</section>
+</section>

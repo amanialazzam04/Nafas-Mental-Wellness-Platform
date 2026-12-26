@@ -1,0 +1,39 @@
+@model List<DirectoryTherapist>
+<link rel="stylesheet" href="/shared/therapist-directory.css">
+<section class="panel naf-directory" aria-label="Therapist directory">
+  <h2><span class="directory-en">Therapist directory</span><span class="directory-ar" lang="ar">دليل الأخصائيين</span></h2>
+  @if (Model.Count == 0) {
+    <p><span class="directory-en">No published eligible therapists are currently listed.</span><span class="directory-ar" lang="ar">لا يوجد أخصائيون مؤهلون منشورون حاليًا.</span></p>
+  }
+  @foreach (var therapist in Model) {
+    <article class="panel" data-i18n-ignore>
+      <h3>@therapist.Name</h3>
+      <p>@therapist.Title · @therapist.Specialization</p>
+      @if (!string.IsNullOrWhiteSpace(therapist.Biography)) { <p>@therapist.Biography</p> }
+      <p>@therapist.Languages</p><p>@therapist.Formats</p>
+      <p>
+        @if (therapist.Availability == "Available") {
+          <span class="directory-en">Available</span><span class="directory-ar" lang="ar">متاح</span>
+        } else {
+          <span class="directory-en">Unavailable</span><span class="directory-ar" lang="ar">غير متاح</span>
+        }
+      </p>
+      <p>
+        @if (therapist.BookingEligible) {
+          <span class="directory-en">Eligible for a future consultation request</span><span class="directory-ar" lang="ar">مؤهل لطلب استشارة مستقبلًا</span>
+        } else {
+          <span class="directory-en">Not currently eligible for a consultation request</span><span class="directory-ar" lang="ar">غير مؤهل لطلب استشارة حاليًا</span>
+        }
+      </p>
+      @if (therapist.Prices.Count == 0) {
+        <p><span class="directory-en">No approved price for this service.</span><span class="directory-ar" lang="ar">لا يوجد سعر معتمد لهذه الخدمة.</span></p>
+      } else {
+        @foreach (var price in therapist.Prices) {
+          <p>@price.Amount @price.Currency · @price.Duration
+            <span class="directory-en">minutes</span><span class="directory-ar" lang="ar">دقيقة</span></p>
+        }
+      }
+    </article>
+  }
+  <p class="field-hint"><span class="directory-en">Consultation submission is not available yet.</span><span class="directory-ar" lang="ar">إرسال طلبات الاستشارة غير متاح بعد.</span></p>
+</section>

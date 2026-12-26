@@ -1,0 +1,22 @@
+.family-onboarding { width: min(760px, calc(100% - 32px)); min-height: 100vh; margin: auto; padding: 28px 0 22px; display: flex; flex-direction: column; justify-content: center; }
+.onboarding-brand img { width: 158px; height: 66px; object-fit: contain; }
+.onboarding-language { display: flex; justify-content: flex-end; gap: 8px; }
+.onboarding-language button { border: 1px solid var(--border); border-radius: 999px; background: white; color: var(--navy); padding: 7px 12px; cursor: pointer; }
+.onboarding-language button[aria-pressed="true"] { background: #e8f6ff; border-color: #b9ddec; }
+.onboarding-progress { height: 6px; margin: 22px 0; border-radius: 9px; background: #dcecf5; overflow: hidden; }
+.onboarding-progress span { display: block; width: 25%; height: 100%; border-radius: inherit; background: var(--teal); transition: width .2s ease; }
+.onboarding-panel { min-height: 400px; padding: clamp(24px, 5vw, 48px); border: 1px solid var(--border); border-radius: 22px; background: white; box-shadow: var(--shadow); }
+.onboarding-panel h1 { margin: 8px 0 12px; color: var(--navy); font: 800 clamp(25px, 4vw, 36px)/1.2 "Manrope", sans-serif; }
+.onboarding-panel p { margin: 10px 0; color: var(--muted); }
+.onboarding-eyebrow { color: var(--teal) !important; font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+.onboarding-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 24px 0; }
+.onboarding-option { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; color: var(--text); cursor: pointer; }
+.onboarding-option:has(input:checked) { border-color: var(--teal); background: #eefaff; }
+.onboarding-option input { accent-color: var(--teal); }
+.onboarding-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 28px; }
+.onboarding-actions .action-group { display: flex; flex-wrap: wrap; gap: 10px; }
+.onboarding-actions button { min-height: 43px; padding: 9px 16px; border: 1px solid #d7ebf4; border-radius: 11px; background: white; color: var(--navy); font-weight: 700; cursor: pointer; }
+.onboarding-actions .primary-button { background: var(--blue); color: white; border-color: var(--blue); }
+.onboarding-demo { text-align: center; font-size: 12px; }
+.onboarding-plan-note { margin: 18px 0; padding: 14px; border-radius: 12px; background: #eefaff; }
+@media(max-width:600px) { .onboarding-options { grid-template-columns: 1fr; } .onboarding-panel { min-height: 0; } }

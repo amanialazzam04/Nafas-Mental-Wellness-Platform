@@ -1,0 +1,133 @@
+@{ Layout = null; var journalAiDevelopment = ViewData["JournalAiDevelopment"] is true; }
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f8fb">
+  <title>Daily Journal | Nafas</title>
+  <link rel="stylesheet" href="/personal/personal-ui.css">
+  <link rel="stylesheet" href="/personal/personal-i18n.css">
+  <link rel="stylesheet" href="/personal/personal-shell.css">
+  <link rel="stylesheet" href="/personal/journal-premium.css" asp-append-version="true">
+  <link rel="stylesheet" href="/nafas-guide/guide.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@@400;500;600;700&family=Manrope:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="/personal/personal-translations.js" defer></script>
+  <script src="/personal/personal-phase1-translations.js" defer></script>
+  <script src="/personal/journal-premium-translations.js" defer asp-append-version="true"></script>
+  <script src="/personal/personal-i18n.js" defer></script>
+  <link rel="stylesheet" href="/personal/personal-ui2.css" asp-append-version="true">
+</head>
+<body class="personal-portal personal-shell personal-ui2 personal-journal">
+<div class="app-layout">
+  @await Html.PartialAsync("_PersonalSidebar")
+  <main class="main-content">
+    <header class="topbar">
+      @await Html.PartialAsync("_PersonalNavToggle")
+      <div class="breadcrumb"><a href="/Personal/Dashboard">Dashboard</a><span>/</span><strong>Daily Journal</strong></div>
+      <div class="journal-header-actions">
+        <span data-language-switch-host></span>
+        <a class="journal-notifications" href="/Personal/Dashboard#recent-notifications" aria-label="Recent notifications">@await Html.PartialAsync("_PersonalIcon", "bell")</a>
+        @await Html.PartialAsync("_PersonalAccountLink")
+      </div>
+    </header>
+    <div class="journal-container">
+      <section class="journal-welcome">
+        <div class="journal-welcome-copy"><p class="journal-kicker">A PRIVATE SPACE FOR YOU</p>
+          <h1>Make room for your thoughts</h1>
+          <p>There is no right way to journal. A few words are enough, and you can leave anything blank that does not feel right to share with yourself.</p>
+        </div>
+      </section>
+      <div class="journal-workspace">
+        <section class="journal-panel journal-private-region journal-writing" id="journal-writing" aria-labelledby="writing-title">
+          <div class="journal-heading"><span class="journal-icon">@await Html.PartialAsync("_PersonalIcon", "journal")</span><div><h2 id="writing-title">Write a journal entry</h2><p>Write what feels useful, at your own pace.</p></div></div>
+          <form id="journal-entry-form" autocomplete="off">
+            <p id="journal-editing" class="journal-editing" hidden>Editing a saved entry</p>
+            <div class="journal-fields">
+              <label for="journal-date">Date<input id="journal-date" type="date" required></label>
+              <label for="journal-title">Title <span class="journal-optional">Optional</span><input id="journal-title" type="text" maxlength="150" dir="auto" placeholder="A thought, moment, or theme"></label>
+            </div>
+            <label class="journal-content-label" for="journal-content">Your entry</label>
+            <textarea id="journal-content" maxlength="5000" required dir="auto" rows="12" placeholder="Start wherever you are..."></textarea>
+            <p class="journal-counter"><bdi dir="ltr"><span id="journal-count">0</span> / 5000</bdi> <span>characters</span></p>
+            <div class="journal-form-actions">
+              <button type="submit" class="journal-primary" id="save-journal">Save entry</button>
+              <button type="button" class="journal-secondary" id="cancel-journal-edit" hidden>Cancel editing</button>
+            </div>
+            <p id="journal-feedback" class="journal-feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+        <aside class="journal-side">
+          <section class="journal-panel" id="journal-prompts" aria-labelledby="prompts-title">
+            <div class="journal-heading"><span class="journal-icon">@await Html.PartialAsync("_PersonalIcon", "sun")</span><div><h2 id="prompts-title">A small prompt</h2><p>If it helps, try one of these.</p></div></div>
+            <div class="journal-prompts">
+              @foreach (var prompt in new[] { ("What felt important today?", "sun"), ("What would I like to remember?", "book"), ("What do I need right now?", "heart") })
+              {
+                <button type="button" class="journal-prompt" data-journal-prompt="@prompt.Item1"><span class="journal-icon">@await Html.PartialAsync("_PersonalIcon", prompt.Item2)</span><span>@prompt.Item1</span><span aria-hidden="true" class="prompt-add">+</span></button>
+              }
+            </div>
+            <p id="prompt-feedback" class="journal-feedback" role="status"></p>
+          </section>
+          <section class="journal-panel journal-privacy" id="journal-privacy" aria-labelledby="privacy-title">
+            <div class="journal-heading"><span class="journal-icon">@await Html.PartialAsync("_PersonalIcon", "heart")</span><div><h2 id="privacy-title">Journal privacy</h2></div></div>
+            <p>Entries are private to your account. Family members cannot access them through the Family Portal, and journal text is never copied into sharing summaries.</p>
+            <p>AI Reflection is optional and uses separate consent when available.</p>
+            <a href="/Personal/Session#safety-support">Safety &amp; Crisis Guidance</a>
+          </section>
+        </aside>
+        <section class="journal-panel journal-archive journal-private-region" id="journal-archive" aria-labelledby="archive-title">
+          <div class="journal-heading"><span class="journal-icon">@await Html.PartialAsync("_PersonalIcon", "book")</span><div><h2 id="archive-title" tabindex="-1">Previous entries</h2><p id="journal-entry-count" role="status"></p></div></div>
+          <div id="journal-entry-list" data-i18n-ignore></div>
+          <p id="archive-feedback" class="journal-feedback" role="status"></p>
+        </section>
+      </div>
+      <div class="personal-guide-dock" hidden></div>
+    </div>
+  </main>
+</div>
+@await Html.PartialAsync("_NafasGuide")
+<dialog id="journal-confirm" class="journal-dialog" aria-labelledby="journal-confirm-title">
+  <div class="journal-dialog-inner">
+    <h2 id="journal-confirm-title"></h2><p id="journal-confirm-copy"></p>
+    <div class="journal-dialog-actions"><button type="button" class="journal-secondary" id="journal-confirm-no" autofocus>Cancel</button><button type="button" class="journal-primary" id="journal-confirm-yes">Confirm</button></div>
+  </div>
+</dialog>
+<dialog id="reflection-dialog" class="journal-dialog" aria-labelledby="reflection-title">
+  <div class="journal-dialog-inner">
+    @await Html.PartialAsync("_SafetyTransparency", "journal")
+    <p class="journal-kicker">AI REFLECTION</p><h2 id="reflection-title">A gentle reflection</h2>
+    @if (journalAiDevelopment)
+    {
+      <div id="journal-ai-controls" data-i18n-ignore>
+        <p id="journal-ai-description" class="journal-privacy-note"></p>
+        <label><input type="checkbox" id="journal-ai-agree"> <span id="journal-ai-agree-label"></span></label>
+        <div class="journal-dialog-actions">
+          <button type="button" class="journal-secondary" id="journal-ai-grant"></button>
+          <button type="button" class="journal-secondary" id="journal-ai-decline"></button>
+          <button type="button" class="journal-secondary" id="journal-ai-withdraw"></button>
+          <button type="button" class="journal-primary" id="journal-ai-generate"></button>
+          <button type="button" class="journal-secondary" id="journal-ai-cancel"></button>
+        </div>
+        <p id="journal-ai-status" role="status" aria-live="polite"></p>
+      </div>
+    }
+    else
+    {
+      <p>AI Reflection is currently unavailable. Your journal remains available.</p>
+    }
+    <p id="reflection-response" class="journal-reflection-response" data-i18n-ignore hidden></p>
+    <div class="journal-dialog-actions"><button type="button" id="close-reflection" class="journal-secondary">Close</button></div>
+  </div>
+</dialog>
+<form id="personal-server-token" data-user-id="@(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)" data-language="@ViewData["PersonalLanguage"]" data-journal-ai="@(journalAiDevelopment ? "true" : "false")" hidden>@Html.AntiForgeryToken()</form>
+<script src="/personal/journal-premium.js" defer asp-append-version="true"></script>
+<script src="/personal/personal-language-server.js" defer></script>
+<script src="/personal/personal-dashboard-dock.js" defer></script>
+@if (journalAiDevelopment)
+{
+  <script src="/personal/journal-ai-development.js" defer></script>
+}
+</body>
+</html>

@@ -1,0 +1,41 @@
+@model Nafas.Models.AttendancePage
+@{ Layout=null; }
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nafas | Attendance</title><link rel="stylesheet" href="/shared/individual-room.css"></head>
+<body><main class="individual-room">
+<header class="room-header"><strong>Nafas</strong><button id="language" type="button">English</button></header>
+<section class="room-intro"><h1 data-ar="سجل الاتصال التقني" data-en="Technical connection history">سجل الاتصال التقني</h1>
+<p data-ar="مدة الاتصال الموثقة لا تعبر عن المشاركة العلاجية." data-en="Verified connection time does not measure clinical engagement.">مدة الاتصال الموثقة لا تعبر عن المشاركة العلاجية.</p>
+<p data-ar="نوع الجلسة" data-en="Session type">نوع الجلسة</p>
+<p data-ar="جلسة جماعية" data-en="Group" hidden="@(Model.Type!="Group")">جلسة جماعية</p>
+@if(Model.Type=="Individual"){<p data-ar="جلسة فردية" data-en="Individual">جلسة فردية</p>}
+<p>@Nafas.Data.ConsultationOperations.JordanTime(Model.Start) – @Nafas.Data.ConsultationOperations.JordanTime(Model.End)</p>
+@if(Model.RoomStart is DateTime rs){<p><span data-ar="بدء الغرفة المسجل" data-en="Recorded room start">بدء الغرفة</span> · @Nafas.Data.ConsultationOperations.JordanTime(new DateTimeOffset(DateTime.SpecifyKind(rs,DateTimeKind.Utc)))</p>}
+@if(Model.RoomEnd is DateTime re){<p><span data-ar="إغلاق الغرفة المسجل" data-en="Recorded room closure">إغلاق الغرفة</span> · @Nafas.Data.ConsultationOperations.JordanTime(new DateTimeOffset(DateTime.SpecifyKind(re,DateTimeKind.Utc)))</p>}
+</section>
+@if(Model.People.Count==0){<p data-ar="لا توجد اتصالات موثقة." data-en="No verified connections.">لا توجد اتصالات موثقة.</p>}
+@foreach(var p in Model.People){
+<section class="media-panel">
+@if(p.Label=="You"){<h2 data-ar="أنت" data-en="You">أنت</h2>}
+else if(p.Label=="Therapist"){<h2 data-ar="الأخصائي" data-en="Therapist">الأخصائي</h2>}
+else if(p.Label=="Participant"){<h2 data-ar="المشارك" data-en="Participant">المشارك</h2>}
+else {<h2>@p.Label</h2>}
+@if(p.Connected==true){<p data-ar="متصل الآن" data-en="Connected now">متصل الآن</p>}
+else if(p.Connected==false){<p data-ar="غير متصل الآن" data-en="Not connected now">غير متصل الآن</p>}
+else {<p data-ar="حالة الاتصال الحالية غير متاحة" data-en="Current connection status unavailable">حالة الاتصال الحالية غير متاحة</p>}
+<p><span data-ar="أول اتصال موثق" data-en="First verified connection">أول اتصال موثق</span> · @(p.FirstJoin.HasValue?Nafas.Data.ConsultationOperations.JordanTime(new DateTimeOffset(DateTime.SpecifyKind(p.FirstJoin.Value,DateTimeKind.Utc))):"—")</p>
+<p><span data-ar="آخر مغادرة موثقة" data-en="Last verified departure">آخر مغادرة موثقة</span> · @(p.LastLeave.HasValue?Nafas.Data.ConsultationOperations.JordanTime(new DateTimeOffset(DateTime.SpecifyKind(p.LastLeave.Value,DateTimeKind.Utc))):"—")</p>
+<p><span data-ar="مدة الاتصال الموثقة" data-en="Verified connection duration">مدة الاتصال الموثقة</span> · @($"{(long)p.VerifiedDuration.TotalHours:D2}:{p.VerifiedDuration.Minutes:D2}:{p.VerifiedDuration.Seconds:D2}")</p>
+<p><span data-ar="عدد فترات الاتصال" data-en="Connection intervals">عدد فترات الاتصال</span> · @p.Connections</p>
+@if(p.Open){<p data-ar="يوجد اتصال مفتوح أو حد نهاية غير مؤكد." data-en="An interval is open or its end is unverified.">يوجد اتصال مفتوح أو حد نهاية غير مؤكد.</p>}
+@if(p.Incomplete){<p role="status" data-ar="السجل غير مكتمل." data-en="History is incomplete.">السجل غير مكتمل.</p>}
+</section>}
+<a href="@Model.ReturnUrl" data-ar="العودة" data-en="Back">العودة</a>
+</main>
+<script>
+const toggle=document.getElementById('language');
+toggle.addEventListener('click',()=>{const en=document.documentElement.lang==='ar';document.documentElement.lang=en?'en':'ar';document.documentElement.dir=en?'ltr':'rtl';document.querySelectorAll('[data-ar][data-en]').forEach(e=>e.textContent=en?e.dataset.en:e.dataset.ar);toggle.textContent=en?'العربية':'English';});
+</script>
+</body></html>

@@ -1,0 +1,79 @@
+@model AdminMetricsPage
+@{ 
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var priorities = new[] { "Registered users (all time)", "Pending applications (current)",
+        "Upcoming sessions (current)", "Active subscriptions (current)", "Pending group proposals (current)" };
+    var queue = new (string Metric, string Route, string Label)[] {
+        ("Pending applications (current)", "TherapistManagement", "Review therapist applications"),
+        ("Pending group proposals (current)", "SessionsConsultations", "Review group proposals"),
+        ("Open tickets", "SupportCenter", "Review support tickets"),
+        ("Pending reports", "ReportsModeration", "Review reports")
+    };
+}
+<section class="admin-overview">
+    <div class="page-heading">
+        <div><p class="eyebrow">Platform operations</p><h1>Admin Dashboard</h1>
+        <p class="page-description">A current overview of your authorized workspace.</p></div>
+        <a class="secondary-button" href="/Admin/Notifications">View all notifications</a>
+    </div>
+    @if (Model.Error is not null) { <p role="alert">@Model.Error</p> }
+    @if (Model.Metrics.Any(m => m.Label == "Open safety alerts (current)"))
+    {
+        var safety = Model.Metrics.First(m => m.Label == "Open safety alerts (current)");
+        <section class="panel admin-safety-queue">
+            <div class="panel-heading"><div><p class="eyebrow">Safety team</p><h2>Safety review</h2></div>
+            <span class="admin-status">@safety.Count</span></div>
+            <p class="section-description">Open safety alerts require authorized review.</p>
+            <a class="secondary-button" href="/Admin/SafetyAlerts">Open safety queue</a>
+        </section>
+    }
+    <section aria-label="Operational indicators">
+        <h2>Operational indicators</h2>
+        <div class="admin-kpis">
+        @foreach (var key in priorities)
+        {
+            var metric = Model.Metrics.FirstOrDefault(m => m.Label == key);
+            if (metric is not null) { <article class="admin-kpi"><span>@metric.Label</span><strong>@metric.Count</strong></article> }
+        }
+        </div>
+    </section>
+    @if (queue.Any(q => Model.Metrics.Any(m => m.Label == q.Metric)))
+    {
+        <section class="panel"><h2>Administrative work queue</h2>
+            <div class="admin-work-queue">
+            @foreach (var item in queue)
+            {
+                var metric = Model.Metrics.FirstOrDefault(m => m.Label == item.Metric);
+                if (metric is not null) { <a href="/Admin/@item.Route"><span>@item.Label</span><strong>@metric.Count</strong></a> }
+            }
+            </div>
+        </section>
+    }
+    @if (Model.HasFinance)
+    {
+        <section class="panel"><h2>Financial summaries</h2>
+            <div class="admin-kpis">
+                <article class="admin-kpi"><span>Demo verified payments (JOD)</span><strong>@(Model.DemoVerifiedPayments?.ToString("0.000") ?? "—")</strong></article>
+                <article class="admin-kpi"><span>Settled platform commission (JOD)</span><strong>@Model.SettledCommission?.ToString("0.000")</strong></article>
+                <article class="admin-kpi"><span>Settled therapist net (JOD)</span><strong>@Model.SettledTherapistNet?.ToString("0.000")</strong></article>
+            </div>
+        </section>
+    }
+    @await Html.PartialAsync("_AdminTrends", Model.Trends)
+    <section class="panel"><h2>Operational indicators</h2>
+        <div class="admin-indicators">
+        @foreach (var metric in Model.Metrics)
+        { <div><span>@metric.Label</span><strong>@metric.Count</strong></div> }
+        </div>
+    </section>
+    @if (Model.RecentActivity.Count > 0)
+    {
+        <section class="panel"><h2>Recent administrative activity</h2>
+            <div class="table-scroll"><table class="admin-table"><thead><tr><th>Action</th><th>Time</th></tr></thead>
+            <tbody>@foreach (var item in Model.RecentActivity) {
+                <tr><td data-i18n-ignore>@item.Action</td><td>@await Html.PartialAsync("_UiDate", new DateTimeOffset(DateTime.SpecifyKind(item.OccurredAt, DateTimeKind.Utc)))</td></tr>
+            }</tbody></table></div>
+        </section>
+    }
+    @if (ViewData["CanReviewPrices"] is true) { <a class="secondary-button" href="/Admin/TherapistPricing">Therapist pricing</a> }
+</section>

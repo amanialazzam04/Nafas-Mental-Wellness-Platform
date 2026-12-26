@@ -1,0 +1,38 @@
+@model List<AdminPriceItem>
+@{ Layout = "~/Views/Shared/_AdminLayout.cshtml"; }
+<div class="page-heading"><h1>Therapist pricing</h1></div>
+@if (TempData["ClinicalNotice"] is string groupNotice) { <p role="status">@groupNotice</p> }
+@if (ViewBag.GroupPrices is List<GroupSession> groupPrices) {
+  <section class="panel"><h2>Group session price proposals</h2>
+  @if (groupPrices.Count == 0) { <p>No pending group prices.</p> }
+  @foreach (var group in groupPrices) {
+    <article class="admin-record"><h3 data-i18n-ignore>@group.Title</h3><p><bdi dir="ltr">@Nafas.Presentation.UiDisplay.Amount(group.Price) JOD</bdi> · @await Html.PartialAsync("_UiDate", group.StartsAt) – @await Html.PartialAsync("_UiDate", group.EndsAt)</p>
+    <form asp-action="ApproveGroupPrice" method="post"><input type="hidden" name="groupId" value="@group.GroupSessionId"><button class="primary-button">Approve price</button></form></article>
+  }
+  </section>
+}
+@if (TempData["PriceNotice"] is string notice) { <p role="status">@notice</p> }
+@if (Model.Count == 0) { <p>No price proposals.</p> }
+@foreach (var row in Model) {
+  <section class="panel">
+    <h2><span data-i18n-ignore>@row.TherapistName</span> · @row.Price.ServiceType</h2>
+    <p>@row.Price.Amount @row.Price.Currency · @row.Price.Duration min · @row.Price.Decision</p>
+    @if (row.Current is not null) { <p>Current approved price: @row.Current.Amount @row.Current.Currency · @row.Current.Duration min</p> }
+    @foreach (var decision in row.Price.History) { <p>@decision.Decision · @decision.ReviewedAt.ToString("u") · <span data-i18n-ignore>@decision.Notes</span></p> }
+    @if (row.Price.Decision == "Pending" || row.Price.IsEffective) {
+      <form asp-controller="Admin" asp-action="ReviewTherapistPrice" method="post" class="form-grid">
+        <input type="hidden" name="ProposalId" value="@row.Price.ProposalId">
+        <label>Decision
+          <select name="Decision">
+            @if (row.Price.Decision == "Pending") {
+              <option value="Approved">Approve</option><option value="Rejected">Reject</option><option value="NeedsChanges">Request changes</option>
+            }
+            @if (row.Price.IsEffective) { <option value="Withdrawn">Withdraw</option> }
+          </select>
+        </label>
+        <label>Reason (required for rejection, changes and withdrawal)<textarea name="Notes" maxlength="1000"></textarea></label>
+        <button class="primary-button" type="submit">Record decision</button>
+      </form>
+    }
+  </section>
+}

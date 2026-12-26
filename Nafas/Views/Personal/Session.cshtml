@@ -1,0 +1,104 @@
+@model Nafas.Models.ConsultationPage
+@{
+  Layout = null;
+  var groupNotice = TempData["GroupNotice"] as string;
+  ViewData["SessionsGroupNotice"] = groupNotice;
+  var section = Context.Request.Query["section"].ToString();
+  if (string.IsNullOrEmpty(section) && Context.Request.Query["tab"] == "sessions-tab") section = "bookings";
+  if (string.IsNullOrEmpty(section) && !string.IsNullOrEmpty(groupNotice)) section = "groups";
+  if (section is not ("therapists" or "groups" or "bookings")) section = "landing";
+  ViewData["SessionsSection"] = section;
+}
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sessions &amp; Support | Nafas</title>
+  <link rel="stylesheet" href="/personal/personal-ui.css">
+  <link rel="stylesheet" href="/personal/personal-i18n.css">
+  <link rel="stylesheet" href="/personal/personal-shell.css">
+  <link rel="stylesheet" href="/nafas-guide/guide.css">
+  <link rel="stylesheet" href="/personal/sessions-premium.css" asp-append-version="true">
+  <link rel="stylesheet" href="/shared/naf-as-design-system.css" asp-append-version="true">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@@400;500;600;700&family=Manrope:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="/personal/personal-translations.js" defer></script>
+  <script src="/personal/personal-phase1-translations.js" defer></script>
+  <script src="/personal/personal-i18n.js" defer></script>
+  <link rel="stylesheet" href="/personal/personal-ui2.css" asp-append-version="true">
+</head>
+<body class="personal-portal personal-shell personal-ui2 personal-sessions">
+<div class="app-layout">
+  @await Html.PartialAsync("_PersonalSidebar")
+  <main class="main-content">
+    <header class="topbar">
+      @await Html.PartialAsync("_PersonalNavToggle")
+      <div class="breadcrumb"><a href="/Personal/Dashboard">Dashboard</a><span aria-hidden="true">/</span><strong>Sessions &amp; Support</strong></div>
+      <div class="sessions-header-actions">
+        <span data-language-switch-host></span>
+        <a class="sessions-bell" href="/Personal/Dashboard#recent-notifications" aria-label="Recent notifications">@await Html.PartialAsync("_PersonalIcon", "bell")</a>
+        @await Html.PartialAsync("_PersonalAccountLink")
+      </div>
+    </header>
+    <div class="sessions-container ui-pilot" data-session-app data-current-section="@(section)" data-i18n-ignore>
+      @if (!string.IsNullOrWhiteSpace(Model.Feedback)) { <p class="sessions-empty" role="status" data-session-notice="@Model.Feedback">@Model.Feedback</p> }
+      <div class="sessions-hero">
+        <div class="sessions-hero-copy">
+          <p class="sessions-kicker" data-session-ar="الرعاية والدعم">CARE &amp; SUPPORT</p>
+          <h1 data-session-ar="اعثر على الدعم الذي تستحقه">Find the support you deserve.</h1>
+          <p data-session-ar="استكشف خيارات الجلسات الفردية والدعم الجماعي، وتابع طلباتك ومواعيدك في مكان واحد.">Explore individual care and group support, and keep track of your requests and appointments in one place.</p>
+        </div>
+      </div>
+      <nav class="sessions-tabs" aria-label="Sessions sections">
+        @foreach (var tab in new[] { ("landing","Overview","نظرة عامة"), ("therapists","Therapists","المعالجون"), ("groups","Group Support","الدعم الجماعي"), ("bookings","My Sessions","جلساتي") }) {
+          <a href="/Personal/Session?section=@tab.Item1" data-session-tab="@tab.Item1" data-session-ar="@tab.Item3" aria-current="@(section == tab.Item1 ? "page" : null)">@tab.Item2</a>
+        }
+      </nav>
+      <section data-session-section="landing" hidden="@(section != "landing")">
+        <div class="sessions-section-heading"><div><p class="sessions-kicker" data-session-ar="خيارات الرعاية">CARE OPTIONS</p><h2 data-session-ar="كيف نساعدك اليوم؟">How can we support you?</h2></div></div>
+        <div class="sessions-service-grid">
+          @foreach (var card in new[] {
+            ("therapists","profile","Individual Sessions","الجلسات الفردية","Explore approved therapist profiles and request a consultation.","استكشف ملفات المعالجين المعتمدين واطلب استشارة.","Explore Therapists","استكشف المعالجين"),
+            ("groups","network","Group Support","الدعم الجماعي","Explore facilitated, audio-only group support sessions.","استكشف جلسات الدعم الجماعي الصوتية بإشراف معالج.","Explore Groups","استكشف المجموعات"),
+            ("bookings","session","My Sessions","جلساتي","Review your requests, appointments and available actions.","راجع طلباتك ومواعيدك والإجراءات المتاحة.","View My Sessions","اعرض جلساتي") }) {
+            <article class="sessions-service-card">
+              <div class="sessions-service-art sessions-art-@card.Item1"><span>@await Html.PartialAsync("_PersonalIcon", card.Item2)</span>
+                @await Html.PartialAsync("_SessionServiceArt", card.Item1)
+              </div>
+              <div class="sessions-service-copy">
+                <h3 data-session-ar="@card.Item4">@card.Item3</h3>
+                <p data-session-ar="@card.Item6">@card.Item5</p>
+                <a class="sessions-action" href="/Personal/Session?section=@card.Item1" data-session-tab="@card.Item1" data-session-ar="@card.Item8">@card.Item7 <span aria-hidden="true">←</span></a>
+              </div>
+            </article>
+          }
+        </div>
+        <section class="sessions-surface sessions-upcoming">
+          <div class="sessions-section-heading"><div><p class="sessions-kicker" data-session-ar="جدولك">YOUR SCHEDULE</p><h2 data-session-ar="المواعيد القادمة">Upcoming appointments</h2></div>
+            <a class="sessions-secondary" href="/Personal/Session?section=bookings" data-session-tab="bookings" data-session-ar="إدارة جلساتي">Manage sessions</a></div>
+          @{ var upcoming = Model.Sessions.Where(s => s.Start > DateTimeOffset.UtcNow && s.Status == "Scheduled").OrderBy(s => s.Start).Take(3).ToList(); }
+          @if (upcoming.Count == 0) { <p class="sessions-empty" data-session-ar="لا توجد مواعيد مؤكدة قادمة. يمكنك مراجعة طلباتك في جلساتي.">No confirmed upcoming appointments. You can review requests in My Sessions.</p> }
+          @foreach (var s in upcoming) {
+            <p><strong data-i18n-ignore>@s.Therapist</strong> · @Nafas.Data.ConsultationOperations.JordanTime(s.Start)</p>
+          }
+        </section>
+      </section>
+      @await Html.PartialAsync("_PersonalSessionsDirectory", Model)
+      @await Html.PartialAsync("_PersonalSessionsGroups", Model)
+      @await Html.PartialAsync("_PersonalSessionsBookings", Model)
+      <details class="sessions-urgent" id="safety-support">
+        <summary><span class="sessions-urgent-icon">@await Html.PartialAsync("_PersonalIcon", "help")</span><span data-session-ar="هل تحتاج إلى دعم عاجل؟">Need urgent support?</span></summary>
+        <p data-session-ar="إذا كنت في خطر فوري، اتصل بخدمات الطوارئ المحلية أو توجّه إلى أقرب قسم طوارئ، واطلب من شخص موثوق البقاء معك إن أمكن. نفَس ليس خدمة طوارئ ولا ترسل هذه الصفحة تنبيهات.">If you may be in immediate danger, contact local emergency services or go to the nearest emergency department. If possible, ask someone you trust to stay with you. Nafas is not an emergency service and this page does not send alerts.</p>
+      </details>
+    </div>
+  </main>
+</div>
+@await Html.PartialAsync("_NafasGuide")
+<form id="personal-server-token" data-user-id="@(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)" data-language="@ViewData["PersonalLanguage"]" hidden>@Html.AntiForgeryToken()</form>
+<script src="/personal/personal-language-server.js" defer></script>
+<script src="/personal/sessions-premium.js" asp-append-version="true" defer></script>
+<script src="/personal/ui-session-filters.js" asp-append-version="true" defer></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+/* Page-specific stylesheet; shared visual system lives in family.css. */
+@import url("family.css");
+.send-support-box { width: 100%; margin-top: 12px; padding: 13px; border: 1px solid #d7ebf4; border-radius: 12px; background: #f6fcff; }
+.send-support-box legend { padding: 0 5px; color: #0b456d; font-weight: 800; }
+.send-support-box select { width: 100%; min-height: 42px; margin: 4px 0 9px; padding: 8px; border: 1px solid #d7ebf4; border-radius: 9px; background: white; color: #29475b; }
+.send-support-box .form-feedback { margin-top: 8px; }

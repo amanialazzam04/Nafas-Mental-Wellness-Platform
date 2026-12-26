@@ -1,0 +1,95 @@
+@model Nafas.Models.PersonalOnboardingViewModel
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6fcff">
+  <title>Welcome to Nafas</title>
+  <link rel="stylesheet" href="/personal/wellness.css">
+  <link rel="stylesheet" href="/personal/personal-ui.css">
+  <link rel="stylesheet" href="/personal/personal-i18n.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@@400;500;600;700&family=Manrope:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/personal/onboarding.css">
+  <script src="/personal/personal-translations.js" defer></script>
+  <script src="/personal/personal-phase1-translations.js" defer></script>
+  <script src="/personal/personal-i18n.js" defer></script>
+  <script src="/personal/personal-state.js" defer></script>
+  <script src="/personal/onboarding.js" defer></script>
+<script src="/personal/personal-onboarding-language.js" defer></script>
+</head>
+<body class="personal-portal onboarding-page">
+  <main class="onboarding-shell">
+    <header class="onboarding-header">
+      <a href="/Personal/Dashboard" class="onboarding-brand"><img src="/homepage/assets/nafas-logo-transparent.png" alt="Nafas"></a>
+      <span class="onboarding-demo-label">Personal setup</span>
+      <a class="onboarding-safety-link" href="/Shared/UrgentSupport">Safety &amp; Crisis Guidance</a>
+      <a class="onboarding-safety-link" href="/Account/Logout">Sign out</a>
+    </header>
+    <section class="onboarding-card" aria-labelledby="onboarding-title">
+      <div class="onboarding-progress-copy"><span id="step-count">Step 1 of 4</span><span id="progress-label">Welcome</span></div>
+      <div class="onboarding-progress" id="onboarding-progress" role="progressbar" aria-label="Onboarding progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1"><span id="progress-fill"></span></div>
+      <form id="onboarding-form" asp-controller="Personal" asp-action="CompleteOnboarding" method="post" data-account-email="@ViewBag.AccountEmail" data-language="@ViewData["PersonalLanguage"]" data-server-error="@ViewBag.OnboardingError" novalidate>
+        <input asp-for="Skipped" type="hidden" id="onboarding-skipped">
+        @if (ViewBag.OnboardingError is string onboardingError)
+        {
+          <p class="onboarding-feedback" role="alert">@onboardingError</p>
+        }
+        <section class="onboarding-step" data-step="0" aria-labelledby="onboarding-title">
+          <p class="eyebrow">YOUR PERSONAL SPACE</p>
+          <h1 id="onboarding-title">Welcome to Nafas</h1>
+          <p>Nafas offers gentle self-care tools, private journaling, mood check-ins, and ways to explore professional support at your own pace.</p>
+          <p class="onboarding-note">Your choices help personalize your experience. They are not a diagnosis.</p>
+        </section>
+        <section class="onboarding-step" data-step="1" aria-labelledby="goals-title" hidden>
+          <p class="eyebrow">A SPACE THAT FITS YOU</p>
+          <h1 id="goals-title">What would you like to focus on?</h1>
+          <p>You can choose more than one, or leave this blank.</p>
+          <div class="onboarding-choices">
+            <label><input type="checkbox" name="goal" value="emotional-wellbeing" checked="@(Model.Goals.Contains("emotional-wellbeing"))"><span>Improve emotional well-being</span></label>
+            <label><input type="checkbox" name="goal" value="understand-feelings" checked="@(Model.Goals.Contains("understand-feelings"))"><span>Understand my feelings</span></label>
+            <label><input type="checkbox" name="goal" value="daily-habits" checked="@(Model.Goals.Contains("daily-habits"))"><span>Build healthier daily habits</span></label>
+            <label><input type="checkbox" name="goal" value="manage-stress" checked="@(Model.Goals.Contains("manage-stress"))"><span>Manage stress</span></label>
+            <label><input type="checkbox" name="goal" value="professional-support" checked="@(Model.Goals.Contains("professional-support"))"><span>Connect with professional support</span></label>
+          </div>
+          <p class="onboarding-note">These preferences are for personalization only, not diagnosis.</p>
+        </section>
+        <section class="onboarding-step" data-step="2" aria-labelledby="preferences-title" hidden>
+          <p class="eyebrow">OPTIONAL PREFERENCES</p>
+          <h1 id="preferences-title">Make Nafas feel right for you</h1>
+          <label class="onboarding-field" for="preferred-language">Preferred language
+            <select id="preferred-language" name="language"><option value="">Use current language</option><option value="en" selected="@(Model.PreferredLanguage == "en")">English</option><option value="ar" selected="@(Model.PreferredLanguage == "ar")">العربية</option></select>
+          </label>
+          <fieldset><legend>Areas of interest</legend><div class="onboarding-choices compact">
+            <label><input type="checkbox" name="interest" value="mindfulness" checked="@(Model.Interests.Contains("mindfulness"))"><span>Mindfulness</span></label><label><input type="checkbox" name="interest" value="relationships" checked="@(Model.Interests.Contains("relationships"))"><span>Relationships</span></label><label><input type="checkbox" name="interest" value="sleep" checked="@(Model.Interests.Contains("sleep"))"><span>Rest and sleep</span></label><label><input type="checkbox" name="interest" value="emotions" checked="@(Model.Interests.Contains("emotions"))"><span>Emotional awareness</span></label>
+          </div></fieldset>
+          <fieldset><legend>Wellness activities</legend><div class="onboarding-choices compact">
+            <label><input type="checkbox" name="activity" value="breathing" checked="@(Model.Activities.Contains("breathing"))"><span>Breathing</span></label><label><input type="checkbox" name="activity" value="journaling" checked="@(Model.Activities.Contains("journaling"))"><span>Journaling</span></label><label><input type="checkbox" name="activity" value="movement" checked="@(Model.Activities.Contains("movement"))"><span>Gentle movement</span></label>
+          </div></fieldset>
+          <label class="onboarding-field" for="support-style">Preferred support style
+            <select id="support-style" name="supportStyle"><option value="">No preference</option><option value="listen" selected="@(Model.SupportStyle == "listen")">A supportive listener</option><option value="learn" selected="@(Model.SupportStyle == "learn")">Clear information</option><option value="steps" selected="@(Model.SupportStyle == "steps")">Small practical steps</option></select>
+          </label>
+          <p class="onboarding-note">Your selections are saved when you finish setup. You can update them in your profile.</p>
+        </section>
+        <section class="onboarding-step" data-step="3" aria-labelledby="network-title" hidden>
+          <p class="eyebrow">SUPPORT NETWORK</p>
+          <h1 id="network-title">Support can include people you trust</h1>
+          <p>You may invite family members, friends, or other trusted people later from your profile. Invitations are optional.</p>
+          <div class="onboarding-note privacy-note"><strong>Your privacy stays in your hands.</strong><br>Connecting with someone does not automatically give them access to your mood, wellness summaries, journal, or private conversations. Each sharing permission is separate and off by default.</div>
+          <a href="/Personal/Profile#family-connections" class="onboarding-secondary-link">Explore Support Network after setup</a>
+        </section>
+        <p id="onboarding-feedback" class="onboarding-feedback" role="status" aria-live="polite"></p>
+        <div class="onboarding-actions">
+          <button type="button" id="back-button" class="onboarding-back" hidden>Back</button>
+          <button type="button" id="skip-button" class="onboarding-back">Skip setup</button>
+          <button type="button" id="next-button" class="primary-button">Continue</button>
+          <button type="submit" id="finish-button" class="primary-button" hidden>Finish</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

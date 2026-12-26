@@ -1,0 +1,10 @@
+@model AdminProfilePage
+@{ Layout = "~/Views/Shared/_AdminLayout.cshtml"; }
+<section class="portal-view"><div class="page-heading"><h1>Admin Profile &amp; Settings</h1></div>
+@if (TempData["AdminNotice"] is string notice) { <p role="status">@notice</p> }
+@if (TempData["AdminError"] is string error) { <p role="alert">@error</p> }
+<section class="panel"><form method="post" action="/Admin/SaveAdminProfile" class="form-grid">@Html.AntiForgeryToken()
+<label>Display name <input name="DisplayName" value="@Model.DisplayName" maxlength="100" required></label>
+<label>Email <input value="@Model.Email" type="email" readonly></label><label>Role <input value="Admin" readonly></label>
+<label>Language <select name="Language"><option value="ar" selected="@(Model.Language=="ar")">العربية</option><option value="en" selected="@(Model.Language=="en")">English</option></select></label>
+<button class="primary-button" type="submit">Save settings</button></form></section></section>

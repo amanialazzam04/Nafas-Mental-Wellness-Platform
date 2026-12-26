@@ -1,0 +1,172 @@
+@inject Nafas.Services.SafetyWorkflow.SafetyWorkflowGate SafetyGate
+@{
+    var therapistGuide = ViewData["TherapistGuide"] is true && User.IsInRole("Therapist");
+    var home = Url.Action("Index", "Home") ?? "/";
+    var personalDashboard = User.IsInRole("Personal User") &&
+        string.Equals(Context.Request.Path.Value, "/Personal/Dashboard", StringComparison.OrdinalIgnoreCase);
+    var personalWellness = User.IsInRole("Personal User") &&
+        string.Equals(Context.Request.Path.Value, "/Personal/Wellness", StringComparison.OrdinalIgnoreCase);
+    var personalJournal = User.IsInRole("Personal User") &&
+        string.Equals(Context.Request.Path.Value, "/Personal/Journal", StringComparison.OrdinalIgnoreCase);
+    var personalAiSupport = User.IsInRole("Personal User") &&
+        string.Equals(Context.Request.Path.Value, "/Personal/AISupport", StringComparison.OrdinalIgnoreCase);
+    var personalSessions = User.IsInRole("Personal User") &&
+        (string.Equals(Context.Request.Path.Value, "/Personal/Session", StringComparison.OrdinalIgnoreCase) ||
+         string.Equals(Context.Request.Path.Value, "/Appointments", StringComparison.OrdinalIgnoreCase) ||
+         string.Equals(Context.Request.Path.Value, "/Appointments/Index", StringComparison.OrdinalIgnoreCase));
+    var personalProfile = User.IsInRole("Personal User") && string.Equals(Context.Request.Path.Value, "/Personal/Profile", StringComparison.OrdinalIgnoreCase);
+    var personalSettings = personalProfile && string.Equals(Context.Request.Query["section"].ToString(), "settings", StringComparison.OrdinalIgnoreCase);
+    var personalHelp = User.IsInRole("Personal User") && string.Equals(Context.Request.Path.Value, "/Shared/HelpSupport", StringComparison.OrdinalIgnoreCase);
+    var familyDashboard = User.IsInRole("Family Member") && string.Equals(Context.Request.Path.Value, "/Family/Dashboard", StringComparison.OrdinalIgnoreCase);
+    var familyAcademy = User.IsInRole("Family Member") && string.Equals(Context.Request.Path.Value, "/Family/Academy", StringComparison.OrdinalIgnoreCase);
+    var familyGuidance = User.IsInRole("Family Member") && string.Equals(Context.Request.Path.Value, "/Family/SupportGuidance", StringComparison.OrdinalIgnoreCase);
+    var familyPractice = User.IsInRole("Family Member") && string.Equals(Context.Request.Path.Value, "/Family/PracticeConversations", StringComparison.OrdinalIgnoreCase);
+    var familyOther = User.IsInRole("Family Member") ? (Context.Request.Path.Value ?? "").ToLowerInvariant() switch {
+      "/family/learning" => "family-learning-hub",
+      "/family/mylovedones" => "family-loved",
+      "/family/sharedwellness" => "family-shared",
+      "/family/consultations" => "family-consultations",
+      "/family/caregiverwellbeing" => "family-caregiver",
+      "/family/helpsafety" => "family-safety",
+      "/family/profilesettings" => "family-profile",
+      "/family/helpsupport" => "family-help",
+      _ => ""
+    } : "";
+}
+<div class="ng-guide" data-nafas-guide data-i18n-ignore data-audience="@(User.IsInRole("Admin") ? "admin" : therapistGuide ? "therapist" : familyPractice ? "family-practice" : familyGuidance ? "family-guidance" : familyAcademy ? "family-academy" : familyDashboard ? "family-dashboard" : !string.IsNullOrEmpty(familyOther) ? familyOther : personalSettings ? "personal-settings" : personalProfile ? "personal-profile" : personalHelp ? "personal-help" : personalDashboard ? "personal-dashboard" : personalAiSupport ? "personal-ai-support" : personalWellness ? "personal-wellness" : personalJournal ? "personal-journal" : personalSessions ? "personal-sessions" : "public")"
+     data-home="@home" data-login="@Url.Action("Login", "Account")"
+     data-register="@Url.Action("Register", "Account")"
+     data-urgent="@Url.Action("UrgentSupport", "Shared")">
+    <button type="button" class="ng-launcher" aria-expanded="false" aria-controls="ng-panel">
+        <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <path d="M27 15a11 11 0 0 1-11 11h-3l-7 3 1.7-6.2A11 11 0 1 1 27 15Z"/>
+            <path d="M16 20s-5.5-3.3-5.5-7a3 3 0 0 1 5.5-1.4 3 3 0 0 1 5.5 1.4c0 3.7-5.5 7-5.5 7Z"/>
+        </svg>
+        <span class="ng-sr" data-ng-label="open">Open Nafas Guide</span>
+    </button>
+    <span class="ng-tooltip" aria-hidden="true" hidden data-ng-label="tooltip">Ask Nafas Guide</span>
+    <section id="ng-panel" class="ng-panel" role="dialog" aria-modal="false" aria-labelledby="ng-title" hidden>
+        <header class="ng-header">
+            <span class="ng-brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 32 32" focusable="false"><path d="M27 15a11 11 0 0 1-11 11h-3l-7 3 1.7-6.2A11 11 0 1 1 27 15Z"/><path d="M16 20s-5.5-3.3-5.5-7a3 3 0 0 1 5.5-1.4 3 3 0 0 1 5.5 1.4c0 3.7-5.5 7-5.5 7Z"/></svg>
+            </span>
+            <div class="ng-heading"><h2 id="ng-title" tabindex="-1" data-ng-label="title">Nafas Guide</h2><p data-ng-label="subtitle">Your friendly platform assistant</p></div>
+            <div class="ng-controls">
+                <button type="button" data-ng-minimize aria-label="Minimize"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                <button type="button" data-ng-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+            </div>
+        </header>
+        <div class="ng-language" role="group" aria-label="Guide language">
+            <button type="button" data-ng-language="ar" lang="ar">العربية</button>
+            <button type="button" data-ng-language="en" lang="en">English</button>
+        </div>
+        <div class="ng-scroll">
+            <div class="ng-messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Guide messages"></div>
+            <div id="ng-suggestions" class="ng-suggestions" aria-label="Suggested questions"></div>
+            <button type="button" class="ng-suggestion-toggle" aria-controls="ng-suggestions" aria-expanded="false" hidden data-ng-label="suggestions">Suggested questions</button>
+            <div class="ng-extras" data-resources="@Url.Action("GuideResources", "Shared")"
+                 data-ask="@Url.Action("GuideAsk", "Shared")" data-document="@Url.Action("GuideDocument", "Shared")">
+                <div hidden data-ng-token>@Html.AntiForgeryToken()</div>
+                <details class="ng-tools">
+                    <summary data-extra-label="tools">Guide tools</summary>
+                    <div class="ng-tool-links"></div>
+                    <p data-tour-offer hidden data-extra-label="tourIntro">Explore your available pages at your own pace.</p>
+                    <button type="button" data-tour-start data-extra-label="tour">Start guided tour</button>
+                    <div class="ng-tour" hidden>
+                        <p data-tour-text aria-live="polite"></p><a data-tour-link></a>
+                        <div class="ng-tool-actions">
+                            <button type="button" data-tour-back data-extra-label="back">Back</button>
+                            <button type="button" data-tour-next data-extra-label="next">Next</button>
+                            <button type="button" data-tour-skip data-extra-label="skip">Skip</button>
+                        </div>
+                    </div>
+                    <label data-ai-option hidden><input type="checkbox" data-ai-consent> <span data-extra-label="aiConsent">Use local AI for this question only</span></label>
+                    <button type="button" data-cancel hidden data-extra-label="cancel">Cancel processing</button>
+                    <div class="ng-voice">
+                        <button type="button" data-mic hidden data-extra-label="mic">Start microphone</button>
+                        <button type="button" data-speak hidden data-extra-label="speak">Read last answer</button>
+                        <button type="button" data-stop-speech hidden data-extra-label="stopSpeech">Stop audio</button>
+                        <p data-voice-status></p>
+                    </div>
+                    <form class="ng-document" hidden>
+                        <label><span data-extra-label="file">Private document (PDF, DOCX, TXT; up to 2 MB and 3300 characters)</span>
+                            <input type="file" accept=".pdf,.docx,.txt" required></label>
+                        <label><input type="checkbox" data-doc-consent required> <span data-extra-label="docConsent">Process this document locally once</span></label>
+                        <button type="submit" data-extra-label="explain">Explain document</button>
+                        <button type="button" data-remove data-extra-label="remove">Remove document</button>
+                        <p data-doc-result role="status"></p>
+                    </form>
+                    <p data-tool-status role="status"></p>
+                </details>
+            </div>
+        </div>
+        <form class="ng-form" autocomplete="off">
+            <label class="ng-sr" for="ng-input" data-ng-label="input">Your question</label>
+            <div class="ng-composer">
+                <input id="ng-input" type="text" maxlength="500" autocomplete="off" placeholder="Ask about Nafas">
+                <button type="submit" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 4 18 8-18 8 3-8-3-8Zm3 8h15"/></svg></button>
+            </div>
+        </form>
+        @if (SafetyGate.Enabled)
+        {
+          <p class="ng-note" lang="en">Submitted questions may be checked for immediate safety guidance. Guide questions do not create alerts for another account. Nafas is not an emergency service.</p>
+          <p class="ng-note" lang="ar" dir="rtl">قد تُفحص الأسئلة المرسلة لتقديم إرشاد سلامة فوري. لا تنشئ أسئلة الدليل تنبيهات لحساب آخر. نفَس ليس خدمة طوارئ.</p>
+        }
+        <p class="ng-note" data-ng-label="note">General guidance only. Please avoid sharing private details.</p>
+    </section>
+</div>
+<script src="~/nafas-guide/guidance.js" asp-append-version="true" defer></script>
+@if (User.IsInRole("Admin"))
+{
+    <script src="~/nafas-guide/admin-guidance.js" asp-append-version="true" defer></script>
+}
+@if (therapistGuide)
+{
+    <script src="~/nafas-guide/therapist-guidance.js" asp-append-version="true" defer></script>
+}
+@if (!string.IsNullOrEmpty(familyOther))
+{
+    <script src="~/nafas-guide/family-portal-guidance.js" asp-append-version="true" defer></script>
+}
+@if (familyPractice)
+{
+    <script src="~/nafas-guide/family-practice-guidance.js" asp-append-version="true" defer></script>
+}
+@if (familyGuidance)
+{
+    <script src="~/nafas-guide/family-support-guidance.js" asp-append-version="true" defer></script>
+}
+@if (familyAcademy)
+{
+    <script src="~/nafas-guide/family-academy-guidance.js" asp-append-version="true" defer></script>
+}
+@if (familyDashboard)
+{
+    <script src="~/nafas-guide/family-dashboard-guidance.js" asp-append-version="true" defer></script>
+}
+@if (personalProfile || personalHelp)
+{
+    <script src="~/nafas-guide/personal-final-guidance.js" asp-append-version="true" defer></script>
+}
+@if (personalDashboard)
+{
+    <script src="~/nafas-guide/personal-dashboard-guidance.js" asp-append-version="true" defer></script>
+}
+@if (personalAiSupport)
+{
+    <script src="~/nafas-guide/personal-ai-support-guidance.js" asp-append-version="true" defer></script>
+}
+@if (personalWellness)
+{
+    <script src="~/nafas-guide/personal-wellness-guidance.js" asp-append-version="true" defer></script>
+}
+@if (personalJournal)
+{
+    <script src="~/nafas-guide/personal-journal-guidance.js" asp-append-version="true" defer></script>
+}
+@if (personalSessions)
+{
+    <script src="~/nafas-guide/personal-sessions-guidance.js" asp-append-version="true" defer></script>
+}
+<script src="~/nafas-guide/guide-features.js" asp-append-version="true" defer></script>
+<script src="~/nafas-guide/guide.js" asp-append-version="true" defer></script>

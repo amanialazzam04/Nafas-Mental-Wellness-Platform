@@ -1,0 +1,46 @@
+@model Nafas.Models.ConsultationPage
+<section data-session-section="groups" hidden="@((string?)ViewData["SessionsSection"] != "groups")">
+  <div class="sessions-section-heading"><div><p class="sessions-kicker" data-session-ar="الرعاية المشتركة">SHARED SUPPORT</p><h2 data-session-ar="الدعم الجماعي">Group Support</h2><p data-session-ar="جلسات صوتية بإشراف معالج ومساحة تحترم الخصوصية.">Facilitated audio-only sessions in a respectful, private space.</p></div></div>
+  <div class="sessions-filters" data-group-filters><label><span data-session-ar="البحث في المجموعات">Search groups</span><input type="search" data-group-search autocomplete="off"></label>
+    <button type="button" class="sessions-secondary" data-group-reset data-session-ar="مسح البحث">Clear search</button></div>
+  <div class="sessions-directory">
+    @foreach (var g in Model.GroupDirectory.Items) {
+      <article class="sessions-surface" data-group-card data-search="@($"{g.Title} {g.Topic} {g.Therapist}")">
+        <p class="sessions-tag" data-session-ar="صوت فقط">Audio only</p><h3>@g.Title</h3><p>@g.Topic · @g.Therapist</p><p>@g.Description</p>
+        <p>@Nafas.Data.ConsultationOperations.JordanTime(g.Start) · @((int)(g.End-g.Start).TotalMinutes) <span data-session-ar="دقيقة">min</span></p>
+        <p class="sessions-price">@g.Price JOD · @g.Available <span data-session-ar="مقاعد متاحة">seats available</span></p>
+        @if (g.ParticipationStatus is not null) { <p><span data-session-ar="حالة التسجيل">Registration status</span> · <span data-session-status="@g.ParticipationStatus">@g.ParticipationStatus</span></p> }
+        <details class="sessions-details"><summary data-session-ar="تفاصيل المشاركة">Participation details</summary>
+          <p data-session-ar="تُستخدم أسماء مستعارة للمشاركة الصوتية. احترم خصوصية الآخرين ولا تشارك معلوماتهم خارج الجلسة.">Audio participation uses a nickname. Respect others' privacy and do not share their information outside the session.</p>
+          <p data-session-ar="تخضع المشاركة لأهلية الاشتراك وموافقة المعالج والدفع قبل التأكيد، مع تطبيق قواعد الانتظار والمواعيد النهائية والإلغاء الحالية.">Participation is subject to subscription eligibility, therapist approval and payment before confirmation. Existing waitlist, deadline and cancellation rules apply.</p>
+          @if (Model.GroupDirectory.Eligible && (g.ParticipationStatus is null or "Cancelled" or "Expired" or "Rejected")) {
+            <form action="/Personal/RequestGroupSession" method="post" data-once-submit>@Html.AntiForgeryToken()
+              <input type="hidden" name="groupId" value="@g.Id">
+              <label><span data-session-ar="الاسم المستعار">Nickname</span><input name="nickname" maxlength="24" required></label>
+              <button class="sessions-primary" type="submit" data-session-ar="طلب المشاركة">Request participation</button>
+            </form>
+          }
+          @if (g.ParticipationId is not null) { <a class="sessions-secondary" asp-controller="Attendance" asp-action="Index" asp-route-groupId="@g.Id" data-session-ar="سجل الاتصال">Connection history</a> }
+          @if (g.Paid) { <p data-session-ar="تم التحقق من الدفع التجريبي">Demo payment verified</p> }
+          @if (g.Paid && g.ParticipationStatus == "Reserved") { <a class="sessions-primary" asp-controller="Media" asp-action="Waiting" asp-route-groupId="@g.Id" data-session-ar="غرفة الانتظار">Waiting room</a> }
+          @if (g.ParticipationId is int payId && g.ParticipationStatus == "Reserved" && !g.Paid) {
+            <form action="/Payments/Prepare" method="post" data-once-submit>@Html.AntiForgeryToken()<input type="hidden" name="target" value="Group"><input type="hidden" name="id" value="@payId"><button class="sessions-primary" data-session-ar="تجهيز الدفع">Prepare payment</button></form>
+          }
+          @if (g.ParticipationId is int pid && g.ParticipationStatus is "Requested" or "Waitlisted" or "Reserved") {
+            <form action="/Personal/CancelGroupSession" method="post" data-confirm-cancel>@Html.AntiForgeryToken()
+              <input type="hidden" name="groupId" value="@g.Id"><input type="hidden" name="participationId" value="@pid">
+              <label><span data-session-ar="سبب الإلغاء">Cancellation reason</span><input name="reason" maxlength="1000" required></label>
+              <button class="sessions-secondary" data-session-ar="إلغاء الطلب">Cancel request</button>
+            </form>
+          }
+        </details>
+      </article>
+    }
+  </div>
+  @if (Model.GroupDirectory.Items.Count == 0) { <p class="sessions-empty" data-session-ar="لا توجد جلسات جماعية معتمدة متاحة حاليًا.">No approved group sessions are currently available.</p> }
+  <p class="sessions-empty" data-group-empty hidden data-session-ar="لا توجد مجموعات تطابق البحث.">No groups match your search.</p>
+  @if (!Model.GroupDirectory.Eligible) { <p class="sessions-empty" data-session-ar="المشاركة المدفوعة غير متاحة حتى يتم التحقق من أهلية الاشتراك.">Paid participation is unavailable until subscription eligibility is verified.</p> }
+  @if (ViewData["SessionsGroupNotice"] is string notice && !string.IsNullOrWhiteSpace(notice)) {
+    <p class="sessions-empty" role="status" data-session-notice="@notice">@notice</p>
+  }
+</section>

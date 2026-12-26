@@ -1,0 +1,60 @@
+@model Nafas.Data.MediaWaitingPage
+@{ Layout = null; }
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nafas | Private Consultation</title>
+  <link rel="stylesheet" href="/shared/individual-room.css">
+</head>
+<body>
+<main class="individual-room" data-session="@Model.SessionId" data-return="/Media/Waiting?sessionId=@Model.SessionId" data-host="@Model.CanEnd.ToString().ToLowerInvariant()">
+  <header class="room-header">
+    <strong>Nafas</strong>
+    <span id="connection" role="status" aria-live="polite"></span>
+    <button id="language" type="button">English</button>
+  </header>
+  <section class="room-intro">
+    <h1 data-ar="استشارة خاصة" data-en="Private consultation">استشارة خاصة</h1>
+    <p><span data-ar="الوقت المتبقي" data-en="Time remaining">الوقت المتبقي</span> · <time id="remaining">—</time></p>
+    <p><span data-ar="وقت الجلسة بتوقيت الأردن" data-en="Session time in Jordan">وقت الجلسة بتوقيت الأردن</span> ·
+      @Nafas.Data.ConsultationOperations.JordanTime(Model.Start) – @Nafas.Data.ConsultationOperations.JordanTime(Model.End)</p>
+  </section>
+  <section id="remote-panel" class="media-panel">
+    <div id="remote-video" class="video-slot"><div id="remote-placeholder" class="placeholder" data-ar="الكاميرا متوقفة" data-en="Camera off">الكاميرا متوقفة</div></div>
+    <h2 id="remote-name" data-ar="الطرف الآخر" data-en="Other participant">الطرف الآخر</h2>
+    <p id="remote-status"></p>
+    <button id="enlarge" type="button" data-ar="تكبير الفيديو" data-en="Enlarge video">تكبير الفيديو</button>
+  </section>
+  <section class="media-panel local-panel">
+    <div id="local-video" class="video-slot"><div id="local-placeholder" class="placeholder" data-ar="الكاميرا متوقفة" data-en="Camera off">الكاميرا متوقفة</div></div>
+    <h2 id="local-name" data-ar="معاينتك" data-en="Your preview">معاينتك</h2>
+    <p id="local-status"></p>
+  </section>
+  <div class="controls">
+    <button id="mic" type="button" disabled></button>
+    <button id="camera" type="button" disabled></button>
+    <button id="settings" type="button" data-ar="إعدادات الأجهزة" data-en="Device settings">إعدادات الأجهزة</button>
+    <button id="play" type="button" hidden data-ar="تشغيل الصوت" data-en="Enable audio playback">تشغيل الصوت</button>
+    @if(Model.CanEnd) {
+      <button id="end" type="button" disabled data-ar="إنهاء الاستشارة للجميع" data-en="End consultation for everyone">إنهاء الاستشارة للجميع</button>
+    }
+    <button id="leave" type="button" data-ar="مغادرة الجلسة" data-en="Leave session">مغادرة الجلسة</button>
+  </div>
+  <section id="device-settings" hidden>
+    <label><span data-ar="الميكروفون" data-en="Microphone">الميكروفون</span><select id="audio-input"></select></label>
+    <label><span data-ar="الكاميرا" data-en="Camera">الكاميرا</span><select id="video-input"></select></label>
+    <label id="output-label"><span data-ar="مخرج الصوت" data-en="Audio output">مخرج الصوت</span><select id="audio-output"></select></label>
+    <p id="device-note"></p>
+  </section>
+  <p id="notice" role="status" aria-live="polite"></p>
+  <button id="reconnect" type="button" hidden data-ar="إعادة الاتصال" data-en="Reconnect">إعادة الاتصال</button>
+  <a id="return-room" hidden href="/Media/Waiting?sessionId=@Model.SessionId" data-ar="العودة لغرفة الانتظار" data-en="Return to waiting room">العودة لغرفة الانتظار</a>
+  <form id="security-token" hidden>@Html.AntiForgeryToken()</form>
+  <div id="audio-tracks" hidden></div>
+</main>
+<script src="/shared/livekit-client-2.26.3.min.js"></script>
+<script src="/shared/individual-room.js"></script>
+</body>
+</html>

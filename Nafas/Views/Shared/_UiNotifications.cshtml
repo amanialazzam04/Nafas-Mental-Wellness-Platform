@@ -1,0 +1,21 @@
+@model Nafas.Models.NotificationListViewModel
+<div class="ui-notifications">
+  @if (Model.Items.Count == 0) {
+    <p class="ui-empty"><span class="ui-en">No notifications yet.</span><span class="ui-ar" lang="ar">لا توجد إشعارات بعد.</span></p>
+  }
+  @foreach (var item in Model.Items) {
+    <article class="ui-notice-row">
+      <span class="ui-notice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M9 20h6"/></svg></span>
+      <div class="ui-notice-content">
+        <a href="@item.TargetPath" data-i18n-ignore>@item.DisplayText</a>
+        @if (item.CreatedAtUtc != default) {
+          @await Html.PartialAsync("_UiDate", new DateTimeOffset(DateTime.SpecifyKind(item.CreatedAtUtc, DateTimeKind.Utc)))
+        }
+      </div>
+      <span class="ui-badge @(item.IsRead ? "ui-badge-muted" : "ui-badge-info")">
+        @if (item.IsRead) { <span class="ui-en">Read</span><span class="ui-ar" lang="ar">مقروء</span> }
+        else { <span class="ui-en">Unread</span><span class="ui-ar" lang="ar">غير مقروء</span> }
+      </span>
+    </article>
+  }
+</div>

@@ -1,0 +1,37 @@
+@model ClinicalPage
+<p role="status">@TempData["ClinicalNotice"]</p>
+<section class="safety-panel">Confidential · Only active care relationships are shown.</section>
+@if (Model.Clients.Count == 0) { <p>No authorized active clients are available.</p> }
+else {
+<section class="panel"><h2>Clinical note</h2>
+<form asp-action="SaveClinicalNote" method="post" class="form-grid">
+@if (ViewData["ClinicalClientId"] is int newClientId) { <input type="hidden" name="returnClientId" value="@newClientId"> }
+<label>Client<select name="PersonalUserId" required>@foreach (var c in Model.Clients) { <option value="@c.Id">@c.Name</option> }</select></label>
+<label>Session ID (optional)<input name="TherapistSessionId" type="number" min="1"></label>
+<label class="full-field">Note<textarea name="NoteText" maxlength="12000" required></textarea></label>
+<button name="Action" value="draft">Save draft</button><button name="Action" value="finalize">Finalize</button>
+</form></section>
+}
+<section class="panel"><h2>Note history</h2>
+@foreach (var n in Model.Notes) {
+<article><p>@n.Status · @await Html.PartialAsync("_UiDate", new DateTimeOffset(DateTime.SpecifyKind(n.UpdatedAt, DateTimeKind.Utc)))</p><p data-i18n-ignore>@n.NoteText</p>
+@if (n.Status == "Draft") {
+<form asp-action="SaveClinicalNote" method="post" class="form-grid">
+@if (ViewData["ClinicalClientId"] is int draftClientId) { <input type="hidden" name="returnClientId" value="@draftClientId"> }
+<input type="hidden" name="ClinicalNoteId" value="@n.ClinicalNoteId"><input type="hidden" name="PersonalUserId" value="@n.PersonalUserId">
+<input type="hidden" name="TherapistSessionId" value="@n.TherapistSessionId">
+<textarea name="NoteText" maxlength="12000" required>@n.NoteText</textarea>
+<button name="Action" value="draft">Save draft</button><button name="Action" value="finalize">Finalize</button></form>
+}
+@if (n.Status == "Finalized") {
+<form asp-action="AmendClinicalNote" method="post" class="form-grid">
+@if (ViewData["ClinicalClientId"] is int amendClientId) { <input type="hidden" name="returnClientId" value="@amendClientId"> }
+<input type="hidden" name="ClinicalNoteId" value="@n.ClinicalNoteId">
+<label>Amended content<textarea name="NoteText" maxlength="12000" required></textarea></label>
+<label>Reason<input name="Reason" maxlength="1000" required></label><button>Save revision</button></form>
+@foreach (var r in Model.Revisions.Where(r => r.ClinicalNoteId == n.ClinicalNoteId)) {
+<article><p>Revision @r.RevisionNumber · @await Html.PartialAsync("_UiDate", new DateTimeOffset(DateTime.SpecifyKind(r.CreatedAt, DateTimeKind.Utc)))</p><p data-i18n-ignore>@r.Reason</p><p data-i18n-ignore>@r.NoteText</p></article>
+}
+}
+</article> }
+</section>

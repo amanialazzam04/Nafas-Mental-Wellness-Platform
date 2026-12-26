@@ -1,0 +1,29 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap");
+/* Family-only localization controls and RTL layout; loaded only by Family Portal pages. */
+.family-language-switch { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 3px; padding: 3px; border: 1px solid var(--border); border-radius: 999px; background: #fff; }
+.family-language-switch button { min-width: 40px; min-height: 32px; padding: 5px 10px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
+.family-language-switch button:hover { background: #f0f9ff; color: var(--blue); }
+.family-language-switch button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+.family-layout[dir="rtl"] { direction: rtl; }
+.family-layout[dir="rtl"] h1, .family-layout[dir="rtl"] h2, .family-layout[dir="rtl"] h3,
+.family-layout[dir="rtl"] h4, .family-layout[dir="rtl"] .nav-link,
+.family-layout[dir="rtl"] button, .family-layout[dir="rtl"] input,
+.family-layout[dir="rtl"] select, .family-layout[dir="rtl"] textarea,
+.family-layout[dir="rtl"] .portal-badge, .family-layout[dir="rtl"] .demo-status {
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", sans-serif;
+}
+.family-layout[dir="rtl"] .sidebar { right: 0; left: auto; border-right: 0; border-left: 1px solid var(--border); }
+.family-layout[dir="rtl"] .main-content { margin-right: var(--sidebar-width); margin-left: 0; }
+.family-layout[dir="rtl"] .nav-link.active { box-shadow: inset -3px 0 var(--blue); }
+.family-layout[dir="rtl"] .view-link:hover span { transform: translateX(-4px); }
+.family-layout[dir="rtl"] .resource-arrow { margin-right: auto; margin-left: 0; }
+.family-layout[dir="rtl"] .field-hint, .family-layout[dir="rtl"] .form-feedback,
+.family-layout[dir="rtl"] .feedback-message { text-align: right; }
+.family-layout[dir="rtl"] table { direction: rtl; }
+@media (max-width: 820px) {
+  .family-layout[dir="rtl"] .sidebar { right: 0; left: auto; transform: translateX(105%); }
+  .family-layout[dir="rtl"] .sidebar.open { transform: translateX(0); }
+  .family-layout[dir="rtl"] .main-content { margin-right: 0; }
+  .family-layout[dir="rtl"] .nav-link.active { box-shadow: inset -3px 0 var(--blue); }
+}
+@media (max-width: 560px) { .family-language-switch button { min-width: 36px; padding-inline: 8px; } }

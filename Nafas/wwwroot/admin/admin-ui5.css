@@ -1,0 +1,98 @@
+/* Admin workspace refinements. Keep the shared portal and brand styles intact. */
+body.admin-portal {
+  --a5-ink:#173e50; --a5-muted:#526b78; --a5-action:#086877;
+  --a5-line:#d5e4e8; --a5-wash:#edf5f5; --a5-surface:#fff;
+  --a5-danger:#993f30; --a5-warning:#fff3e6;
+  background:#eef4f5; color:var(--a5-ink); line-height:1.55;
+}
+html[lang=en] .admin-portal .ui-ar, html[lang=ar] .admin-portal .ui-en { display:none !important; }
+.admin-portal .admin-layout { min-width:0; }
+.admin-portal .sidebar { background:#fff; padding:18px 13px; }
+.admin-portal .sidebar-label { font-size:12px; font-weight:600; letter-spacing:0; text-transform:none; }
+.admin-portal .nav-link { font-size:14px; font-weight:600; min-height:43px; border-radius:9px; }
+.admin-portal .nav-link.active { color:#075967; background:#dceeee; }
+.admin-portal .main-content { min-width:0; }
+.admin-portal .topbar { background:#fff; min-height:66px; }
+.admin-portal .breadcrumb { font-size:14px; }
+.admin-portal .portal-container { max-width:1650px; min-width:0; padding:clamp(18px,2.3vw,36px); padding-inline-end:clamp(76px,5vw,96px); }
+.admin-portal h1 { font-size:clamp(25px,2.15vw,34px); font-weight:650; line-height:1.25; color:var(--a5-ink); }
+.admin-portal h2 { font-size:clamp(19px,1.45vw,23px); font-weight:650; color:var(--a5-ink); }
+.admin-portal h3 { font-size:17px; font-weight:650; }
+.admin-portal .eyebrow { font-size:12px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--a5-action); }
+.admin-portal .page-heading { align-items:center; margin-bottom:18px; }
+.admin-portal .page-description, .admin-portal .section-description { color:var(--a5-muted); font-size:14px; }
+.admin-portal .panel { background:var(--a5-surface); border:1px solid var(--a5-line); border-radius:13px; padding:clamp(15px,1.7vw,24px); box-shadow:0 2px 5px #173e5008; }
+.admin-portal .panel-heading { gap:12px; align-items:flex-start; }
+.admin-portal .panel-icon { color:var(--a5-action); background:var(--a5-wash); border-radius:9px; padding:7px 11px; }
+.admin-portal .admin-kpis { grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr)); gap:10px; }
+.admin-portal .admin-kpi { border:1px solid var(--a5-line); border-block-start:3px solid #41898b; padding:13px 15px; gap:8px; border-radius:10px; }
+.admin-portal .admin-kpi span { font-size:13px; color:var(--a5-muted); font-weight:550; }
+.admin-portal .admin-kpi strong { font-size:clamp(24px,2vw,31px); color:var(--a5-action); font-weight:650; }
+.admin-portal .admin-work-queue { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr)); gap:10px; }
+.admin-portal .admin-work-queue a { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border:1px solid var(--a5-line); border-radius:9px; color:var(--a5-action); background:#f6fafa; text-decoration:none; font-weight:600; }
+.admin-portal .admin-work-queue a:hover { background:#e3f1f0; }
+.admin-portal .admin-work-queue strong { font-variant-numeric:tabular-nums; }
+.admin-portal .admin-safety-queue { border-inline-start:4px solid #b56b25; background:#fffaf3; }
+.admin-portal .admin-safety-queue a { background:var(--a5-warning); border-color:#e6c79f; color:#754514; }
+.admin-portal .admin-trends { gap:12px; }
+.admin-portal .admin-trend { background:#f8fbfb; border-color:var(--a5-line); }
+.admin-portal .admin-bar-track i { background:#348385; }
+.admin-portal .table-scroll { max-width:100%; overflow:auto; border-color:var(--a5-line); }
+.admin-portal .admin-table { font-size:14px; }
+.admin-portal .admin-table th, .admin-portal .admin-table td { padding:10px 12px; overflow-wrap:anywhere; }
+.admin-portal .admin-table thead { background:#e9f2f3; color:var(--a5-ink); }
+.admin-portal .admin-table tbody tr:nth-child(even) { background:#f8fbfb; }
+.admin-portal .admin-table tbody tr:hover { background:#edf6f5; }
+.admin-portal .admin-table th { font-weight:650; }
+.admin-portal .admin-overview .admin-table { min-width:0; table-layout:fixed; }
+.admin-portal .admin-status, .admin-portal .status-pill { border-radius:7px; background:#e7f2f2; color:#155866; border:1px solid #c5dede; padding:4px 8px; font-size:12px; font-weight:600; }
+.admin-portal .admin-record { background:#f7fafa; border-color:var(--a5-line); border-radius:10px; padding:12px 14px; }
+.admin-portal .admin-record-heading { margin-bottom:4px; }
+.admin-portal .portal-container :is(button,.primary-button,.secondary-button),
+.admin-portal .topbar .secondary-button { min-height:40px; padding:9px 15px; border-radius:9px; font-family:inherit; font-size:14px; line-height:1.35; font-weight:600; gap:8px; }
+.admin-portal .portal-container .primary-button { background:var(--a5-action); border-color:var(--a5-action); color:#fff; }
+.admin-portal .portal-container .primary-button:hover { background:#075361; }
+.admin-portal .portal-container :is(button,.secondary-button):disabled { opacity:.55; cursor:not-allowed; }
+.admin-portal .portal-container form { min-width:0; }
+.admin-portal .portal-container form label { font-size:14px; color:var(--a5-muted); }
+.admin-portal .portal-container :is(input:not([type=hidden]):not([type=checkbox]),select,textarea) { min-height:40px; border-color:#b9ced3; font-family:inherit; font-size:14px; }
+.admin-portal .portal-container textarea { min-height:86px; }
+.admin-portal .admin-toolbar { display:flex; flex-wrap:wrap; gap:12px; align-items:end; }
+.admin-portal .admin-toolbar label { flex:1 1 180px; }
+.admin-portal .admin-toolbar :is(input,select) { width:100%; }
+.admin-portal .admin-language-switch { display:flex; gap:2px; padding:3px; border:1px solid var(--a5-line); border-radius:20px; background:#f3f8f8; }
+.admin-portal .admin-language-switch button { border:0; border-radius:18px; padding:5px 9px; min-height:30px; color:var(--a5-muted); background:transparent; cursor:pointer; font-family:inherit; font-size:13px; font-weight:600; line-height:1.3; }
+.admin-portal .admin-language-switch button[aria-pressed=true] { background:#d7e9e9; color:#075563; }
+.admin-portal .admin-notifications { position:relative; }
+.admin-portal .admin-notification-panel { color:var(--a5-ink); border:1px solid var(--a5-line); }
+.admin-portal .admin-notification-panel[hidden] { display:none; }
+.admin-portal .admin-confirm { border-radius:13px; }
+.admin-portal .admin-safety-card { background:#fffaf3; border:1px solid #e6c79f; border-inline-start:4px solid #ad6627; }
+.admin-portal .admin-safety-card .admin-status { color:#754514; background:#fff0da; border-color:#e6c79f; }
+.admin-portal .ng-launcher { inset-inline-end:16px; }
+.admin-portal .ng-panel { max-width:calc(100vw - 24px); }
+html[dir=rtl] .admin-portal :is(h1,h2,h3,.eyebrow) { letter-spacing:normal; }
+@media(max-width:900px) {
+  .admin-portal .sidebar:not(.open) { visibility:hidden; }
+  .admin-portal .sidebar.open { visibility:visible; }
+  .admin-portal .portal-container { padding:18px 16px 32px; }
+  .admin-portal .topbar { padding-inline-end:70px; }
+  .admin-portal .ng-guide .ng-launcher { top:10px; bottom:auto; left:auto; right:12px; width:44px; height:44px; }
+  html[dir=rtl] .admin-portal .ng-guide .ng-launcher { left:12px; right:auto; }
+  .admin-portal .ng-tooltip { display:none; }
+  .admin-portal:has(#admin-sidebar.open) .ng-launcher { display:none; }
+}
+@media(max-width:540px) {
+  .admin-portal .topbar { gap:6px; padding-inline-start:10px; min-height:64px; }
+  .admin-portal .topbar-actions { gap:5px; flex-wrap:nowrap; }
+  .admin-portal .topbar .secondary-button { min-height:34px; font-size:12px; padding:6px 8px; }
+  .admin-portal .admin-language-switch button { padding:4px 6px; }
+  .admin-portal .portal-container { padding:15px 11px 28px; }
+  .admin-portal .page-heading { align-items:flex-start; }
+  .admin-portal .panel { padding:14px 12px; }
+  .admin-portal .admin-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .admin-portal .admin-toolbar label { flex-basis:100%; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .admin-portal *, .admin-portal *::before, .admin-portal *::after { animation:none!important; transition:none!important; }
+}

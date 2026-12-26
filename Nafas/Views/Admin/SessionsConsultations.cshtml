@@ -1,0 +1,6 @@
+@model Nafas.Models.CareRecordsPage
+@{ Layout = "~/Views/Shared/_AdminLayout.cshtml"; }
+<section class="portal-view"><div class="page-heading"><div><p class="eyebrow">Care operations</p><h1>Sessions &amp; Consultations</h1><p class="page-description">Review appointment status and attendance separately from media room state.</p></div></div>
+      @await Html.PartialAsync("_AdminCareOverview", Model)
+      @await Html.PartialAsync("_GroupReviews", (GroupPage)ViewBag.GroupReviews)
+      </section>

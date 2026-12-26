@@ -1,0 +1,51 @@
+/* Public and account surfaces only. */
+.public-page,.auth-page { --pub-ink:#0b456d; --pub-action:#087fa8; --pub-line:#c9e3ed; }
+.public-page { margin:0; background:#e8f8ff; color:var(--pub-ink); font:400 16px/1.6 "DM Sans",Arial,sans-serif; }
+html[lang=ar] .public-page { font-family:"Tajawal","DM Sans",Arial,sans-serif; }
+.public-page *, .public-page *::before,.public-page *::after { box-sizing:border-box; }
+.public-main a,.public-header a,.public-footer a { color:var(--pub-action); text-underline-offset:3px; }
+.public-page :focus-visible,.auth-page :focus-visible { outline:3px solid #087fa8; outline-offset:3px; }
+.public-header,.public-footer { background:#f6fcff; border-block:1px solid var(--pub-line); }
+.public-header-inner,.public-footer-inner { width:min(1120px,92%); margin:auto; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-block:10px; }
+.public-header img { width:90px; height:47px; object-fit:contain; }
+.public-header .language-switcher { background:white; }
+.public-main { width:min(960px,92%); margin:clamp(22px,5vw,68px) auto; }
+.public-main h1 { font:600 clamp(30px,3.5vw,48px)/1.18 "Playfair Display",Georgia,serif; margin:0 0 12px; }
+html[lang=ar] .public-main h1 { font:700 clamp(30px,3.5vw,48px)/1.3 "Tajawal",Arial,sans-serif; }
+.public-main h2 { font-size:clamp(20px,2.3vw,27px); line-height:1.3; margin:0 0 10px; }
+.public-main p { color:#395d73; margin:0 0 12px; }
+.public-surface { border:1px solid var(--pub-line); background:#f6fcff; border-radius:20px; padding:clamp(18px,3vw,34px); margin-bottom:16px; }
+.public-page .public-urgent { border-inline-start:4px solid #087fa8; background:#eefaff; }
+.public-page form { display:grid; gap:10px; }
+.public-page :is(input,textarea,select) { width:100%; min-width:0; min-height:44px; padding:10px 12px; border:1px solid #a9cbd9; border-radius:10px; background:white; color:var(--pub-ink); font:inherit; }
+.public-page textarea { min-height:100px; resize:vertical; }
+.public-main :is(button,.public-button) { font-family:inherit; font-size:15px; font-weight:600; line-height:1.35; min-height:44px; padding:10px 18px; border-radius:999px; border:1px solid #0b456d; background:#0b456d; color:white; cursor:pointer; }
+.public-page .public-button { display:inline-flex; align-items:center; text-decoration:none; }
+.public-page .public-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:14px; }
+.public-page .public-footer-inner { font-size:14px; }
+.auth-page .auth-shell { overflow:visible; min-height:100svh; }
+.auth-page .auth-main { min-width:0; padding:16px 16px 28px; }
+.auth-page .auth-card { box-shadow:0 8px 28px rgba(11,69,109,.09); }
+.auth-page .auth-heading h1 { font-size:clamp(29px,2.8vw,38px); }
+.auth-page .auth-field input { min-width:0; }
+.auth-page .auth-primary,.auth-page .auth-secondary { font-weight:600; padding-inline:20px; }
+.auth-page .auth-background { overflow:hidden; }
+.public-home .hero-urgent { display:inline-block; margin-top:15px; color:#0b456d; font-size:14px; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+@media(max-width:900px) {
+ .auth-page .ng-guide,.public-page .ng-guide { position:static; pointer-events:auto; }
+ .auth-page .ng-guide .ng-launcher,.public-page .ng-guide .ng-launcher { position:static; width:44px; height:44px; margin:12px 16px 16px auto; }
+ .auth-page .ng-panel,.public-page .ng-panel,.auth-page .ng-tooltip,.public-page .ng-tooltip { position:fixed; }
+ .auth-page .ng-panel,.public-page .ng-panel { bottom:12px; }
+ .auth-page .ng-tooltip,.public-page .ng-tooltip { display:none; }
+}
+@media(max-width:600px) {
+ .auth-page .auth-main { padding:12px 12px 22px; }
+ .auth-page .auth-card { padding:20px 16px; }
+ .public-main { width:92%; margin-block:20px; }
+ .public-surface { border-radius:15px; }
+}
+@media(prefers-reduced-motion:reduce) { .public-page *,.auth-page * { scroll-behavior:auto!important; } }
+
+.public-page { --navy:#0b456d; --blue:#087fa8; --teal:#0799b5; --sky:#e8f8ff; --pale:#f6fcff; --line:#d7ebf4; --white:#fff; }
+.public-page .skip-link:not(:focus) { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.public-page .skip-link:focus { display:inline-block; padding:10px 16px; }

@@ -1,0 +1,122 @@
+@model Nafas.Models.ConsultationPage
+@{
+  Layout = "_FamilyPortalLayout";
+  ViewData["Title"] = "Family Consultations";
+}
+<div class="fp-wrap" data-i18n-ignore>
+  <section class="fp-hero">
+    <div class="fp-hero-copy">
+      <p class="fp-kicker" data-fp-ar="الدعم المهني">PROFESSIONAL SUPPORT</p>
+      <h1 data-fp-ar="الاستشارات العائلية">Family Consultations</h1>
+      <p data-fp-ar="استكشف المختصين وراجع طلباتك ومواعيدك وفق الأذونات المتاحة.">Explore approved professionals and review requests and appointments under the existing consent rules.</p>
+    </div>
+    <div class="fp-hero-image" style="--fp-image:url('/family/assets/family-support-hero.png')" role="img" aria-label="Consultation support setting"></div>
+  </section>
+  <nav class="fp-tabs" aria-label="Consultation sections">
+    <a href="#fp-directory" data-fp-ar="استكشف المختصين">Explore therapists</a>
+    <a href="#fp-request-info" data-fp-ar="طلب استشارة">Request a consultation</a>
+    <a href="#fp-consultation-history" data-fp-ar="استشاراتي">My consultations</a>
+  </nav>
+  <section class="fp-panel" id="fp-request-info">
+    <h2 data-fp-ar="قبل تقديم الطلب">Before requesting</h2>
+    <p data-fp-ar="الطالب والمستفيد والمسؤول عن الدفع قد يكونون أشخاصًا مختلفين. تتطلب طلبات الشخص المرتبط موافقته وفق الأذونات الحالية.">The requester, beneficiary and payer may differ. Requests for a connected person require their existing consent. Availability and payment follow the current rules.</p>
+    @if (!string.IsNullOrWhiteSpace(Model.Feedback)) { <p role="status" data-fp-feedback>@Model.Feedback</p> }
+  </section>
+  <section class="fp-section" id="fp-directory">
+    <h2 data-fp-ar="استكشف المختصين">Explore therapists</h2>
+    @if (Model.Directory.Count == 0) { <div class="fp-panel"><p data-fp-ar="لا يوجد مختصون مؤهلون للعرض حاليًا.">No eligible therapists are currently listed.</p></div> }
+    <div class="fp-grid fp-two">
+      @foreach (var therapist in Model.Directory) {
+        <article class="fp-panel">
+          <div data-i18n-ignore><h3>@therapist.Name</h3><p>@therapist.Title · @therapist.Specialization</p></div>
+          <details class="fp-details">
+            <summary data-fp-ar="عرض الملف المهني">View profile</summary>
+            <div data-i18n-ignore><p>@therapist.Biography</p><p>@therapist.Languages · @therapist.Formats</p></div>
+            @foreach (var price in therapist.Prices) {
+              <p><span data-i18n-ignore>@price.ServiceType · @price.Amount @price.Currency · @price.Duration min</span></p>
+            }
+          </details>
+          @if (therapist.BookingEligible) {
+            <details class="fp-details">
+              <summary data-fp-ar="طلب استشارة">Request consultation</summary>
+              <form method="post" action="/Family/RequestConsultation" class="fp-form" data-fp-wizard>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="TherapistUserId" value="@therapist.TherapistId">
+                <fieldset data-fp-step>
+                  <legend data-fp-ar="المستفيد">Beneficiary</legend>
+                  <label><span data-fp-ar="لمن تطلب الاستشارة؟">Who is the consultation for?</span>
+                    <select name="ConnectionId" required="@(!therapist.Prices.Any(p => p.ServiceType == "Family"))">
+                      @if (therapist.Prices.Any(p => p.ServiceType == "Family")) { <option value="" data-fp-ar="لي شخصيًا">For myself</option> }
+                      else { <option value="" disabled selected data-fp-ar="اختر المستفيد">Select a beneficiary</option> }
+                      @if (therapist.Prices.Any(p => p.ServiceType == "Individual")) {
+                        @foreach (var connection in Model.Connections) { <option value="@connection.ConnectionId" data-i18n-ignore>@connection.PersonalDisplayName</option> }
+                      }
+                    </select>
+                  </label>
+                  @if (!therapist.Prices.Any(p => p.ServiceType == "Family")) { <p data-fp-ar="سعر الاستشارة العائلية غير متاح لنفسك حاليًا.">A Family price is not available for self-consultation.</p> }
+                </fieldset>
+                <fieldset data-fp-step>
+                  <legend data-fp-ar="تفاصيل الاستشارة">Consultation details</legend>
+                  <label><span data-fp-ar="موضوع الاستشارة">Consultation topic</span><input name="Topic" maxlength="120" required></label>
+                  <label><span data-fp-ar="تفاصيل إضافية">Additional details</span><textarea name="Message" maxlength="1000"></textarea></label>
+                  <label><span data-fp-ar="طريقة الاستشارة">Format</span><select name="Format">
+                    @if (therapist.Formats is "Online" or "Online and in person") { <option value="Online" data-fp-ar="عن بُعد">Online</option> }
+                    @if (therapist.OffersInPerson) { <option value="In person" data-fp-ar="حضوريًا">In person</option> }
+                  </select></label>
+                  <label><span data-fp-ar="التاريخ والوقت المفضلان في الأردن">Preferred date and time (Jordan)</span><input type="datetime-local" name="PreferredLocalDateTime" required></label>
+                </fieldset>
+                <fieldset data-fp-step>
+                  <legend data-fp-ar="المراجعة والإرسال">Review and submit</legend>
+                  <p data-fp-ar="راجع التفاصيل قبل الإرسال. ستُطبّق متطلبات الموافقة والدفع الحالية على الطلب.">Review the details before submitting. Existing consent and payment requirements apply.</p>
+                  <div data-fp-review></div>
+                  <button class="fp-button" type="submit" data-fp-ar="أرسل طلب الاستشارة">Submit consultation request</button>
+                </fieldset>
+              </form>
+            </details>
+          } else { <p data-fp-ar="غير متاح للطلبات حاليًا.">Not currently available for requests.</p> }
+        </article>
+      }
+    </div>
+  </section>
+</div>
+<div class="fp-wrap fp-consultation-history">
+  <section class="fp-section" id="fp-consultation-history">
+    <h2 data-fp-ar="استشاراتي">My consultations</h2>
+    <section class="fp-panel">
+      <h3 data-fp-ar="المواعيد المجدولة">Scheduled sessions</h3>
+      @if (Model.Sessions.Count == 0) { <p data-fp-ar="لا توجد جلسات مجدولة متاحة.">No scheduled sessions available.</p> }
+      @foreach (var session in Model.Sessions) {
+        <article class="fp-card">
+          <h3 data-i18n-ignore>@session.Therapist</h3>
+          <p>@Nafas.Data.ConsultationOperations.JordanTime(session.Start) – @Nafas.Data.ConsultationOperations.JordanTime(session.End)</p>
+          <p data-fp-status="@session.Status">@session.Status</p>
+          <a class="fp-link" asp-controller="Attendance" asp-action="Index" asp-route-sessionId="@session.Id" data-fp-ar="سجل الاتصال">Connection history</a>
+          @if (session.CanOpenMedia) { <a class="fp-link" asp-controller="Media" asp-action="Waiting" asp-route-sessionId="@session.Id" data-fp-ar="غرفة الانتظار">Waiting room</a> }
+        </article>
+      }
+    </section>
+    <section class="fp-panel">
+      <h3 data-fp-ar="سجل الاستشارات">Consultation history</h3>
+      @if (Model.Requests.Count == 0) { <p data-fp-ar="لم تُرسل طلبات استشارة بعد.">No consultation requests have been submitted.</p> }
+      @foreach (var request in Model.Requests) {
+        <article class="fp-card" data-request-id="@request.Id">
+          @if (!string.IsNullOrWhiteSpace(request.Topic)) { <h3 data-i18n-ignore>@request.Topic</h3> }
+          else { <h3 data-fp-ar="طلب استشارة">Consultation request</h3> }
+          <p data-i18n-ignore>@request.Therapist · #@request.Id</p>
+          <p><span data-fp-ar="الحالة">Status</span> · <span data-fp-status="@request.Status">@request.Status</span></p>
+          @if (!string.IsNullOrWhiteSpace(request.Beneficiary)) { <p><span data-fp-ar="المستفيد">Beneficiary</span> · <span data-i18n-ignore>@request.Beneficiary</span></p> }
+          @if (request.Consent is not null) { <p><span data-fp-ar="الموافقة">Consent</span> · <span data-fp-status="@request.Consent">@request.Consent</span></p> }
+          @if (request.Preferred.HasValue) { <p><span data-fp-ar="الوقت المفضل">Preferred time</span> · @Nafas.Data.ConsultationOperations.JordanTime(request.Preferred.Value)</p> }
+          @if (request.Amount.HasValue) { <p>@request.Amount @request.Currency · @request.Duration min</p> }
+          @if (request.Status == "Accepted") {
+            <p data-fp-ar="الدفع وحده لا يؤكد الموعد.">Payment alone does not confirm an appointment.</p>
+            <a class="fp-link" asp-controller="Appointments" asp-action="Index" asp-route-requestId="@request.Id" data-fp-ar="إدارة الموعد">Manage appointment</a>
+            @if (request.CanPay) {
+              <form method="post" action="/Payments/Prepare">@Html.AntiForgeryToken()<input type="hidden" name="target" value="Consultation"><input type="hidden" name="id" value="@request.Id"><button class="fp-button" data-fp-ar="تجهيز الدفع">Prepare payment</button></form>
+            }
+          }
+        </article>
+      }
+    </section>
+  </section>
+</div>

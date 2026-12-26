@@ -1,0 +1,104 @@
+/* Shared Personal navigation. The page content retains its own styles. */
+body.personal-shell { --personal-nav-width: 216px; }
+body.personal-shell.nav-collapsed { --personal-nav-width: 72px; }
+body.personal-shell #personal-sidebar {
+  position:fixed; inset-block:0; inset-inline-start:0; inset-inline-end:auto;
+  z-index:100; width:var(--personal-nav-width); height:100dvh; min-height:0;
+  display:flex; flex-direction:column; gap:0; padding:20px 12px 14px;
+  overflow-y:auto; overflow-x:hidden; transform:none;
+  border:0; border-inline-end:1px solid #dcecf3; background:#fff;
+  box-shadow:none; transition:width .22s ease, transform .22s ease;
+}
+body.personal-shell .personal-brand { display:flex; align-items:center; min-height:55px; margin:0 5px 21px; }
+body.personal-shell .personal-brand img { width:96px; height:50px; object-fit:contain; }
+body.personal-shell .personal-nav-caption { margin:0 10px 9px; color:#52718a; font-size:12px; font-weight:700; }
+body.personal-shell .personal-nav { display:grid; gap:4px; overflow:visible; }
+body.personal-shell .personal-nav .nav-link {
+  display:flex; align-items:center; gap:10px; min-height:43px; padding:8px 10px;
+  border:1px solid transparent; border-radius:10px; color:#35556b; font-size:14px; white-space:nowrap;
+  box-shadow:none; text-align:start;
+}
+body.personal-shell .personal-nav .nav-link:hover { background:#edf7fb; color:#075985; }
+body.personal-shell .personal-nav .nav-link.active {
+  border-color:#c8e7f0; background:#e5f4f8; color:#075985;
+  box-shadow:inset 3px 0 #087fa8; font-weight:700;
+}
+[dir=rtl] body.personal-shell .personal-nav .nav-link.active { box-shadow:inset -3px 0 #087fa8; }
+.personal-nav-icon { display:grid; place-items:center; flex:0 0 21px; width:21px; height:21px; color:#087fa8; }
+.personal-nav-icon svg, .personal-nav-toggle svg, .header-notifications svg { width:21px; height:21px; }
+.personal-sidebar-bottom { margin-block-start:auto; padding-block-start:20px; }
+.personal-context-link { display:flex; align-items:center; gap:10px; padding:8px 10px; color:#075985; font-size:13px; font-weight:600; }
+body.personal-shell.nav-collapsed .personal-context-link { justify-content:center; padding-inline:0; }
+.personal-support-note { display:flex; align-items:flex-start; gap:9px; padding:11px; border:1px solid #d4eaf0; border-radius:12px; background:#eff8fa; }
+.personal-note-copy { display:grid; gap:3px; min-width:0; }
+.personal-note-copy strong { color:#0b456d; font-size:13px; }
+.personal-note-copy a { color:#087fa8; font-size:12px; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+.personal-logout { display:flex; align-items:center; gap:10px; padding:10px; margin-top:8px; color:#52718a; font-weight:600; font-size:14px; border-radius:10px; }
+.personal-logout:hover { background:#edf7fb; }
+.personal-nav-toggle, .personal-nav-close {
+  display:inline-grid; place-items:center; flex:0 0 40px; width:40px; height:40px;
+  border:1px solid #cfe4ee; border-radius:11px; background:#fff; color:#0b456d; cursor:pointer;
+}
+.personal-nav-close { display:none; }
+.personal-nav-backdrop[hidden] { display:none !important; }
+.personal-nav-backdrop { position:fixed; inset:0; z-index:99; border:0; background:rgba(11,45,65,.38); }
+body.personal-shell .main-content, body.personal-shell .wellness-main {
+  width:auto; min-width:0; margin:0; margin-inline-start:var(--personal-nav-width);
+}
+body.personal-shell .wellness-layout { display:block; }
+body.personal-shell .topbar, body.personal-shell .page-header { gap:14px; }
+body.personal-shell .page-header > .personal-nav-toggle { align-self:flex-start; }
+body.personal-shell .page-header { flex-wrap:wrap; }
+body.personal-shell .nav-collapsed .personal-nav-label,
+body.personal-shell.nav-collapsed .personal-nav-label,
+body.personal-shell.nav-collapsed .personal-nav-caption {
+  position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+}
+body.personal-shell.nav-collapsed #personal-sidebar { padding-inline:10px; }
+body.personal-shell.nav-collapsed .personal-brand { margin-inline:0; justify-content:center; }
+body.personal-shell.nav-collapsed .personal-brand img { width:44px; height:44px; }
+body.personal-shell.nav-collapsed .personal-nav .nav-link { justify-content:center; padding-inline:0; }
+body.personal-shell.nav-collapsed .personal-support-note { display:none; }
+body.personal-shell.nav-collapsed .personal-logout { justify-content:center; }
+body.personal-shell :is(a,button,summary):focus-visible { outline:3px solid #1689ac; outline-offset:3px; }
+@media(max-width:1024px) {
+  body.personal-shell, body.personal-shell.nav-collapsed { --personal-nav-width:0px; }
+  body.personal-shell #personal-sidebar {
+    width:min(290px, 86vw); padding:16px 12px; transform:translateX(-105%);
+    visibility:hidden; transition:transform .22s ease, visibility .22s;
+  }
+  [dir=rtl] body.personal-shell #personal-sidebar { transform:translateX(105%); }
+  body.personal-shell.nav-open #personal-sidebar { transform:translateX(0); visibility:visible; }
+  body.personal-shell.nav-open { overflow:hidden; }
+  body.personal-shell .personal-nav-close { display:grid; align-self:flex-end; }
+  body.personal-shell .main-content, body.personal-shell .wellness-main { margin-inline-start:0; }
+}
+@media(prefers-reduced-motion:reduce) {
+  body.personal-shell #personal-sidebar { transition:none; }
+}
+body.personal-shell.personal-portal--rtl :is(.main-content,.wellness-main) {
+  margin:0; margin-inline-start:var(--personal-nav-width);
+}
+@media(max-width:1024px) {
+  body.personal-shell.personal-portal--rtl :is(.main-content,.wellness-main) { margin:0; }
+}
+
+.personal-account-link { display:flex; align-items:center; gap:8px; color:#0b456d; font-weight:700; min-width:0; }
+.personal-account-link > span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.personal-account-initials { display:grid; place-items:center; flex:0 0 38px; width:38px; height:38px; border:1px solid #c8e4ee; border-radius:50%; background:#e5f4f8; font-size:13px; }
+@media(max-width:600px) { .personal-account-link > span:last-child { display:none; } }
+/* Shared viewport placement for the four approved Personal experiences. */
+body.personal-shell:is(.personal-dashboard,.personal-ai-support,.personal-wellness,.personal-journal) {
+  --personal-guide-gap:24px;
+}
+body.personal-shell:is(.personal-dashboard,.personal-ai-support,.personal-wellness,.personal-journal) .ng-guide > .ng-launcher {
+  position:fixed;
+  inset: auto;
+  inset-block-end:var(--personal-guide-gap);
+  inset-inline-end:var(--personal-guide-gap);
+}
+@media(max-width:600px) {
+  body.personal-shell:is(.personal-dashboard,.personal-ai-support,.personal-wellness,.personal-journal) {
+    --personal-guide-gap:16px;
+  }
+}

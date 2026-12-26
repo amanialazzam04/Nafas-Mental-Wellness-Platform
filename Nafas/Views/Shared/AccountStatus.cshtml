@@ -1,0 +1,15 @@
+@{ Layout = "~/Views/Shared/_PublicSharedLayout.cshtml"; ViewData["Title"] = "Account status"; }
+<section class="public-surface">
+<h1><span data-i18n-ignore data-public-en="Account status" data-public-ar="حالة الحساب">Account status</span></h1>
+<p id="account-status-message" role="status" data-i18n-ignore></p>
+<p><span data-i18n-ignore data-public-en="Your data is retained. You may submit an appeal for review. Account status is a frontend demonstration and does not affect any real service." data-public-ar="تُحفظ بياناتك ويمكنك تقديم اعتراض للمراجعة. حالة الحساب عرض تجريبي للواجهة ولا تؤثر في خدمة فعلية.">Your data is retained. You may submit an appeal for review. Account status is a frontend demonstration and does not affect any real service.</span></p>
+<h2><span data-i18n-ignore data-public-en="Need urgent support?" data-public-ar="هل تحتاج إلى دعم عاجل؟">Need urgent support?</span></h2>
+<p><span data-i18n-ignore data-public-en="Nafas is not an emergency service." data-public-ar="نفَس ليس خدمة طوارئ.">Nafas is not an emergency service.</span></p>
+<a href="/Shared/UrgentSupport"><span data-i18n-ignore data-public-en="View urgent support guidance" data-public-ar="عرض إرشادات الدعم العاجل">View urgent support guidance</span></a>
+<h2><span data-i18n-ignore data-public-en="Submit an appeal" data-public-ar="تقديم اعتراض">Submit an appeal</span></h2>
+<form id="appeal-form"><label for="appeal-message"><span data-i18n-ignore data-public-en="Tell the Support Team why you are appealing" data-public-ar="أخبر فريق الدعم بسبب اعتراضك">Tell the Support Team why you are appealing</span></label>
+<textarea id="appeal-message" maxlength="1000" required></textarea>
+<button type="submit"><span data-i18n-ignore data-public-en="Submit appeal" data-public-ar="إرسال الاعتراض">Submit appeal</span></button><p id="appeal-feedback" role="status" aria-live="polite" data-i18n-ignore></p></form>
+<button id="status-logout" type="button"><span data-i18n-ignore data-public-en="Sign out" data-public-ar="تسجيل الخروج">Sign out</span></button>
+</section>
+@section Scripts { <script src="~/shared/account-status.js" asp-append-version="true" defer></script> }

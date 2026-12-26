@@ -1,0 +1,8 @@
+@{
+    var name = User.Identity?.Name ?? "";
+    var initials = string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => char.ToUpperInvariant(part[0])));
+}
+<a class="personal-account-link" href="/Personal/Profile" aria-label="Open profile">
+    <span class="personal-account-initials" data-i18n-ignore>@(string.IsNullOrEmpty(initials) ? "N" : initials)</span>
+    <span data-i18n-ignore>@name</span>
+</a>

@@ -1,0 +1,71 @@
+@model SafetyPage
+<section class="panel admin-safety-intro">
+    <h2>Authorized safety review</h2>
+    <p>This service does not provide emergency response or continuous monitoring.</p>
+    <p>Safety alerts are reviewed by the authorized Admin Safety Team first.</p>
+</section>
+@if (TempData["ClinicalNotice"] is string notice) { <p role="status">@notice</p> }
+@if (Model.CanReview)
+{
+    @if (Model.Alerts.Count == 0) { <p class="admin-empty">No safety alerts available.</p> }
+    @foreach (var a in Model.Alerts)
+    {
+        <section class="panel admin-safety-card">
+            <div class="panel-heading">
+                <h2>@a.AlertType</h2>
+                <span class="admin-status" data-i18n="@a.Severity">@a.Severity</span>
+            </div>
+            <p data-i18n-ignore>@a.Summary</p>
+            <p><span class="admin-status" data-i18n="@a.Status">@a.Status</span> ·
+            @await Html.PartialAsync("_UiDate", new DateTimeOffset(DateTime.SpecifyKind(a.CreatedAt, DateTimeKind.Utc)))</p>
+            @foreach (var r in Model.Reviews.Where(r => r.SafetyAlertId == a.SafetyAlertId))
+            {
+                <p><span data-i18n="@r.Decision">@r.Decision</span> ·
+                @await Html.PartialAsync("_UiDate", new DateTimeOffset(DateTime.SpecifyKind(r.ReviewedAt, DateTimeKind.Utc))) ·
+                <span data-i18n-ignore>@r.ReviewNotes</span></p>
+            }
+            @if (a.Status != "Closed")
+            {
+                <form asp-action="ReviewSafetyAlert" method="post" class="admin-decision-form">
+                    <input type="hidden" name="alertId" value="@a.SafetyAlertId">
+                    <label class="admin-wide">Reason<textarea name="reason" required maxlength="1000"></textarea></label>
+                    <button class="primary-button" name="decision" value="Reviewed">Record review</button>
+                    <button name="decision" value="Closed">Close alert</button>
+                </form>
+            }
+            @if (Model.CanAssign && a.Status == "InReview" && !Model.FollowUps.Any(f => f.SafetyAlertId == a.SafetyAlertId))
+            {
+                <form asp-action="AssignSafetyFollowUp" method="post" class="admin-decision-form">
+                    <input type="hidden" name="alertId" value="@a.SafetyAlertId">
+                    <label>Therapist<select name="therapistId" required>@foreach (var t in Model.Therapists.Where(t => ViewBag.SafetyCareIds is Dictionary<int,List<int>> ids && ids.ContainsKey(a.SafetyAlertId) && ids[a.SafetyAlertId].Contains(t.Id))) { <option value="@t.Id" data-i18n-ignore>@t.Name</option> }</select></label>
+                    <label>Due (UTC)<input name="dueAtUtc" type="datetime-local" required></label>
+                    <label>Review reason · سبب المراجعة<input name="reason" required maxlength="1000"></label>
+                    <button>Assign follow-up</button>
+                </form>
+            }
+            @if (ViewBag.SafetyFamilies is Dictionary<int,List<Nafas.Services.SafetyWorkflow.SafetyWorkflowOperations.FamilyCandidate>> families && families.TryGetValue(a.SafetyAlertId, out var candidates))
+            {
+                foreach (var c in candidates)
+                {
+                    <form asp-controller="SafetyWorkflow" asp-action="ReviewFamily" method="post" class="admin-decision-form">
+                        <input type="hidden" name="alertId" value="@a.SafetyAlertId">
+                        <input type="hidden" name="connectionId" value="@c.ConnectionId">
+                        <input type="hidden" name="recipientId" value="@c.RecipientId">
+                        <p>Family recipient · المستلم <span data-i18n-ignore>@c.Name</span></p>
+                        <label>Reason · السبب<input name="reason" required maxlength="1000"></label>
+                        <label><input type="checkbox" name="harmReviewed" value="true" required> I reviewed disclosure safety · راجعت سلامة الإفصاح</label>
+                        <button>Authorize limited update · اعتماد تحديث محدود</button>
+                    </form>
+                }
+            }
+            @foreach (var entry in Model.Audit.Where(x => x.EntityType == "SafetyAlert" && x.EntityId == a.SafetyAlertId.ToString() || x.EntityType == "SafetyAlertReview" && Model.Reviews.Any(r => r.SafetyAlertId == a.SafetyAlertId && r.SafetyAlertReviewId.ToString() == x.EntityId) || x.EntityType == "TherapistFollowUp" && Model.FollowUps.Any(f => f.SafetyAlertId == a.SafetyAlertId && f.TherapistFollowUpId.ToString() == x.EntityId)))
+            {
+                <p><span data-i18n-ignore>@entry.ActionCode</span> · @await Html.PartialAsync("_UiDate", new DateTimeOffset(DateTime.SpecifyKind(entry.OccurredAt, DateTimeKind.Utc)))</p>
+            }
+            @foreach (var f in Model.FollowUps.Where(f => f.SafetyAlertId == a.SafetyAlertId))
+            {
+                <p>Follow-up · متابعة <span data-i18n-ignore>@f.Status</span> · @await Html.PartialAsync("_UiDate", new DateTimeOffset(DateTime.SpecifyKind(f.DueAt, DateTimeKind.Utc)))</p>
+            }
+        </section>
+    }
+}

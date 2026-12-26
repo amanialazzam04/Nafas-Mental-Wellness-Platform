@@ -1,0 +1,7 @@
+@model Nafas.Models.NotificationListViewModel
+@{ Layout = "~/Views/Shared/_AdminLayout.cshtml"; }
+<link rel="stylesheet" href="~/shared/naf-as-design-system.css" asp-append-version="true">
+<section class="portal-view"><div class="page-heading"><div><p class="eyebrow">Admin workspace</p><h1>Notifications</h1></div></div>
+<section class="panel ui-pilot"><h2>Recent notifications</h2>
+@await Html.PartialAsync("_UiNotifications", Model)
+</section></section>

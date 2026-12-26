@@ -1,0 +1,7 @@
+@model List<AdminConnectionRow>
+@{ Layout = "~/Views/Shared/_AdminLayout.cshtml"; }
+<section class="portal-view"><div class="page-heading"><h1>Family connections</h1><p>Operational metadata only. Consent remains controlled by the Personal User.</p></div>
+<section class="panel"><form method="get"><label>Status <select name="status"><option value="">All</option><option>Pending</option><option>Accepted</option><option>Rejected</option><option>Cancelled</option><option>Revoked</option></select></label><button type="submit">Filter</button></form>
+<div class="table-scroll"><table class="admin-table"><thead><tr><th>Connection</th><th>Personal ID</th><th>Family ID</th><th>Requested by</th><th>Status</th><th>Requested UTC</th><th>Ended UTC</th><th>Mood consent</th><th>Activity consent</th></tr></thead><tbody>
+@foreach (var c in Model) { <tr><td>@c.Id</td><td>@c.PersonalId</td><td>@c.FamilyId</td><td>@c.RequestedBy</td><td>@c.Status</td><td>@c.RequestedAt.ToString("u")</td><td>@c.EndedAt?.ToString("u")</td><td>@c.MoodConsent</td><td>@c.ActivityConsent</td></tr> }
+</tbody></table></div></section></section>

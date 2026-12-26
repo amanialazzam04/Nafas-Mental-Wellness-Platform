@@ -1,0 +1,113 @@
+/* Motion is confined to the authentication shell. */
+.auth-top { justify-content:space-between; align-items:center; gap:8px; }
+.auth-motion-toggle {
+    display:inline-flex; align-items:center; justify-content:center; min-height:40px;
+    padding:6px 12px; border:1px solid var(--line); border-radius:999px;
+    color:var(--navy); background:var(--white); font-size:13px; font-weight:700;
+    transition:background .2s ease,border-color .2s ease;
+}
+.auth-motion-toggle:hover:not(:disabled) { background:var(--sky); border-color:var(--blue); }
+.auth-motion-toggle:disabled { cursor:default; color:var(--muted); }
+.auth-background .auth-aurora,.auth-background .auth-edge,.auth-waves {
+    position:absolute; display:block; pointer-events:none;
+}
+.auth-aurora {
+    inset:-18%; opacity:.8;
+    background:
+        radial-gradient(ellipse at 18% 26%,var(--sky) 0%,transparent 42%),
+        radial-gradient(ellipse at 82% 70%,var(--card) 0%,transparent 45%),
+        radial-gradient(ellipse at 70% 12%,var(--line) 0%,transparent 32%);
+    animation:auth-aurora-drift 18s ease-in-out infinite;
+    transform-origin:center;
+}
+.auth-edge {
+    inset:0;
+    background:radial-gradient(ellipse at center,transparent 55%,color-mix(in srgb,var(--line) 45%,transparent) 100%);
+}
+.auth-waves {
+    width:112%; height:clamp(240px,43vh,520px); left:-6%; bottom:-10%;
+    overflow:visible;
+}
+.auth-waves g { transform-box:fill-box; transform-origin:center; }
+.auth-waves .wave-far { animation:auth-wave-far 16s ease-in-out infinite; }
+.auth-waves .wave-near { animation:auth-wave-near 14s ease-in-out infinite; }
+.auth-waves .wave-far path { fill:var(--sky); stroke:var(--line); stroke-width:1.5; opacity:.72; }
+.auth-waves .wave-near path { fill:var(--card); stroke:var(--teal); stroke-width:1; opacity:.42; }
+@keyframes auth-aurora-drift {
+    0%,100% { transform:translate(-2%,0) scale(1); opacity:.68; }
+    50% { transform:translate(3%,2%) scale(1.06); opacity:.92; }
+}
+@keyframes auth-wave-far {
+    0%,100% { transform:translateX(-1%) scaleY(1); }
+    50% { transform:translateX(2%) scaleY(1.05); }
+}
+@keyframes auth-wave-near {
+    0%,100% { transform:translate(1%,0) scaleY(1); opacity:.8; }
+    50% { transform:translate(-2%,-2%) scaleY(1.04); opacity:1; }
+}
+.auth-background *, .auth-background *::before, .auth-background *::after { animation-play-state:paused; }
+html[data-auth-motion="running"] .auth-background *,
+html[data-auth-motion="running"] .auth-background *::before,
+html[data-auth-motion="running"] .auth-background *::after { animation-play-state:running; }
+
+.auth-card { animation:auth-card-enter .28s ease-out both; }
+@keyframes auth-card-enter {
+    from { opacity:0; transform:translateY(6px); }
+    to { opacity:1; transform:translateY(0); }
+}
+.auth-card .step-enter { animation:auth-step-enter .22s ease-out both; }
+@keyframes auth-step-enter {
+    from { opacity:0; transform:translateY(6px); }
+    to { opacity:1; transform:translateY(0); }
+}
+.auth-primary,.auth-secondary {
+    transition:background .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+@media(hover:hover) {
+    .auth-primary:not(:disabled):hover,.auth-secondary:hover {
+        transform:translateY(-2px); box-shadow:0 5px 14px color-mix(in srgb,var(--navy) 14%,transparent);
+    }
+}
+.auth-primary:not(:disabled):active,.auth-secondary:active { transform:scale(.985); box-shadow:none; }
+.auth-field input { transition:border-color .2s ease,background .2s ease,box-shadow .2s ease; }
+.role-content { transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease; }
+@media(hover:hover) {
+    .auth-role:hover .role-content { transform:translateY(-2px); }
+}
+.auth-role:active .role-content { transform:scale(.99); }
+.auth-role input:checked + .role-content { animation:auth-role-select .22s ease-out; }
+@keyframes auth-role-select {
+    from { transform:scale(.985); }
+    to { transform:scale(1); }
+}
+.auth-progress li { position:relative; border-bottom-color:var(--line); }
+.auth-progress li::after {
+    content:""; position:absolute; inset-inline:0; bottom:-2px; height:2px;
+    background:var(--blue); transform:scaleX(0); transform-origin:left;
+    transition:transform .25s ease;
+}
+html[dir="rtl"] .auth-progress li::after { transform-origin:right; }
+.auth-progress li[aria-current="step"]::after { transform:scaleX(1); }
+.auth-progress li > span:first-child { transition:background .2s ease,color .2s ease,border-color .2s ease; }
+
+@media(max-width:600px) {
+    .auth-waves { width:120%; left:-10%; height:270px; bottom:-8%; }
+    .auth-aurora { inset:-10%; }
+    .auth-motion-toggle { min-height:36px; padding:5px 10px; font-size:12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+    .auth-background *, .auth-card, .auth-card .step-enter,
+    .auth-role input:checked + .role-content { animation:none !important; }
+    .auth-shell *, .auth-shell *::before, .auth-shell *::after {
+        transition-duration:0s !important; scroll-behavior:auto !important;
+    }
+    .auth-primary:hover,.auth-secondary:hover,.auth-role:hover .role-content { transform:none !important; }
+}
+
+/* The wave animation shorthand also sets play state. */
+html:not([data-auth-motion="running"]) .auth-background :is(.auth-aurora,.wave-far,.wave-near) {
+    animation-play-state:paused;
+}
+html[data-auth-motion="running"] .auth-background :is(.auth-aurora,.wave-far,.wave-near) {
+    animation-play-state:running;
+}

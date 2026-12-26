@@ -1,0 +1,50 @@
+<section class="pf-hero pf-hero-copy">
+  <div><p class="pf-kicker">PERSONAL SPACE</p><h1>Settings</h1><p>Manage your account preferences, privacy and language.</p></div>
+  <span class="pf-hero-icon">@await Html.PartialAsync("_PersonalIcon", "settings")</span>
+</section>
+<nav class="pf-tabs" aria-label="Settings sections">
+  <a href="#account-settings">Account</a><a href="#security">Security</a><a href="#privacy-consent">Privacy and consent</a><a href="#notifications">Notifications</a><a href="#language-accessibility">Language and accessibility</a>
+</nav>
+<div class="pf-settings-grid">
+  <section class="pf-card" id="account-settings">
+    <div class="pf-heading"><span class="pf-icon">@await Html.PartialAsync("_PersonalIcon", "profile")</span><div><h2>Account settings</h2><p>Review your account information and preferences.</p></div></div>
+    <p data-i18n-ignore>@ViewBag.AccountEmail</p>
+    <a class="pf-secondary" href="/Personal/Profile#profile-editor" data-profile-link>Edit personal information</a>
+    <details class="pf-editor">
+      <summary>Personal preferences</summary>
+      <form id="personal-preferences-form" method="post" class="pf-form">
+        @Html.AntiForgeryToken()
+        <div id="personal-preferences-fields"></div>
+        <button class="pf-button" type="submit">Save preferences</button><p id="preferences-feedback" role="status"></p>
+      </form>
+    </details>
+  </section>
+  <section class="pf-card" id="security">
+    <div class="pf-heading"><span class="pf-icon">@await Html.PartialAsync("_PersonalIcon", "settings")</span><div><h2>Security</h2><p>Manage your authenticated session.</p></div></div>
+    <p>Password changes are not available from this page.</p>
+    <a class="pf-secondary" href="/Account/Logout">Sign out</a>
+  </section>
+  <section class="pf-card" id="privacy-consent">
+    <div class="pf-heading"><span class="pf-icon">@await Html.PartialAsync("_PersonalIcon", "heart")</span><div><h2>Privacy and consent</h2><p>Sharing requires your separate permission.</p></div></div>
+    <div class="pf-link-list">
+      <a href="/Personal/Profile#family-connections">Manage family sharing permissions</a>
+      <a href="/Personal/AISupport#ai-privacy">Review AI Support consent</a>
+      <a href="/Personal/Journal#journal-privacy">Review journal privacy</a>
+    </div>
+    <p class="pf-note">Connection approval does not grant access to private information.</p>
+  </section>
+  <section class="pf-card" id="notifications">
+    <div class="pf-heading"><span class="pf-icon">@await Html.PartialAsync("_PersonalIcon", "bell")</span><div><h2>Notifications</h2><p>Choose whether to receive optional educational tips.</p></div></div>
+    <p>Account, connection, permission, support, and required safety notifications remain enabled.</p>
+    <form method="post" action="/Personal/UpdateNotificationPreferences" class="pf-form" data-notification-form>
+      @Html.AntiForgeryToken()
+      <label class="pf-check"><input type="checkbox" name="EducationalTipsEnabled" value="true" checked="@((bool)(ViewBag.ReceiveEducationalTips ?? false) ? "checked" : null)"><input type="hidden" name="EducationalTipsEnabled" value="false">Receive optional educational tips</label>
+      <button class="pf-button" type="submit">Save notification preferences</button>
+      <p role="status" data-notification-feedback></p>
+    </form>
+  </section>
+  <section class="pf-card" id="language-accessibility">
+    <div class="pf-heading"><span class="pf-icon">@await Html.PartialAsync("_PersonalIcon", "book")</span><div><h2>Language and accessibility</h2><p>Use the language switch in the header to choose Arabic or English.</p></div></div>
+    <p>Motion follows your device’s reduced-motion preference.</p>
+  </section>
+</div>

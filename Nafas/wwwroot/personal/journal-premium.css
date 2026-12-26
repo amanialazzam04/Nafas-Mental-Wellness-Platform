@@ -1,0 +1,144 @@
+.personal-journal {
+  --j-ink:#0b456d; --j-text:#35556b; --j-muted:#52718a; --j-line:#d7e9f0; --j-soft:#edf7fa; --j-accent:#087fa8;
+  --white:#fff; --line:#dcecf3; --sky:#dff4fc; --pale:#f6fcff; --teal:#0799b5;
+  margin:0; background:#f3f8fb; color:var(--j-text);
+}
+.personal-journal *, .personal-journal *::before, .personal-journal *::after { box-sizing:border-box; }
+.personal-journal [hidden] { display:none !important; }
+.personal-journal :is(h1,h2,h3,p) { margin:0; }
+.personal-journal :is(button,input,textarea) { font:inherit; }
+.personal-journal :is(a,button,input,textarea):focus-visible { outline:3px solid #1689ac; outline-offset:3px; }
+.personal-journal .main-content { min-width:0; }
+.personal-journal .topbar { display:flex; align-items:center; gap:14px; min-height:70px; padding:10px clamp(16px,2.6vw,38px); background:#fff; border-bottom:1px solid var(--j-line); }
+.personal-journal .breadcrumb { flex:1; display:flex; align-items:center; gap:9px; min-width:0; color:var(--j-muted); font-size:14px; }
+.personal-journal .breadcrumb a, .personal-journal .personal-account-link { color:inherit; text-decoration:none; }
+.personal-journal .breadcrumb strong { color:var(--j-ink); }
+.personal-journal .journal-header-actions { display:flex; align-items:center; gap:12px; margin-inline-start:auto; }
+.personal-journal .journal-notifications { display:grid; place-items:center; width:40px; height:40px; border:1px solid var(--j-line); border-radius:12px; color:var(--j-accent); }
+.personal-journal .journal-notifications svg { width:21px; height:21px; }
+.personal-journal .journal-container { max-width:1500px; margin:auto; padding:clamp(16px,2.5vw,36px); }
+.personal-journal .journal-welcome { position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:center; min-height:clamp(180px,17vw,245px); border:1px solid var(--j-line); border-radius:22px; background:#e7f6fa; }
+.personal-journal .journal-welcome::after { content:""; position:absolute; inset-block:0; inset-inline-end:0; width:68%; z-index:-1; background:url('/personal/journal-window.png') right center / cover no-repeat; mask-image:linear-gradient(to right,transparent,#000 35%); }
+[dir=rtl] .personal-journal .journal-welcome::after { transform:scaleX(-1); }
+.personal-journal .journal-welcome-copy { max-width:58%; padding:clamp(20px,3vw,42px); }
+.personal-journal .journal-kicker { color:var(--j-accent); font-size:12px; font-weight:700; letter-spacing:.04em; margin-bottom:7px; }
+.personal-journal .journal-welcome h1 { color:var(--j-ink); font-size:clamp(26px,3vw,43px); line-height:1.2; margin-bottom:8px; }
+.personal-journal .journal-welcome-copy > p:last-child { line-height:1.55; }
+.personal-journal .journal-workspace { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(260px,.85fr); gap:18px; align-items:start; margin-top:20px; }
+.personal-journal .journal-panel { min-width:0; padding:clamp(16px,2vw,26px); background:#fff; border:1px solid var(--j-line); border-radius:19px; box-shadow:0 6px 20px rgba(11,69,109,.055); }
+.personal-journal .journal-side { display:grid; gap:18px; min-width:0; }
+.personal-journal .journal-heading { display:flex; align-items:flex-start; gap:12px; margin-bottom:18px; }
+.personal-journal .journal-icon { display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:12px; background:var(--j-soft); color:var(--j-accent); }
+.personal-journal .journal-icon svg { width:21px; height:21px; }
+.personal-journal .journal-heading h2 { color:var(--j-ink); font-size:clamp(19px,1.7vw,25px); line-height:1.25; }
+.personal-journal .journal-heading p, .personal-journal .journal-privacy p { color:var(--j-muted); font-size:14px; line-height:1.6; margin-top:4px; }
+.personal-journal #journal-entry-form { display:grid; gap:10px; }
+.personal-journal .journal-fields { display:grid; grid-template-columns:minmax(130px,.7fr) minmax(0,1.3fr); gap:12px; }
+.personal-journal .journal-fields label, .personal-journal .journal-content-label { color:var(--j-ink); font-size:14px; font-weight:700; }
+.personal-journal .journal-fields label { display:block; }
+.personal-journal .journal-optional { font-size:12px; font-weight:400; color:var(--j-muted); }
+.personal-journal :is(.journal-fields input,#journal-content) { display:block; width:100%; min-width:0; border:1px solid #bdd9e5; border-radius:11px; padding:10px 12px; background:#fff; color:var(--j-text); transition:border-color .2s,box-shadow .2s; }
+.personal-journal .journal-fields input { margin-top:6px; min-height:43px; }
+.personal-journal :is(.journal-fields input,#journal-content):focus { border-color:var(--j-accent); }
+.personal-journal #journal-content { min-height:280px; resize:vertical; line-height:1.85; padding:16px; font-size:16px; }
+.personal-journal .journal-counter { color:var(--j-muted); font-size:13px; text-align:end; }
+.personal-journal .journal-form-actions, .personal-journal .journal-dialog-actions, .personal-journal .journal-entry-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.personal-journal .journal-primary, .personal-journal .journal-secondary { min-height:42px; padding:9px 16px; border-radius:11px; font-weight:700; cursor:pointer; transition:background .2s,transform .2s; }
+.personal-journal .journal-primary { border:1px solid var(--j-accent); background:var(--j-accent); color:#fff; }
+.personal-journal .journal-secondary { border:1px solid #c7e3ed; background:#f0f9fc; color:var(--j-ink); }
+.personal-journal :is(.journal-primary,.journal-secondary,.journal-prompt):hover { transform:translateY(-1px); filter:brightness(.98); }
+.personal-journal button:disabled { cursor:not-allowed; opacity:.65; }
+.personal-journal .journal-feedback { font-size:14px; color:var(--j-ink); }
+.personal-journal .journal-feedback:empty { display:none; }
+.personal-journal .journal-feedback[data-state=error] { color:#a33c3c; font-weight:700; }
+.personal-journal .journal-editing { color:var(--j-accent); font-size:14px; font-weight:700; }
+.personal-journal .journal-prompts { display:grid; gap:8px; }
+.personal-journal .journal-prompt { display:flex; align-items:center; gap:9px; width:100%; padding:9px; text-align:start; border:1px solid var(--j-line); border-radius:12px; background:#f8fcfe; color:var(--j-ink); cursor:pointer; transition:background .2s,transform .2s; }
+.personal-journal .journal-prompt .journal-icon { width:32px; height:32px; border-radius:9px; }
+.personal-journal .journal-prompt .journal-icon svg { width:18px; height:18px; }
+.personal-journal .prompt-add { margin-inline-start:auto; color:var(--j-accent); font-size:20px; }
+.personal-journal .journal-privacy p { margin-bottom:9px; }
+.personal-journal .journal-privacy a { color:var(--j-accent); font-weight:700; }
+.personal-journal .journal-archive { grid-column:1/-1; }
+.personal-journal .journal-entry-card { padding:15px; border:1px solid var(--j-line); border-radius:13px; margin-top:10px; background:#f8fcfe; overflow-wrap:anywhere; }
+.personal-journal .journal-entry-card h3 { color:var(--j-ink); font-size:18px; margin:4px 0; }
+.personal-journal .journal-entry-date, .personal-journal .journal-entry-preview { color:var(--j-muted); font-size:14px; }
+.personal-journal .journal-entry-preview, .personal-journal .journal-entry-copy { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.75; }
+.personal-journal .journal-entry-copy { margin-top:9px; }
+.personal-journal .journal-entry-actions { margin-top:10px; }
+.personal-journal .journal-entry-actions button { min-height:36px; padding:6px 12px; font-size:14px; }
+.personal-journal .journal-empty { padding:24px; border:1px dashed #c7e3ed; border-radius:13px; color:var(--j-muted); text-align:center; }
+.personal-journal .journal-dialog { width:min(92vw,520px); padding:0; border:1px solid var(--j-line); border-radius:17px; color:var(--j-text); box-shadow:0 18px 55px rgba(11,69,109,.2); }
+.personal-journal .journal-dialog::backdrop { background:rgba(11,35,52,.48); }
+.personal-journal .journal-dialog-inner { padding:24px; display:grid; gap:13px; }
+.personal-journal .journal-dialog h2 { color:var(--j-ink); font-size:23px; }
+.personal-journal .journal-privacy-note, .personal-journal .journal-reflection-response { padding:12px; border-radius:10px; background:var(--j-soft); line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; }
+.personal-journal .personal-guide-dock { display:flex; justify-content:flex-end; margin-top:10px; }
+.personal-journal .personal-guide-dock .ng-launcher { position:static; }
+.personal-journal .personal-guide-dock[hidden], .personal-journal .ng-launcher[hidden] { display:none !important; }
+.personal-journal .ng-launcher[data-dock] { inset-inline:auto; }
+.personal-journal .ng-launcher[data-dock^=left] { left:24px; }
+.personal-journal .ng-launcher[data-dock^=right] { right:24px; }
+.personal-journal .ng-launcher[data-dock$=top] { top:24px; bottom:auto; }
+.personal-journal .ng-launcher[data-dock$=side] { top:var(--personal-launcher-y); bottom:auto; }
+@media(max-width:900px) {
+  .personal-journal .journal-workspace { grid-template-columns:minmax(0,1fr); }
+  .personal-journal .journal-side { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:600px) {
+  .personal-journal .journal-header-actions { gap:5px; }
+  .personal-journal .breadcrumb a, .personal-journal .breadcrumb > span { display:none; }
+  .personal-journal .journal-welcome-copy { max-width:88%; padding:16px; }
+  .personal-journal .journal-welcome::after { width:75%; opacity:.38; }
+  .personal-journal .journal-side, .personal-journal .journal-fields { grid-template-columns:minmax(0,1fr); }
+  .personal-journal #journal-content { min-height:220px; }
+  .personal-journal .ng-launcher[data-dock^=left] { left:16px; }
+  .personal-journal .ng-launcher[data-dock^=right] { right:16px; }
+  .personal-journal .ng-launcher[data-dock$=top] { top:16px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .personal-journal *, .personal-journal *::before, .personal-journal *::after { transition:none !important; animation:none !important; }
+}
+/* The shared guide may move its launcher into the safe dock when space is tight. */
+.personal-journal .personal-guide-dock .ng-sr {
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0;
+}
+.personal-journal .personal-guide-dock:not([hidden]):has(.ng-launcher:not([hidden])) { padding:8px 0; }
+.personal-journal .personal-guide-dock:has(.ng-launcher[hidden]) { display:none; }
+.personal-journal .journal-prompt:active, .personal-journal :is(.journal-primary,.journal-secondary):active { transform:scale(.98); }
+.personal-journal .journal-entry-card details[open] .journal-entry-copy { animation:journal-reveal .2s ease-out; }
+@keyframes journal-reveal { from { opacity:0; transform:translateY(3px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce) {
+  .personal-journal .journal-entry-card details[open] .journal-entry-copy { animation:none; }
+}
+.personal-journal .journal-entry-card summary { color:var(--j-accent); cursor:pointer; margin-top:8px; font-weight:600; }
+.personal-journal .journal-entry-card summary:focus-visible { outline:3px solid #1689ac; outline-offset:3px; }
+/* Keep the open Guide separate from the journal editor and archive. */
+@media(min-width:1200px) {
+  body.personal-journal:has(.ng-panel:not([hidden])) .main-content { margin-inline-end:424px; }
+  body.personal-journal:has(.ng-panel:not([hidden])) .journal-workspace { grid-template-columns:minmax(0,1fr); }
+  body.personal-journal:has(.ng-panel:not([hidden])) .journal-side { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:1199px) {
+  body.personal-journal:has(.ng-panel:not([hidden])) { overflow:hidden; }
+  body.personal-journal:has(.ng-panel:not([hidden])) .app-layout {
+    height:calc(100dvh - min(420px, 48dvh) - 24px);
+    overflow-y:auto;
+  }
+  body.personal-journal:has(.ng-panel:not([hidden])) #personal-sidebar {
+    height:calc(100dvh - min(420px, 48dvh) - 24px);
+  }
+  body.personal-journal .ng-panel {
+    bottom:12px;
+    height:min(420px,48dvh);
+    max-height:min(420px,48dvh);
+    width:min(400px,calc(100vw - 24px));
+  }
+}
+@media(max-width:1199px) {
+  html:has(body.personal-journal .ng-panel:not([hidden])) { overflow:hidden; }
+  body.personal-journal:has(.ng-panel:not([hidden])) .app-layout {
+    position:fixed; inset-block-start:0; inset-inline:0;
+  }
+}

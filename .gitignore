@@ -1,0 +1,35 @@
+# Build and IDE output
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+.local/
+# Private configuration
+**/appsettings.*.json
+!**/appsettings.example.json
+.env
+.env.*
+*.pfx
+*.pem
+*.key
+# Data and runtime files
+*.bak
+*.mdf
+*.ldf
+*.db
+*.sqlite*
+*.log
+Nafas/App_Data/
+**/private-uploads/
+**/uploads/
+# Local tools and caches
+node_modules/
+*.tmp
+*.zip
+
+
+# Legacy static previews; the application uses Razor views
+Nafas/wwwroot/**/*.html
+Nafas/wwwroot/*.html
+
